@@ -1,0 +1,27 @@
+# Services Docker de Smart Shop. Démarrer : docker compose up -d
+# Pour l'instant : seulement la base de données. Le back se lance depuis IntelliJ.
+services:
+  postgres:
+    # Version fixée : toute l'équipe a la même base
+    image: postgres:17-alpine
+    container_name: smartshop-postgres
+    environment:
+      # Mêmes variables et mêmes valeurs par défaut que application.yaml
+      POSTGRES_DB: smartshop
+      POSTGRES_USER: ${DB_USER:-smartshop}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartshop}
+    ports:
+      # 5434 sur le PC -> 5432 dans le conteneur. 127.0.0.1 : base accessible depuis ce PC seulement
+      - "127.0.0.1:5434:5432"
+    volumes:
+      # Les données restent quand le conteneur est supprimé
+      - smartshop-donnees:/var/lib/postgresql/data
+    healthcheck:
+      # Docker vérifie que la base accepte les connexions
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  smartshop-donnees:

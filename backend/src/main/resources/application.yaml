@@ -1,5 +1,40 @@
-# Configuration du back Smart Shop.
-# À remplacer par l'abréviation ymldb (puis ymljwt) du kit ETNC quand le socle est généré.
+# Configuration du back Smart Shop (abréviations ymldb et ymljwt du kit ETNC).
+# Écriture ${VARIABLE:valeur} : Spring lit la variable d'environnement,
+# et prend la valeur après les deux-points si la variable n'existe pas.
 spring:
   application:
     name: smartshop
+  datasource:
+    # Port 5434 : celui du PostgreSQL de docker-compose.yml (5432 et 5433 sont souvent déjà pris sur nos PC)
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/smartshop}
+    username: ${DB_USER:smartshop}
+    password: ${DB_PASSWORD:smartshop}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      # Attention : "create" efface et recrée les tables à CHAQUE démarrage (pratique en développement)
+      ddl-auto: create
+    show-sql: true
+
+app:
+  jwt:
+    # Clé HMAC-SHA256 en Base64 (32 octets minimum). Cette valeur par défaut est publique (elle est dans le kit) :
+    # elle sert seulement en développement. Voir le profil "prod" en bas du fichier.
+    secret: ${JWT_SECRET:PLJtrkputB/8No2K4ITgakPTWBq0cHZViOgmKYLBHzw=}
+    # Durée de validité d'un jeton (cours : 15m ; ex. 1h, 30m)
+    expiration: 15m
+    # Pour le modèle Refresh Token ETNC (pas encore utilisé) : durée, et cookie Secure (true en HTTPS)
+    refresh-expiration: 7d
+    cookie-secure: false
+
+---
+# Profil "prod" : activé par la variable SPRING_PROFILES_ACTIVE=prod.
+# Pas de valeur par défaut ici : sans JWT_SECRET, l'application refuse de démarrer,
+# au lieu de signer les jetons avec la clé publique du kit.
+spring:
+  config:
+    activate:
+      on-profile: prod
+app:
+  jwt:
+    secret: ${JWT_SECRET}
