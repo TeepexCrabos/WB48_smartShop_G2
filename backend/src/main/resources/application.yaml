@@ -1,0 +1,5 @@
+# Configuration du back Smart Shop.
+# À remplacer par l'abréviation ymldb (puis ymljwt) du kit ETNC quand le socle est généré.
+spring:
+  application:
+    name: smartshop

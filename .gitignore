@@ -1,0 +1,9 @@
+.env
+# Java / IntelliJ
+target/
+build/
+.idea/
+*.iml
+# React / WebStorm
+node_modules/
+dist/

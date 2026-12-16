@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pom.xml du back Smart Shop (Maven).
+  Base minimale : Spring Web seulement. Les autres dépendances (Validation, Lombok, JPA,
+  PostgreSQL, Security, JJWT, Spring AI) seront ajoutées avec les abréviations du kit ETNC
+  (deps, depsec) et notées dans CHOIX.md quand elles sont hors kit.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Le parent Spring Boot fixe les versions de toutes les dépendances Spring -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>net.ent.etnc</groupId>
+    <artifactId>smartshop</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>smartshop</name>
+    <description>Smart Shop : vente de tours PC complètes et chatbot de conseil</description>
+
+    <properties>
+        <!-- Java 25 (Temurin 25.0.5) -->
+        <java.version>25</java.version>
+    </properties>
+
+    <dependencies>
+        <!-- API REST (controllers, JSON) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Tests -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Construit le jar exécutable (utilisé par docker/backend.Dockerfile) -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>
