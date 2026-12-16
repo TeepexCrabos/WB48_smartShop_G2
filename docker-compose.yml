@@ -42,8 +42,10 @@ services:
     image: ollama/ollama:latest
     container_name: smartshop-ollama
     ports:
-      # Port d'Ollama, ouvert sur ce PC seulement (le back lancé depuis IntelliJ l'appelle ici)
-      - "127.0.0.1:11434:11434"
+      # 11435 sur le PC -> 11434 dans le conteneur (même logique que 5434 pour la base) :
+      # 11434 est souvent déjà pris par un Ollama installé directement sur Windows.
+      # Le back lancé depuis IntelliJ appellera donc http://localhost:11435
+      - "127.0.0.1:11435:11434"
     environment:
       # Garde le modèle chargé en mémoire 2 h après le dernier appel : évite d'attendre au milieu de la démo
       OLLAMA_KEEP_ALIVE: 2h
