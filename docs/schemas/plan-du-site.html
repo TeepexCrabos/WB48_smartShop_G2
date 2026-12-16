@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:"Source Sans 3",ui-sans-serif,system-ui,sans-serif}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+<style>
+.ttl{font:800 24px ui-sans-serif,system-ui;fill:#13222A}
+.sub{font:15px ui-sans-serif,system-ui;fill:#55666E}
+.box{fill:#fff;stroke:#13222A;stroke-width:2}
+.cond{fill:#fff;stroke:#1C6E8C;stroke-width:2;stroke-dasharray:7 5}
+.hdr{fill:#13222A}
+.h{font:700 17px ui-sans-serif,system-ui;fill:#13222A}
+.hw{font:700 18px ui-sans-serif,system-ui;fill:#fff}
+.t{font:14px ui-sans-serif,system-ui;fill:#13222A}
+.m{font:12px ui-monospace,monospace;fill:#55666E}
+.ln{stroke:#CBD6D6;stroke-width:2;fill:none}
+.c{font:700 12px ui-monospace,monospace;fill:#1C6E8C}
+</style>
+<text x="20" y="34" class="ttl">Le menu mène à six pages, dont deux qui dépendent du compte</text>
+<text x="20" y="58" class="sub">Plan du site Smart Shop d'après le prompt front (v0.5). Trait plein : toujours visible. Pointillés bleus : visible selon le compte.</text>
+<rect x="20" y="80" width="1160" height="52" class="hdr" rx="6"/>
+<text x="40" y="112" class="hw">Header (toutes les pages) : Accueil · Articles · ChatBot · Liste de souhaits · Connexion / pseudo · Admin</text>
+<g id="links"></g>
+<!-- colonnes -->
+<g transform="translate(20,170)">
+ <rect width="180" height="250" class="box" rx="6"/><text x="12" y="28" class="h">Accueil</text>
+ <text x="12" y="52" class="m">page promotionnelle</text>
+ <text x="12" y="84" class="t">• Promotions</text><text x="22" y="102" class="t">saisonnières</text>
+ <text x="12" y="128" class="t">• Meilleures ventes</text>
+ <text x="12" y="154" class="t">• Les mieux notées</text>
+</g>
+<g transform="translate(216,170)">
+ <rect width="180" height="250" class="box" rx="6"/><text x="12" y="28" class="h">Articles</text>
+ <text x="12" y="52" class="m">boutique paginée</text>
+ <text x="12" y="84" class="t">• Miniatures : image,</text><text x="22" y="102" class="t">nom, prix, 2 infos</text>
+ <text x="12" y="128" class="t">• 6 par page (à valider)</text>
+ <text x="12" y="154" class="t">• Filtre usage, budget</text>
+ <text x="12" y="180" class="t">• ♡ ajouter aux souhaits</text>
+ <rect x="12" y="198" width="156" height="40" fill="#EDF1F0" stroke="#13222A" rx="4"/>
+ <text x="22" y="223" class="t">→ Fiche complète</text>
+</g>
+<g transform="translate(412,170)">
+ <rect width="230" height="250" class="box" rx="6"/><text x="12" y="28" class="h">ChatBot</text>
+ <text x="12" y="52" class="m">conseil de config</text>
+ <text x="12" y="84" class="t">1. « Je sais ce dont j'ai</text><text x="26" y="102" class="t">besoin » + Pensez à préciser</text>
+ <text x="12" y="132" class="t">2. « Je cherche une config</text><text x="26" y="150" class="t">adaptée… » (questions)</text>
+ <text x="12" y="180" class="t">3. « Que penses-tu de ma</text><text x="26" y="198" class="t">config ? » (priorité 2)</text>
+ <text x="12" y="232" class="m">résultat = fiche du catalogue</text>
+</g>
+<g transform="translate(658,170)">
+ <rect width="200" height="250" class="cond" rx="6"/><text x="12" y="28" class="h">Liste de souhaits</text>
+ <text x="12" y="52" class="c">CLIENT CONNECTÉ</text>
+ <text x="12" y="84" class="t">• Cartes : nom, prix,</text><text x="22" y="102" class="t">quelques infos</text>
+ <text x="12" y="128" class="t">• Retirer, acheter</text>
+ <text x="12" y="154" class="t">• Copie dans le navigateur</text>
+ <text x="12" y="180" class="t">• Base injoignable :</text><text x="22" y="198" class="t">lecture seule</text>
+</g>
+<g transform="translate(874,170)">
+ <rect width="150" height="250" class="box" rx="6"/><text x="12" y="28" class="h">Connexion</text>
+ <text x="12" y="52" class="m">non connecté</text>
+ <text x="12" y="84" class="t">• Connexion</text>
+ <text x="12" y="110" class="t">• Inscription</text><text x="22" y="128" class="t">(e-mail, pseudo,</text><text x="22" y="146" class="t">mot de passe)</text>
+ <text x="12" y="180" class="t">Connecté : le</text><text x="12" y="198" class="t">pseudo remplace</text><text x="12" y="216" class="t">l'onglet</text>
+</g>
+<g transform="translate(1040,170)">
+ <rect width="140" height="250" class="cond" rx="6"/><text x="12" y="28" class="h">Admin</text>
+ <text x="12" y="52" class="c">ADMIN</text>
+ <text x="12" y="84" class="t">• Utilisateurs</text>
+ <text x="12" y="110" class="t">• Commandes</text>
+ <text x="12" y="136" class="t">• Pièces</text>
+ <text x="12" y="162" class="t">• Configurations</text>
+</g>
+<path class="ln" d="M110 132V170 M306 132V170 M527 132V170 M758 132V170 M949 132V170 M1110 132V170"/>
+<text x="20" y="460" class="sub">À retenir : seules la liste de souhaits et l'administration changent selon le compte ;</text>
+<text x="20" y="482" class="sub">un visiteur voit l'accueil, la boutique et le chatbot, et doit se connecter pour ajouter un souhait ou acheter.</text>
+<text x="20" y="530" class="m">Source : prompt front (Google Doc « Front prompt ») et cahier des charges v0.5 · Smart Shop · 16/12/2026</text>
+</svg></body></html>
