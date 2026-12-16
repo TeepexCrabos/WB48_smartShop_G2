@@ -1,0 +1,53 @@
+erDiagram
+    UTILISATEUR ||--o{ COMMANDE : "passe"
+    UTILISATEUR }o--o{ CONFIGURATION : "souhaite (liste_souhaits)"
+    COMMANDE ||--o{ LIGNE_COMMANDE : "contient"
+    CONFIGURATION ||--o{ LIGNE_COMMANDE : "est commandée"
+    CONFIGURATION }o--|| PROCESSEUR : "1 processeur"
+    CONFIGURATION }o--|| CARTE_MERE : "1 carte mère"
+    CONFIGURATION }o--|| MEMOIRE : "1 kit mémoire"
+    CONFIGURATION }o--o| CARTE_GRAPHIQUE : "0 ou 1 GPU"
+    CONFIGURATION }o--|| ALIMENTATION : "1 alim"
+    CONFIGURATION }o--|| BOITIER : "1 boîtier"
+    CONFIGURATION }o--|| REFROIDISSEMENT : "1 refroidissement"
+    CONFIGURATION }o--|| STOCKAGE : "1 stockage"
+    PIECE }o--|| MARQUE : "fabriquée par"
+    PROCESSEUR }o--|| SOCKET : "socket"
+    CARTE_MERE }o--|| SOCKET : "socket"
+    REFROIDISSEMENT }o--|{ SOCKET : "compatible (refroidissement_socket)"
+    UTILISATEUR {
+        id id PK
+        text nom
+        text prenom
+        text email UK
+        text mot_de_passe
+        enum role "CLIENT, ADMIN"
+        bool actif
+    }
+    CONFIGURATION {
+        id id PK
+        text nom
+        enum usage_principal
+        decimal frais_montage
+        int note "0 à 5"
+        int promo_pourcentage "vide ou 0-100"
+        date promo_debut
+        date promo_fin
+        bool supprime
+    }
+    COMMANDE {
+        id id PK
+        enum statut "PANIER, VALIDEE"
+        date date_creation
+        date date_validation
+    }
+    LIGNE_COMMANDE {
+        decimal prix_unitaire_paye "vide si panier"
+    }
+    PIECE {
+        id id PK
+        text nom
+        decimal prix
+        enum type_piece
+        bool supprime
+    }
