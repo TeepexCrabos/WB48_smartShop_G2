@@ -1,0 +1,18 @@
+Récupère le kit : copie kit-etnc.zip (dossier kit-etnc-cours-v5-2026-12-11) sur son PC et dézippe-le.
+
+Lance IntelliJ une fois, puis ferme-le complètement. S'il reste ouvert, il écrasera les fichiers en quittant.
+
+Ouvre le dossier de configuration : tape %APPDATA%\JetBrains dans l'explorateur, puis entre dans IntelliJIdea20xx.x (Ultimate) ou IdeaIC20xx.x (Community), le plus récent.
+
+Sauvegarde (si ces éléments existent déjà) : fileTemplates, templates\ETNC*.xml, options\file.template.settings.xml et options\editor.xml.
+
+Copie depuis le dossier intellij du kit, en écrasant :
+• le contenu de fileTemplates vers fileTemplates (crée-le si besoin, 119 fichiers) ;
+• ETNC.xml, ETNC Back AVA.xml et ETNC Cloud.xml vers templates ;
+• file.template.settings.xml et editor.xml vers options.
+
+Supprime templates\ETNC REST.xml s'il existe (ancienne version).
+
+Commandes type-projet (facultatif, Java requis) : copie les 4 fichiers de outils\type-projet dans %USERPROFILE%\.claude\bin. Ajoute ce dossier au PATH de l'utilisateur via « Modifier les variables d'environnement pour votre compte », puis Path et Nouveau. Pour vérifier, ouvre un nouveau terminal et tape type-projet --help.
+
+Vérifie : relance IntelliJ. Dans Settings > Editor > Live Templates, tu dois voir les groupes ETNC (22), ETNC Back AVA (38) et ETNC Cloud (27). Dans File and Code Templates, il doit y avoir 19 modèles ETNC.
