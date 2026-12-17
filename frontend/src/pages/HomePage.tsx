@@ -4,7 +4,9 @@ import ProductCard from "../components/ProductCard.tsx";
 import BestProductsCarousel from "../components/BestProductsCarousel.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
 import CursorTrail from "../components/CursorTrail.tsx";
+import QuickActions from "../components/QuickActions.tsx";
 import type { ConfigResume } from "../data/types.ts";
+import type { User } from "../data/User.ts";
 import { useApi } from "../data/useApi.ts";
 import "../styles/Home.css";
 
@@ -16,7 +18,15 @@ const TABS = [
 
 // Page d'accueil (route « / »), d'après la maquette Figma validée.
 // Les PC affichés viennent du back : promotions en cours, meilleures ventes, mieux notées.
-export default function HomePage() {
+interface HomePageProps {
+  user: User | null;
+  cartIds: number[];     // PC déjà au panier
+  wishlistIds: number[]; // PC déjà dans la liste de souhaits
+  onAddToCart: (id: number) => void;
+  onAddToWishlist: (id: number) => void;
+}
+
+export default function HomePage({ user, cartIds, wishlistIds, onAddToCart, onAddToWishlist }: HomePageProps) {
   // Promotions en cours aujourd'hui (3 au maximum sur l'accueil)
   const promotions = useApi<ConfigResume[]>("/configs/promotions/?limite=3");
 
@@ -26,6 +36,21 @@ export default function HomePage() {
 
   // Plus forte réduction parmi les promotions, pour le texte du bandeau
   const maxDiscount = Math.max(0, ...(promotions.data ?? []).map((config) => config.promoPourcentage ?? 0));
+
+  // Boutons ronds panier et liste de souhaits d'une carte (visibles au survol).
+  // Pas de boutons pour une configuration incomplète (RG16) : on ne peut pas l'ajouter.
+  function quickActions(config: ConfigResume) {
+    if (config.incomplete) return null;
+    return (
+      <QuickActions
+        isLoggedIn={user !== null}
+        inCart={cartIds.includes(config.id)}
+        inWishlist={wishlistIds.includes(config.id)}
+        onAddToCart={() => onAddToCart(config.id)}
+        onAddToWishlist={() => onAddToWishlist(config.id)}
+      />
+    );
+  }
 
   return (
     <>
@@ -82,7 +107,7 @@ export default function HomePage() {
               </div>
 
               {promotions.data.map((config, index) => (
-                <ProductCard key={config.id} config={config} index={index} />
+                <ProductCard key={config.id} config={config} index={index} quickActions={quickActions(config)} />
               ))}
             </div>
           )}
@@ -115,7 +140,7 @@ export default function HomePage() {
           <ApiMessage loading={best.loading} error={best.error} />
           {best.data && (
             // key : nouveau carrousel à chaque onglet, qui repart du premier groupe
-            <BestProductsCarousel key={tab} configs={best.data} />
+            <BestProductsCarousel key={tab} configs={best.data} renderQuickActions={quickActions} />
           )}
         </div>
       </section>

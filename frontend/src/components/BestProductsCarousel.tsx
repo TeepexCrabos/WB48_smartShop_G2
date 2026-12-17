@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ProductCard from "./ProductCard.tsx";
+import type { ReactNode } from "react";
 import type { ConfigResume } from "../data/types.ts";
 
 // Nombre de produits visibles en même temps
@@ -7,11 +8,13 @@ const PRODUCTS_PER_GROUP = 3;
 
 interface BestProductsCarouselProps {
   configs: ConfigResume[];
+  // Boutons ronds (panier, liste de souhaits) à poser sur la carte d'un PC
+  renderQuickActions?: (config: ConfigResume) => ReactNode;
 }
 
 // Carrousel « Les meilleurs produits » : les produits défilent par groupes de 3,
 // avec des flèches et des points (un point par groupe).
-export default function BestProductsCarousel({ configs }: BestProductsCarouselProps) {
+export default function BestProductsCarousel({ configs, renderQuickActions }: BestProductsCarouselProps) {
   // Numéro du groupe affiché (0 = le premier)
   const [group, setGroup] = useState(0);
 
@@ -40,7 +43,12 @@ export default function BestProductsCarousel({ configs }: BestProductsCarouselPr
         <div className="carousel-cards">
           {/* Nouveau groupe : nouvelles cartes, qui apparaissent l'une après l'autre */}
           {visibleConfigs.map((config, index) => (
-            <ProductCard key={config.id} config={config} index={index} />
+            <ProductCard
+              key={config.id}
+              config={config}
+              index={index}
+              quickActions={renderQuickActions?.(config)}
+            />
           ))}
         </div>
 

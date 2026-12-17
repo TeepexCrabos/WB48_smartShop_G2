@@ -13,12 +13,14 @@ interface ProductCardProps {
   // Rang de la carte dans sa liste (0, 1, 2...) : les cartes apparaissent l'une après
   // l'autre, en fondu (voir .card-appear dans App.css)
   index?: number;
+  // Petits boutons ronds en haut à droite de l'image, visibles au survol (accueil)
+  quickActions?: ReactNode;
 }
 
 // Miniature d'un PC : uniquement les informations envoyées par le back (ConfigResumeDto).
 // Toute la carte mène à la fiche détaillée (voir .product-card-link dans ProductCard.css),
 // sauf ses boutons (panier, liste de souhaits).
-export default function ProductCard({ config, children, index = 0 }: ProductCardProps) {
+export default function ProductCard({ config, children, index = 0, quickActions }: ProductCardProps) {
   // Pastille en haut à gauche : la réduction, si le PC est en promotion
   const badgeText = discountLabel(config);
 
@@ -29,6 +31,7 @@ export default function ProductCard({ config, children, index = 0 }: ProductCard
         {badgeText && <span className="product-card-badge">{badgeText}</span>}
         {/* Règle RG16 : une pièce n'est plus disponible */}
         {config.incomplete && <span className="incomplete-badge">Incomplète</span>}
+        {quickActions}
         <ConfigImage src={config.image} alt={config.nom} />
       </div>
 
