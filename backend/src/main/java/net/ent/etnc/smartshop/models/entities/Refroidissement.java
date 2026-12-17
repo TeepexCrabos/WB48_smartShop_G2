@@ -73,6 +73,13 @@ public class Refroidissement extends Piece {
         sockets.add(socket);
     }
 
+    /**
+     * Retire tous les sockets (modification par l'administrateur : on remet ensuite ceux du formulaire).
+     */
+    public void viderSockets() {
+        sockets.clear();
+    }
+
     @Override
     public Map<String, String> getCaracteristiques() {
         Map<String, String> c = new LinkedHashMap<>();
