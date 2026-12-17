@@ -58,8 +58,11 @@
 - `models/ia/PrechauffageOllama` : au démarrage, charge qwen3:4b et nomic-embed-text (keep_alive 2h, num_ctx 8192), dans un fil à part.
 - Préchauffage coupé pendant `mvn test` (`src/test/resources/config/application.yaml`, revue de la PR 9).
 - `docs/demo.md` : lancement, vérifications, comptes de démo, scénario en 7 étapes, plan de secours.
+- Docker : le back attend la fin d'ollama-init, qui ne télécharge que les modèles absents (démarre aussi hors ligne).
+- Mesures sur le PC de JOUAN (i3-9100) : chargement en 15 s, mais 2,6 jetons/s, soit environ 2 min pour 300 jetons (détails dans `docs/demo.md`).
 
 ### À faire
+- Décision d'équipe sur la vitesse : mesurer sur la VM disponible, ou passer à qwen3:1.7b.
 - Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
 - Enregistrer la vidéo de secours du scénario complet.
 

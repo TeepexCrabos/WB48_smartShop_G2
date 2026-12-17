@@ -75,8 +75,10 @@ services:
       # Ce conteneur ne fait pas tourner de serveur : il envoie ses commandes au service "ollama"
       OLLAMA_HOST: http://ollama:11434
     # qwen3:4b = modèle de chat ; nomic-embed-text = modèle d'embeddings pour le RAG.
-    # Si les modèles sont déjà dans le volume, "pull" vérifie seulement et finit vite.
-    entrypoint: ["/bin/sh", "-c", "ollama pull qwen3:4b && ollama pull nomic-embed-text"]
+    # "show" vérifie si le modèle est déjà dans le volume (sans Internet) ; "pull" seulement s'il manque.
+    # Ainsi ollama-init réussit même hors ligne, et le back (qui l'attend) démarre le jour de la démo
+    # sans réseau. "pull" seul contacterait le registre à chaque lancement, et échouerait sans Internet.
+    entrypoint: ["/bin/sh", "-c", "(ollama show qwen3:4b >/dev/null 2>&1 || ollama pull qwen3:4b) && (ollama show nomic-embed-text >/dev/null 2>&1 || ollama pull nomic-embed-text) && echo \"Modèles prêts\""]
     restart: "no"
 
   # ---------------------------------------------------------------------------
