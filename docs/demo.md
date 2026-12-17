@@ -57,6 +57,7 @@ Vérifier que les modèles sont bien en mémoire :
 ```bash
 docker exec smartshop-ollama ollama ps
 ```
+**Avec la VM (démo du 18/12)** : cette commande regarde l'Ollama du PC. Voir la section 3 bis (`/api/ps` sur le port 11436).
 
 La colonne `UNTIL` dit jusqu'à quand le modèle reste chargé, la colonne `PROCESSOR` dit s'il tourne sur CPU ou GPU.
 
@@ -90,6 +91,7 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
    $r = Invoke-RestMethod -Method Post -Uri http://localhost:11435/api/generate -ContentType 'application/json' -Body $corps
    "{0:N1} s au total, dont {1:N1} s de chargement du modèle" -f ($r.total_duration/1e9), ($r.load_duration/1e9)
    ```
+   **Avec la VM (démo du 18/12)** : port 11436 au lieu de 11435, voir la section 3 bis.
 
    Si le préchauffage a marché, le temps de chargement est proche de 0.
    **Objectif de la carte : première réponse du bot en moins de 30 secondes.**
@@ -180,7 +182,9 @@ docker compose logs -f backend     # attendre « Préchauffage d'Ollama terminé
   repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
 - **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (qui tourne toujours sur 11435) :
   mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et lancer `ollama ps`
-  **sur la VM** : `docker exec -e OLLAMA_HOST=127.0.0.1:11434 smartshop-ollama ollama ps`.
+  regarder les modèles chargés **sur la VM**, par le tunnel, depuis la fenêtre 2 du PC (sans `docker`, pour ne pas viser
+  le conteneur du PC qui porte le même nom) : `curl.exe --noproxy "*" http://localhost:11436/api/ps`
+  (liste les modèles chargés et leur `expires_at`, comme la colonne `UNTIL` d'`ollama ps`).
 - Le back lancé **dans IntelliJ** (pour développer) appelle `localhost:11435` par défaut : garder le tunnel 11436 et ajouter
   `SPRING_AI_OLLAMA_BASE_URL=http://localhost:11436` dans les variables d'environnement de la configuration de lancement.
 - `<utilisateur>` et `<ip-de-la-VM>` : voir la note de l'équipe (le dépôt est public, on n'y écrit pas les accès de l'école).
