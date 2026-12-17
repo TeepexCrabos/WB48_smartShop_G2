@@ -41,7 +41,7 @@ services:
   # 2. Ollama : le serveur qui fait tourner les modèles d'IA en local
   # ---------------------------------------------------------------------------
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.22
     container_name: smartshop-ollama
     restart: unless-stopped
     ports:
@@ -66,7 +66,7 @@ services:
   # 3. Téléchargement des modèles (une seule fois, puis le conteneur s'arrête)
   # ---------------------------------------------------------------------------
   ollama-init:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.22
     container_name: smartshop-ollama-init
     depends_on:
       ollama:
