@@ -107,8 +107,13 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/smartshop
       DB_USER: ${DB_USER:-smartshop}
       DB_PASSWORD: ${DB_PASSWORD:-smartshop}
-      # Adresse d'Ollama pour Spring AI (servira au lot 3)
-      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
+      # Adresse d'Ollama pour Spring AI. Par défaut : le conteneur Ollama de ce compose.
+      # Démo avec Ollama sur la VM de l'école (docs/demo.md, section 3 bis) : avant "up", taper
+      #   $env:OLLAMA_URL="http://host.docker.internal:11436"   (le tunnel SSH ouvert sur le port 11436 du PC)
+      SPRING_AI_OLLAMA_BASE_URL: ${OLLAMA_URL:-http://ollama:11434}
+    extra_hosts:
+      # "host.docker.internal" = le PC vu depuis le conteneur (Docker Desktop le fournit déjà ; utile sous Linux)
+      - "host.docker.internal:host-gateway"
     ports:
       # Attention : si le back tourne aussi dans IntelliJ, le port 8080 est déjà pris. Arrêter l'un des deux.
       - "127.0.0.1:8080:8080"
