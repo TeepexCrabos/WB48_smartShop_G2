@@ -114,6 +114,8 @@ Sans carte graphique, c'est la **longueur de la réponse** qui coûte cher, pas 
 Le site tourne sur le PC de démo ; seul Ollama tourne sur la VM (Debian 13, 16 vCPU, 11 Go, sans GPU),
 joint par un tunnel SSH. Le back ne change pas : il appelle toujours `localhost:11435`.
 **Ne jamais toucher au conteneur `wb48` (le jeu de la classe) ni lancer de `docker … prune`.**
+**Piège** : le conteneur Ollama du PC et celui de la VM s'appellent tous les deux `smartshop-ollama`. Avant chaque commande
+`docker`, regarder l'invite : `PS C:\…>` = PC, `user@debian13:~$` = VM (le 17/12, un `docker stop` tapé sur la VM l'a arrêtée).
 
 **Sur la VM**, le conteneur (déjà créé le 17/12, il redémarre tout seul) :
 ```bash
