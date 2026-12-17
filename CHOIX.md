@@ -4,6 +4,8 @@
 |---|---|---|
 | PostgreSQL dans Docker | `docker-compose.yml` | Même base, même version pour toute l'équipe, sans installation. |
 | Port 5434 | `docker-compose.yml`, `application.yaml` | 5432 (PostgreSQL local) et 5433 (autre conteneur) étaient déjà pris sur un de nos PC. |
+| Port 11435 pour Ollama | `docker-compose.yml` | 11434 (port par défaut d'Ollama) était déjà pris sur un de nos PC par un Ollama installé sous Windows. Le back lancé depuis IntelliJ appelle http://localhost:11435 ; dans Docker, il appelle http://ollama:11434. |
+| Profil « app » pour le back et le front | `docker-compose.yml` | Pendant le dev, le back tourne dans IntelliJ (port 8080) : `docker compose up -d` ne lance que la base et Ollama. Démo : `docker compose --profile app up -d --build`. |
 | Base ouverte sur 127.0.0.1 seulement | `docker-compose.yml` | Le mot de passe de développement est simple : la base ne doit pas être visible sur le réseau. |
 | Variables `DB_URL`, `DB_USER`, `DB_PASSWORD` | `application.yaml` | Changer de base sans modifier le code. Valeurs par défaut pour démarrer tout de suite. |
 | Profil `prod` | `application.yaml` | La clé JWT par défaut du kit est publique. Avec ce profil, sans `JWT_SECRET`, l'application refuse de démarrer. |
