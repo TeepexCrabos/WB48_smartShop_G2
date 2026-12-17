@@ -34,3 +34,27 @@ c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans
 | Usages : JEU, STREAM, CREATION, BUREAUTIQUE, PETIT_PC, POLYVALENT | `UsagePrincipal` | Public visé du cahier des charges (section 4). Un seul usage JEU, comme dans le filtre `usage=JEU` de la carte. |
 | Catalogue de test écrit en Java dans `InitData`, et non lu dans `donnees/catalogue.json` | `init/InitData` | Le compilateur vérifie les noms de champs et les types ; pas de lecteur JSON à écrire. `catalogue.json` n'a jamais été poussé. Le calcul R7 de chaque config est en commentaire. |
 | Un seul DTO `PieceAdminDto` pour les 8 types de pièces | `dtos/admin`, `AdminDtoAssembler` | Un seul formulaire côté front, qui affiche les champs du type choisi. Les champs du type sont contrôlés par l'assembleur (400 avec un message clair). Le type ne change pas après la création (héritage JOINED). |
+
+## Lot 2 : sécurité et inscription
+
+Fichiers du kit modifiés, comme demandé par la carte Trello « Back : sécurité JWT, rôles CLIENT et ADMIN, inscription » :
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| VISITEUR renommé CLIENT | `Role`, `ControllerAuth` | Ne pas confondre le client connecté avec le visiteur sans compte. |
+| `login` remplacé par `email`, ajout de nom, prénom et actif | `Utilisateur`, `UtilisateurRepository`, `ServiceUtilisateurImpl`, `InitUtilisateurs` | MLD de JOUAN. `getLogin()` renvoie l'e-mail : le reste de la sécurité du kit marche sans changement. |
+| Le corps de `/api/auth/login` garde le champ `login` (on y met l'e-mail) | `LoginDto` | Décision de la carte : routes du kit gardées telles quelles. |
+| E-mail enregistré en minuscules | `Utilisateur.normaliserEmail` | `Lea@mail.fr` et `lea@mail.fr` sont la même personne : un seul compte (RG1). |
+| Prénom dans les réponses de `login`, `refresh` et `me` | `TokenDto`, `UtilisateurConnecteDto`, `ControllerAuthImpl`, `ControllerRefreshImpl` | Le menu du site l'affiche. |
+| Compte désactivé refusé partout (RG3) | `UtilisateurDetailsService`, `JwtAuthenticationFilter`, `SecuriteExceptionHandler`, `ServiceRefreshTokenImpl` | Refus au login avec un message clair, mais aussi pour un jeton ou un refresh token déjà donné. |
+| Règles d'accès par adresse | `SecurityConfig` | Une route oubliée sans `@RoleRequis` reste protégée. |
+
+Ajouts hors kit :
+
+| Ajout | Fichier | Raison |
+|---|---|---|
+| Inscription `POST /api/auth/register` | `ControllerInscription`, `InscriptionDto` | Le kit ne la fournit pas. Fichiers à part, pour ne pas toucher à `ControllerAuth`. Le rôle n'est pas dans le DTO : toujours CLIENT. |
+| Réponse 409 pour un e-mail déjà pris | `EmailDejaUtiliseException`, `InscriptionExceptionHandler` | Le handler du kit répond 400 pour toute `ServiceException`. |
+| Mot de passe limité à 72 octets | `InscriptionDto` | Limite de BCrypt : au-delà, le hachage lève une erreur (500). |
+
+Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socle, à partir de `kit-etnc.zip` et hors de l'IDE, avec le nom de cookie par défaut `refresh_token`.

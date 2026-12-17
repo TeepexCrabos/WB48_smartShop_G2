@@ -5,7 +5,6 @@ import net.ent.etnc.smartshop.models.entities.references.Role;
 
 /**
  * Utilisateur vu par l'administrateur (GET /api/admin/utilisateurs), jamais avec son mot de passe.
- * À compléter avec nom, prénom, e-mail et actif quand l'inscription sera en place.
  */
 @Getter
 @Setter
@@ -16,7 +15,14 @@ public class UtilisateurAdminDto {
 
     private Long id;
 
-    private String login;
+    private String nom;
+
+    private String prenom;
+
+    private String email;
 
     private Role role;
+
+    /** Faux si le compte est désactivé (RG3). */
+    private boolean actif;
 }

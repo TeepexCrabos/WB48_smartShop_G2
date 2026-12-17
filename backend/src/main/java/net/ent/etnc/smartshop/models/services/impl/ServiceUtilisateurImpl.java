@@ -4,6 +4,7 @@ import net.ent.etnc.smartshop.models.entities.Utilisateur;
 import net.ent.etnc.smartshop.models.repository.UtilisateurRepository;
 import net.ent.etnc.smartshop.models.services.ServiceUtilisateur;
 import net.ent.etnc.smartshop.models.services.commons.AbstractService;
+import net.ent.etnc.smartshop.models.services.exception.EmailDejaUtiliseException;
 import net.ent.etnc.smartshop.models.services.exception.ServiceException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 
 /**
- * Implementation de {@link ServiceUtilisateur} : CRUD commun + unicite du login + hachage du mot de passe.
+ * Implementation de {@link ServiceUtilisateur} : CRUD commun + unicite de l'e-mail + hachage du mot de passe.
  * Le mot de passe est recu en clair et toujours enregistre hache.
  */
 @Service
@@ -33,8 +34,8 @@ public class ServiceUtilisateurImpl extends AbstractService<Utilisateur, Utilisa
     @Override
     @Transactional
     public Utilisateur create(Utilisateur entity) throws ServiceException {
-        if (repository.findByLogin(entity.getLogin()).isPresent()) {
-            throw new ServiceException("Ce login est deja utilise : " + entity.getLogin());
+        if (repository.findByEmail(entity.getEmail()).isPresent()) {
+            throw new EmailDejaUtiliseException();
         }
         entity.setMotDePasse(passwordEncoder.encode(entity.getMotDePasse()));
         return super.create(entity);
@@ -43,9 +44,9 @@ public class ServiceUtilisateurImpl extends AbstractService<Utilisateur, Utilisa
     @Override
     @Transactional
     public Utilisateur update(Utilisateur entity) throws ServiceException {
-        Optional<Utilisateur> autre = repository.findByLogin(entity.getLogin());
+        Optional<Utilisateur> autre = repository.findByEmail(entity.getEmail());
         if (autre.isPresent() && !autre.get().getId().equals(entity.getId())) {
-            throw new ServiceException("Ce login est deja utilise : " + entity.getLogin());
+            throw new EmailDejaUtiliseException();
         }
         // un hash du PasswordEncoder commence par {id} (ex. {bcrypt}) : sinon c'est un nouveau mot de passe en clair
         if (!entity.getMotDePasse().startsWith("{")) {
@@ -57,6 +58,6 @@ public class ServiceUtilisateurImpl extends AbstractService<Utilisateur, Utilisa
     @Override
     @Transactional(readOnly = true)
     public Optional<Utilisateur> findByLogin(String login) {
-        return repository.findByLogin(login);
+        return repository.findByEmail(Utilisateur.normaliserEmail(login));
     }
 }

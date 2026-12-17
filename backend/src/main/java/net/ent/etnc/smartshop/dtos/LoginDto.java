@@ -13,7 +13,7 @@ import lombok.*;
 @AllArgsConstructor
 public class LoginDto {
 
-    /** Login. */
+    /** Login : l'e-mail du compte. */
     @NotBlank(message = "Le login est obligatoire")
     private String login;
 

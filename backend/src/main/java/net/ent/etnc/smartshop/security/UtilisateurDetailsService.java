@@ -27,6 +27,8 @@ public class UtilisateurDetailsService implements UserDetailsService {
         return User.withUsername(utilisateur.getLogin())
                 .password(utilisateur.getMotDePasse())
                 .roles(utilisateur.getRole().name())
+                // RG3 : compte désactivé -> Spring Security lève DisabledException au login
+                .disabled(!utilisateur.isActif())
                 .build();
     }
 }

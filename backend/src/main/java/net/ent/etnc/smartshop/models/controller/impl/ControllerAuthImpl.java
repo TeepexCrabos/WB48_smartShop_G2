@@ -54,6 +54,7 @@ public class ControllerAuthImpl implements ControllerAuth {
                 .token(jeton)
                 .expireDans(jwtService.getExpiration().toSeconds())
                 .login(utilisateur.getLogin())
+                .prenom(utilisateur.getPrenom())
                 .role(utilisateur.getRole())
                 .build());
     }
@@ -61,7 +62,7 @@ public class ControllerAuthImpl implements ControllerAuth {
     @Override
     public ResponseEntity<UtilisateurConnecteDto> me(Authentication authentication) {
         return serviceUtilisateur.findByLogin(authentication.getName())
-                .map(u -> ResponseEntity.ok(new UtilisateurConnecteDto(u.getLogin(), u.getRole())))
+                .map(u -> ResponseEntity.ok(new UtilisateurConnecteDto(u.getLogin(), u.getPrenom(), u.getRole())))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

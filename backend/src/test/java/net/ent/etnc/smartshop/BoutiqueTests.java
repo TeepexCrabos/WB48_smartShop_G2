@@ -126,7 +126,7 @@ class BoutiqueTests {
         promo(jeuCher, 50, aujourdhui.minusDays(10), aujourdhui.minusDays(1));
         bureau = configuration("Bureau", UsagePrincipal.BUREAUTIQUE, null, "3.5");
 
-        Utilisateur client = new Utilisateur("client-test", "x", Role.VISITEUR);
+        Utilisateur client = new Utilisateur("Test", "Client", "client-test@smartshop.fr", "x", Role.CLIENT);
         em.persist(client);
         commande(client, StatutCommande.VALIDEE, jeu, jeuPromo);
         commande(client, StatutCommande.VALIDEE, jeuPromo);
