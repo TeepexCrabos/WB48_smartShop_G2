@@ -3,6 +3,7 @@ import ProductCard from "../components/ProductCard.tsx";
 import BestProductsCarousel from "../components/BestProductsCarousel.tsx";
 import type { Product } from "../types/Product.ts";
 import productsData from "../data/products.json";
+import { discountLabel } from "../utils/format.ts";
 import "../styles/Home.css";
 
 // Données de test en attendant le back
@@ -13,13 +14,6 @@ const promoProducts = products.filter((product) => product.oldPrice).slice(0, 3)
 
 // Meilleurs produits : les PC mis en avant (meilleure vente ou mieux noté)
 const bestProducts = products.filter((product) => product.highlight);
-
-// Pourcentage de réduction, arrondi : 999 € -> 799 € donne « -20 % »
-function discountLabel(product: Product) {
-  if (!product.oldPrice) return undefined;
-  const percent = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
-  return `-${percent} %`;
-}
 
 // Page d'accueil (route « / »), d'après la maquette Figma validée
 export default function HomePage() {

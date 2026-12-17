@@ -1,18 +1,875 @@
 [
-  { "id": 1, "name": "Smart Tower Zen", "cpu": "Core i5-12400F", "gpu": "RX 6600", "ram": "16 Go", "storage": "SSD 500 Go", "price": 799, "oldPrice": 999, "rating": 4.5 },
-  { "id": 2, "name": "Smart Tower Pulse", "cpu": "Ryzen 5 5600", "gpu": "RTX 3060", "ram": "16 Go", "storage": "SSD 1 To", "price": 849, "oldPrice": 999, "rating": 4.6 },
-  { "id": 3, "name": "Smart Tower Orion", "cpu": "Core i7-13700F", "gpu": "RTX 4060 Ti", "ram": "32 Go", "storage": "SSD 1 To", "price": 1349, "oldPrice": 1549, "rating": 4.7 },
-  { "id": 4, "name": "Smart Tower Nova", "cpu": "Ryzen 5 7600", "gpu": "RTX 4060", "ram": "16 Go", "storage": "SSD 1 To", "price": 1099, "rating": 4.8, "highlight": "Meilleure vente" },
-  { "id": 5, "name": "Smart Tower Titan", "cpu": "Core i7-14700F", "gpu": "RTX 4070 Super", "ram": "32 Go", "storage": "SSD 2 To", "price": 1799, "rating": 4.9, "highlight": "Mieux noté" },
-  { "id": 6, "name": "Smart Tower Aero", "cpu": "Ryzen 7 7800X3D", "gpu": "RTX 4070", "ram": "32 Go", "storage": "SSD 2 To", "price": 1649, "rating": 4.7, "highlight": "Meilleure vente" },
-  { "id": 7, "name": "Smart Tower Spark", "cpu": "Core i5-13400F", "gpu": "RTX 4060", "ram": "16 Go", "storage": "SSD 1 To", "price": 949, "rating": 4.6, "highlight": "Meilleure vente" },
-  { "id": 8, "name": "Smart Tower Vortex", "cpu": "Ryzen 7 7700", "gpu": "RX 7800 XT", "ram": "32 Go", "storage": "SSD 1 To", "price": 1449, "rating": 4.8, "highlight": "Mieux noté" },
-  { "id": 9, "name": "Smart Tower Apex", "cpu": "Ryzen 9 7950X3D", "gpu": "RTX 4080 Super", "ram": "64 Go", "storage": "SSD 2 To", "price": 2899, "rating": 4.9, "highlight": "Mieux noté" },
-  { "id": 10, "name": "Smart Tower Echo", "cpu": "Core i3-12100F", "gpu": "RX 6500 XT", "ram": "8 Go", "storage": "SSD 500 Go", "price": 599, "rating": 4.2 },
-  { "id": 11, "name": "Smart Tower Flux", "cpu": "Ryzen 5 5500", "gpu": "RTX 3050", "ram": "16 Go", "storage": "SSD 500 Go", "price": 699, "rating": 4.3 },
-  { "id": 12, "name": "Smart Tower Pixel", "cpu": "Core i5-14400F", "gpu": "RX 7600", "ram": "16 Go", "storage": "SSD 1 To", "price": 999, "rating": 4.5 },
-  { "id": 13, "name": "Smart Tower Nexus", "cpu": "Ryzen 7 5700X", "gpu": "RTX 4060 Ti", "ram": "32 Go", "storage": "SSD 1 To", "price": 1199, "rating": 4.6 },
-  { "id": 14, "name": "Smart Tower Blaze", "cpu": "Core i7-14700KF", "gpu": "RX 7900 GRE", "ram": "32 Go", "storage": "SSD 2 To", "price": 1599, "rating": 4.7 },
-  { "id": 15, "name": "Smart Tower Quantum", "cpu": "Ryzen 9 7900X", "gpu": "RTX 4070 Ti Super", "ram": "64 Go", "storage": "SSD 2 To", "price": 2299, "rating": 4.8 },
-  { "id": 16, "name": "Smart Tower Atlas", "cpu": "Core i9-14900K", "gpu": "RTX 4090", "ram": "64 Go", "storage": "SSD 4 To", "price": 3999, "rating": 4.9 }
+  {
+    "id": 1,
+    "name": "Smart Tower Zen",
+    "cpu": "Core i5-12400F",
+    "gpu": "RX 6600",
+    "ram": "16 Go",
+    "storage": "SSD 500 Go",
+    "price": 799,
+    "oldPrice": 999,
+    "rating": 4.5,
+    "usage": "Jeu en 1080p",
+    "description": "Une tour équilibrée pour jouer en Full HD à tous les jeux récents, à prix doux.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i5-12400F",
+        "details": "6 cœurs · jusqu’à 4,4 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI PRO B760M-A",
+        "details": "Micro-ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 8 Go",
+        "details": "16 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "Sapphire Pulse Radeon RX 6600",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 980 500 Go",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Fractal Design Pop Mini Air",
+        "details": "Micro-ATX · flux d’air optimisé"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Smart Tower Pulse",
+    "cpu": "Ryzen 5 5600",
+    "gpu": "RTX 3060",
+    "ram": "16 Go",
+    "storage": "SSD 1 To",
+    "price": 849,
+    "oldPrice": 999,
+    "rating": 4.6,
+    "usage": "Jeu en 1080p",
+    "description": "Le bon rapport qualité-prix pour le jeu en Full HD, avec 1 To de stockage pour vos jeux.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 5 5600",
+        "details": "6 cœurs · jusqu’à 4,4 GHz · AM4"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI B550-A PRO",
+        "details": "ATX · AM4 · DDR4"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 8 Go",
+        "details": "16 Go · DDR4 · 3200 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 3060",
+        "details": "12 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Smart Tower Orion",
+    "cpu": "Core i7-13700F",
+    "gpu": "RTX 4060 Ti",
+    "ram": "32 Go",
+    "storage": "SSD 1 To",
+    "price": 1349,
+    "oldPrice": 1549,
+    "rating": 4.7,
+    "usage": "Jeu en 1440p",
+    "description": "Une machine puissante pour jouer en 1440p et faire du montage vidéo occasionnel.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i7-13700F",
+        "details": "16 cœurs · jusqu’à 5,2 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI MAG B760 Tomahawk",
+        "details": "ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 16 Go",
+        "details": "32 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4060 Ti",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM650e",
+        "details": "650 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Thermalright Peerless Assassin 120 SE",
+        "details": "Double ventirad · 155 mm"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Smart Tower Nova",
+    "cpu": "Ryzen 5 7600",
+    "gpu": "RTX 4060",
+    "ram": "16 Go",
+    "storage": "SSD 1 To",
+    "price": 1099,
+    "rating": 4.8,
+    "highlight": "Meilleure vente",
+    "usage": "Jeu en 1080p",
+    "description": "La plateforme AM5 récente avec une RTX 4060 : idéale pour jouer en Full HD et évoluer plus tard.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 5 7600",
+        "details": "6 cœurs · jusqu’à 5,1 GHz · AM5"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI B650 Gaming Plus WiFi",
+        "details": "ATX · AM5 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 8 Go",
+        "details": "16 Go · DDR5 · 6000 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4060",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Smart Tower Titan",
+    "cpu": "Core i7-14700F",
+    "gpu": "RTX 4070 Super",
+    "ram": "32 Go",
+    "storage": "SSD 2 To",
+    "price": 1799,
+    "rating": 4.9,
+    "highlight": "Mieux noté",
+    "usage": "Jeu en 1440p",
+    "description": "Un processeur 20 cœurs et une RTX 4070 Super pour jouer en 1440p et streamer en même temps.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i7-14700F",
+        "details": "20 cœurs · jusqu’à 5,4 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI MAG B760 Tomahawk",
+        "details": "ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 16 Go",
+        "details": "32 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4070 Super",
+        "details": "12 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 Pro 2 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM750e",
+        "details": "750 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Thermalright Peerless Assassin 120 SE",
+        "details": "Double ventirad · 155 mm"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Smart Tower Aero",
+    "cpu": "Ryzen 7 7800X3D",
+    "gpu": "RTX 4070",
+    "ram": "32 Go",
+    "storage": "SSD 2 To",
+    "price": 1649,
+    "rating": 4.7,
+    "highlight": "Meilleure vente",
+    "usage": "Jeu en 1440p",
+    "description": "Le Ryzen 7 7800X3D est l’un des meilleurs processeurs pour le jeu : une tour taillée pour les FPS élevés.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 7 7800X3D",
+        "details": "8 cœurs · jusqu’à 5,0 GHz · AM5"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI B650 Gaming Plus WiFi",
+        "details": "ATX · AM5 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 16 Go",
+        "details": "32 Go · DDR5 · 6000 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4070",
+        "details": "12 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 Pro 2 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM650e",
+        "details": "650 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Thermalright Peerless Assassin 120 SE",
+        "details": "Double ventirad · 155 mm"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Smart Tower Spark",
+    "cpu": "Core i5-13400F",
+    "gpu": "RTX 4060",
+    "ram": "16 Go",
+    "storage": "SSD 1 To",
+    "price": 949,
+    "rating": 4.6,
+    "highlight": "Meilleure vente",
+    "usage": "Jeu en 1080p",
+    "description": "Une tour polyvalente et silencieuse pour jouer en Full HD et travailler au quotidien.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i5-13400F",
+        "details": "10 cœurs · jusqu’à 4,6 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI PRO B760M-A",
+        "details": "Micro-ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 8 Go",
+        "details": "16 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4060",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Fractal Design Pop Mini Air",
+        "details": "Micro-ATX · flux d’air optimisé"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Smart Tower Vortex",
+    "cpu": "Ryzen 7 7700",
+    "gpu": "RX 7800 XT",
+    "ram": "32 Go",
+    "storage": "SSD 1 To",
+    "price": 1449,
+    "rating": 4.8,
+    "highlight": "Mieux noté",
+    "usage": "Jeu en 1440p",
+    "description": "16 Go de mémoire vidéo et 32 Go de RAM : à l’aise en 1440p, même sur les jeux les plus gourmands.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 7 7700",
+        "details": "8 cœurs · jusqu’à 5,3 GHz · AM5"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI B650 Gaming Plus WiFi",
+        "details": "ATX · AM5 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 16 Go",
+        "details": "32 Go · DDR5 · 6000 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "Sapphire Pulse Radeon RX 7800 XT",
+        "details": "16 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM750e",
+        "details": "750 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Thermalright Peerless Assassin 120 SE",
+        "details": "Double ventirad · 155 mm"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Smart Tower Apex",
+    "cpu": "Ryzen 9 7950X3D",
+    "gpu": "RTX 4080 Super",
+    "ram": "64 Go",
+    "storage": "SSD 2 To",
+    "price": 2899,
+    "rating": 4.9,
+    "highlight": "Mieux noté",
+    "usage": "Jeu en 4K",
+    "description": "Le haut de gamme : jeu en 4K, création 3D et montage vidéo sans compromis.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 9 7950X3D",
+        "details": "16 cœurs · jusqu’à 5,7 GHz · AM5"
+      },
+      {
+        "type": "Carte mère",
+        "name": "ASUS TUF Gaming X670E-Plus",
+        "details": "ATX · AM5 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 32 Go",
+        "details": "64 Go · DDR5 · 6000 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4080 Super",
+        "details": "16 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 Pro 2 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM850x",
+        "details": "850 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Corsair 5000D Airflow",
+        "details": "ATX · grand format"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Arctic Liquid Freezer III 360",
+        "details": "Watercooling · radiateur 360 mm"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Smart Tower Echo",
+    "cpu": "Core i3-12100F",
+    "gpu": "RX 6500 XT",
+    "ram": "8 Go",
+    "storage": "SSD 500 Go",
+    "price": 599,
+    "rating": 4.2,
+    "usage": "Bureautique et jeu léger",
+    "description": "Une première tour abordable pour la bureautique, les études et les jeux peu exigeants.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i3-12100F",
+        "details": "4 cœurs · jusqu’à 4,3 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI PRO B760M-A",
+        "details": "Micro-ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 4 Go",
+        "details": "8 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "Sapphire Pulse Radeon RX 6500 XT",
+        "details": "4 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 980 500 Go",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Fractal Design Pop Mini Air",
+        "details": "Micro-ATX · flux d’air optimisé"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Smart Tower Flux",
+    "cpu": "Ryzen 5 5500",
+    "gpu": "RTX 3050",
+    "ram": "16 Go",
+    "storage": "SSD 500 Go",
+    "price": 699,
+    "rating": 4.3,
+    "usage": "Bureautique et jeu léger",
+    "description": "Une tour d’entrée de gamme pour le quotidien et les jeux compétitifs en Full HD.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 5 5500",
+        "details": "6 cœurs · jusqu’à 4,2 GHz · AM4"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI B550-A PRO",
+        "details": "ATX · AM4 · DDR4"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 8 Go",
+        "details": "16 Go · DDR4 · 3200 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 3050",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 980 500 Go",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Smart Tower Pixel",
+    "cpu": "Core i5-14400F",
+    "gpu": "RX 7600",
+    "ram": "16 Go",
+    "storage": "SSD 1 To",
+    "price": 999,
+    "rating": 4.5,
+    "usage": "Jeu en 1080p",
+    "description": "Un processeur Intel récent et une RX 7600 pour jouer en Full HD avec de bons réglages.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i5-14400F",
+        "details": "10 cœurs · jusqu’à 4,7 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI PRO B760M-A",
+        "details": "Micro-ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 8 Go",
+        "details": "16 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "Sapphire Pulse Radeon RX 7600",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "be quiet! System Power 10 550 W",
+        "details": "550 W · 80+ Bronze"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Fractal Design Pop Mini Air",
+        "details": "Micro-ATX · flux d’air optimisé"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Cooler Master Hyper 212 Black",
+        "details": "Ventirad · 158 mm"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Smart Tower Nexus",
+    "cpu": "Ryzen 7 5700X",
+    "gpu": "RTX 4060 Ti",
+    "ram": "32 Go",
+    "storage": "SSD 1 To",
+    "price": 1199,
+    "rating": 4.6,
+    "usage": "Polyvalent",
+    "description": "8 cœurs et 32 Go de RAM : un PC polyvalent pour jouer, travailler et créer.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 7 5700X",
+        "details": "8 cœurs · jusqu’à 4,6 GHz · AM4"
+      },
+      {
+        "type": "Carte mère",
+        "name": "MSI B550-A PRO",
+        "details": "ATX · AM4 · DDR4"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 16 Go",
+        "details": "32 Go · DDR4 · 3200 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4060 Ti",
+        "details": "8 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 EVO 1 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM650e",
+        "details": "650 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Lian Li Lancool 216",
+        "details": "ATX · 2 ventilateurs 160 mm"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Thermalright Peerless Assassin 120 SE",
+        "details": "Double ventirad · 155 mm"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Smart Tower Blaze",
+    "cpu": "Core i7-14700KF",
+    "gpu": "RX 7900 GRE",
+    "ram": "32 Go",
+    "storage": "SSD 2 To",
+    "price": 1599,
+    "rating": 4.7,
+    "usage": "Jeu en 1440p",
+    "description": "Une tour sous watercooling pour jouer en 1440p et faire tourner des logiciels de création.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i7-14700KF",
+        "details": "20 cœurs · jusqu’à 5,6 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "ASUS TUF Gaming Z790-Plus",
+        "details": "ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 16 Go",
+        "details": "32 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "Sapphire Pulse Radeon RX 7900 GRE",
+        "details": "16 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 Pro 2 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM750e",
+        "details": "750 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Corsair 5000D Airflow",
+        "details": "ATX · grand format"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Arctic Liquid Freezer III 360",
+        "details": "Watercooling · radiateur 360 mm"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Smart Tower Quantum",
+    "cpu": "Ryzen 9 7900X",
+    "gpu": "RTX 4070 Ti Super",
+    "ram": "64 Go",
+    "storage": "SSD 2 To",
+    "price": 2299,
+    "rating": 4.8,
+    "usage": "Création et jeu",
+    "description": "12 cœurs, 64 Go de RAM et 16 Go de mémoire vidéo : pensée pour la création de contenu et le jeu en 4K.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "AMD Ryzen 9 7900X",
+        "details": "12 cœurs · jusqu’à 5,6 GHz · AM5"
+      },
+      {
+        "type": "Carte mère",
+        "name": "ASUS TUF Gaming X670E-Plus",
+        "details": "ATX · AM5 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 32 Go",
+        "details": "64 Go · DDR5 · 6000 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4070 Ti Super",
+        "details": "16 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 Pro 2 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Corsair RM850x",
+        "details": "850 W · 80+ Gold"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Corsair 5000D Airflow",
+        "details": "ATX · grand format"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Arctic Liquid Freezer III 360",
+        "details": "Watercooling · radiateur 360 mm"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Smart Tower Atlas",
+    "cpu": "Core i9-14900K",
+    "gpu": "RTX 4090",
+    "ram": "64 Go",
+    "storage": "SSD 4 To",
+    "price": 3999,
+    "rating": 4.9,
+    "usage": "Jeu en 4K",
+    "description": "Le PC le plus puissant du catalogue : RTX 4090 et Core i9 pour la 4K, la 3D et l’IA.",
+    "components": [
+      {
+        "type": "Processeur",
+        "name": "Intel Core i9-14900K",
+        "details": "24 cœurs · jusqu’à 6,0 GHz · LGA1700"
+      },
+      {
+        "type": "Carte mère",
+        "name": "ASUS TUF Gaming Z790-Plus",
+        "details": "ATX · LGA1700 · DDR5"
+      },
+      {
+        "type": "Mémoire",
+        "name": "Corsair Vengeance 2 × 32 Go",
+        "details": "64 Go · DDR5 · 5600 MHz"
+      },
+      {
+        "type": "Carte graphique",
+        "name": "ASUS Dual GeForce RTX 4090",
+        "details": "24 Go de mémoire vidéo"
+      },
+      {
+        "type": "Stockage",
+        "name": "Samsung 990 Pro 4 To",
+        "details": "SSD NVMe · M.2"
+      },
+      {
+        "type": "Alimentation",
+        "name": "Seasonic Prime PX-1000",
+        "details": "1000 W · 80+ Platinum"
+      },
+      {
+        "type": "Boîtier",
+        "name": "Corsair 5000D Airflow",
+        "details": "ATX · grand format"
+      },
+      {
+        "type": "Refroidissement",
+        "name": "Arctic Liquid Freezer III 360",
+        "details": "Watercooling · radiateur 360 mm"
+      }
+    ]
+  }
 ]

@@ -2,16 +2,8 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import TowerImage from "./TowerImage.tsx";
 import type { Product } from "../types/Product.ts";
+import { formatPrice, formatRating } from "../utils/format.ts";
 import "../styles/ProductCard.css";
-
-// Affiche un prix en euros à la française, sans centimes : 1349 -> « 1 349 € »
-// On n'utilise pas toLocaleString : selon le navigateur, il écrit « 1349 € » sans espace.
-// L'expression régulière ajoute une espace tous les 3 chiffres en partant de la droite.
-// Les espaces sont insécables (\u00A0) : le prix n'est jamais coupé en fin de ligne.
-function formatPrice(price: number) {
-  const digits = Math.round(price).toString();
-  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0") + "\u00A0€";
-}
 
 interface ProductCardProps {
   product: Product;
@@ -43,8 +35,7 @@ export default function ProductCard({ product, badge, children }: ProductCardPro
         <div className="product-card-footer">
           <span className="product-card-rating">
             <span className="star">★</span>{" "}
-            {/* Note à la française : 4.5 -> « 4,5 » */}
-            {product.rating.toLocaleString("fr-FR", { minimumFractionDigits: 1 })}
+            {formatRating(product.rating)}
           </span>
 
           <span>

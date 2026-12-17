@@ -61,7 +61,18 @@ export default function App() {
               />
             }
           />
-          <Route path="/articles/:id/" element={<ArticleDetailPage />} />
+          <Route
+            path="/articles/:id/"
+            element={
+              <ArticleDetailPage
+                user={user}
+                cartIds={cartIds}
+                wishlistIds={wishlistIds}
+                onAddToCart={addToCart}
+                onAddToWishlist={addToWishlist}
+              />
+            }
+          />
           <Route path="/chatbot/" element={<ChatbotPage />} />
 
           {/* Réservées aux clients connectés (règle métier 1) */}
