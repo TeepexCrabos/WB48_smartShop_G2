@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import ProductCard from "../components/ProductCard.tsx";
 import BestProductsCarousel from "../components/BestProductsCarousel.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
+import CursorTrail from "../components/CursorTrail.tsx";
 import type { ConfigResume } from "../data/types.ts";
 import { useApi } from "../data/useApi.ts";
 import "../styles/Home.css";
@@ -30,6 +31,8 @@ export default function HomePage() {
     <>
       {/* ===== Hero : accroche et deux boutons ===== */}
       <section className="hero">
+        {/* Traînée de pixels qui suit la souris, derrière le texte et les boutons */}
+        <CursorTrail />
         <span className="pill">Tours PC pré-construites</span>
         <h1 className="hero-title">
           La tour PC <span className="text-cyan">qui vous correspond</span>, configurée avec

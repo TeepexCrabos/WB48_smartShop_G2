@@ -2,6 +2,8 @@
 
 /* ----- Hero ----- */
 .hero {
+  position: relative; /* la traînée de pixels (canvas) se place dessus */
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12,6 +14,22 @@
   background:
     radial-gradient(ellipse 45% 60% at 50% 100%, rgba(6, 182, 212, 0.25), transparent),
     var(--color-night);
+}
+
+/* Traînée de pixels cyan qui suit la souris (components/CursorTrail.tsx).
+   pointer-events: none : les clics passent à travers, vers les boutons. */
+.cursor-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-cyan); /* couleur des pixels, lue par le composant */
+  pointer-events: none;
+}
+
+/* Le texte et les boutons passent devant la traînée */
+.hero > :not(.cursor-trail) {
+  position: relative;
 }
 
 .hero-title {
