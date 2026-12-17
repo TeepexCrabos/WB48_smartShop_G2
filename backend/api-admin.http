@@ -1,0 +1,76 @@
+# API d'administration : ouvrir ce fichier dans IntelliJ et cliquer sur la flèche verte devant chaque requête.
+# Toutes ces routes demandent le jeton d'un ADMIN : lancer d'abord la requête « Connexion admin ».
+@base = http://localhost:8080/api
+
+### Connexion admin (le jeton est gardé dans {{jeton}})
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"login": "admin", "motDePasse": "admin"}
+
+> {% client.global.set("jeton", response.body.token); %}
+
+### Listes déroulantes : marques et sockets
+GET {{base}}/admin/marques
+Authorization: Bearer {{jeton}}
+
+###
+GET {{base}}/admin/sockets
+Authorization: Bearer {{jeton}}
+
+### Toutes les pièces (supprimées comprises)
+GET {{base}}/admin/pieces
+Authorization: Bearer {{jeton}}
+
+### Ajouter une carte graphique (champs du type CARTE_GRAPHIQUE)
+POST {{base}}/admin/pieces
+Authorization: Bearer {{jeton}}
+Content-Type: application/json
+
+{"type": "CARTE_GRAPHIQUE", "nom": "MSI GeForce RTX 5070 Ti VENTUS 3X 16 Go", "prix": 899.90, "idMarque": 4,
+ "longueurMm": 303, "tdpW": 300, "alimRecommandeeW": 750, "vramGo": 16}
+
+### Erreur attendue (400) : un champ du type manque
+POST {{base}}/admin/pieces
+Authorization: Bearer {{jeton}}
+Content-Type: application/json
+
+{"type": "CARTE_GRAPHIQUE", "nom": "Sans longueur", "prix": 100, "idMarque": 4, "tdpW": 300, "alimRecommandeeW": 750, "vramGo": 16}
+
+### Supprimer une pièce : la réponse donne le nombre de configurations devenues incomplètes
+DELETE {{base}}/admin/pieces/43
+Authorization: Bearer {{jeton}}
+
+### Restaurer la pièce
+PATCH {{base}}/admin/pieces/43/restore
+Authorization: Bearer {{jeton}}
+
+### Toutes les configurations (prix calculé, incomplète, supprimée)
+GET {{base}}/admin/configs
+Authorization: Bearer {{jeton}}
+
+### Créer une configuration (ids des pièces : voir GET /admin/pieces)
+POST {{base}}/admin/configs
+Authorization: Bearer {{jeton}}
+Content-Type: application/json
+
+{"nom": "Gamer 1440p Ti", "usagePrincipal": "JEU", "fraisMontage": 79, "note": 4.6,
+ "idProcesseur": 2, "idCarteMere": 8, "idMemoire": 15, "idCarteGraphique": 43, "idAlimentation": 24,
+ "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
+
+### Erreur attendue (400) : une pièce du mauvais type (un stockage à la place du processeur)
+POST {{base}}/admin/configs
+Authorization: Bearer {{jeton}}
+Content-Type: application/json
+
+{"nom": "Erreur", "usagePrincipal": "JEU", "fraisMontage": 79,
+ "idProcesseur": 39, "idCarteMere": 8, "idMemoire": 15, "idAlimentation": 24,
+ "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
+
+### Commandes validées
+GET {{base}}/admin/commandes
+Authorization: Bearer {{jeton}}
+
+### Utilisateurs (sans mot de passe)
+GET {{base}}/admin/utilisateurs
+Authorization: Bearer {{jeton}}

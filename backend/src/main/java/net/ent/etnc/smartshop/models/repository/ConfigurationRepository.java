@@ -57,6 +57,24 @@ public interface ConfigurationRepository extends BaseRepository<Configuration> {
             """)
     List<Ventes> compterVentesParConfiguration();
 
+    /**
+     * Nombre de configurations non supprimées qui utilisent une pièce, quel que soit son type.
+     * Sert à prévenir l'administrateur avant ou après la suppression d'une pièce (RG16).
+     *
+     * @param idPiece id de la pièce
+     * @return nombre de configurations concernées
+     */
+    // Requête SQL (native) sur les colonnes de clé étrangère : en JPQL, « c.processeur.id » ferait des jointures
+    // internes vers les tables des pièces (une config sans carte graphique ne serait plus comptée), et Hibernate
+    // génère alors du SQL faux avec l'héritage JOINED et la suppression logique du socle (erreur vue sur PostgreSQL).
+    @Query(nativeQuery = true, value = """
+            select count(*) from configuration
+            where supprime = false
+              and :idPiece in (id_processeur, id_carte_mere, id_memoire, id_carte_graphique,
+                               id_alimentation, id_boitier, id_refroidissement, id_stockage)
+            """)
+    long compterConfigurationsUtilisant(@Param("idPiece") Long idPiece);
+
     /** Résultat de compterVentesParConfiguration. */
     interface Ventes {
 

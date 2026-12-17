@@ -50,3 +50,15 @@
 ### À faire
 - Comptes : passer au rôle CLIENT et aux champs nom, prénom, e-mail avec l'inscription.
 - Images des configurations à déposer dans `frontend/public/images/configurations/`.
+
+## Lot 5 : API d'administration (17 décembre 2026)
+
+### Fait
+- `/api/admin` (rôle ADMIN) : marques, sockets, pièces (CRUD, restauration), configurations (CRUD, restauration), commandes validées, utilisateurs. Essais : `backend/api-admin.http`.
+- Suppression d'une pièce : la réponse donne le nombre de configurations devenues incomplètes.
+- Refus (400, message clair) : champ du type manquant, pièce du mauvais type ou supprimée, promotion incohérente, changement de type.
+- Vérifié sur PostgreSQL 16 : 10 tests, et chaque route appelée avec les jetons admin, client et sans jeton.
+
+### À faire
+- Brancher le service de compatibilité R1 à R8 de MICUCCI (TODO dans `ServiceAdministrationImpl`).
+- `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
