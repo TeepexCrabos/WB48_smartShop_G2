@@ -7,6 +7,7 @@ interface HeaderProps {
   user: User | null;
   // Nombre d'articles dans le panier, affiché à côté de l'onglet Panier
   cartCount: number;
+  onLogout: () => void;
 }
 
 // NavLink ajoute la classe « active » sur le lien de la page en cours :
@@ -15,7 +16,7 @@ function navClass({ isActive }: { isActive: boolean }) {
   return isActive ? "nav-link active" : "nav-link";
 }
 
-export default function Header({ user, cartCount }: HeaderProps) {
+export default function Header({ user, cartCount, onLogout }: HeaderProps) {
   return (
     <header className="header">
       <div className="container header-inner">
@@ -49,7 +50,7 @@ export default function Header({ user, cartCount }: HeaderProps) {
           </nav>
         </div>
 
-        {/* À droite : initiales + nom du client connecté, sinon bouton Connexion */}
+        {/* À droite : initiales, nom et déconnexion du client connecté, sinon bouton Connexion */}
         {user ? (
           <div className="user">
             <span className="user-avatar">
@@ -59,6 +60,9 @@ export default function Header({ user, cartCount }: HeaderProps) {
             <span className="user-name">
               {user.firstName} {user.lastName}
             </span>
+            <button className="logout-button" onClick={onLogout}>
+              Déconnexion
+            </button>
           </div>
         ) : (
           <Link to="/connexion/" className="button button-primary button-small">

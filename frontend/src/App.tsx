@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router";
+import { startTransition } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
+import { useLocalStorage } from "./hooks/useLocalStorage.ts";
 import type { User } from "./types/User.ts";
 import HomePage from "./pages/HomePage.tsx";
 import ArticlesPage from "./pages/ArticlesPage.tsx";
@@ -13,17 +14,32 @@ import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
 
 export default function App() {
+  // Règle métier 5 : ces trois valeurs sont sauvegardées dans le navigateur
+  // (useLocalStorage au lieu de useState). Elles survivent au rechargement de la page
+  // et à la fermeture du navigateur.
+
   // Client connecté, ou null si personne n'est connecté.
   // Rempli par la page Connexion (connexion simulée en attendant le back).
-  // Il n'est pas encore sauvegardé : recharger la page déconnecte le client.
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useLocalStorage<User | null>("smartshop.user", null);
 
   // Panier et liste de souhaits : les identifiants des PC choisis.
   // Gardés ici (dans App) car plusieurs pages et le header en ont besoin.
-  // Pour l'instant ils sont perdus au rechargement de la page
-  // (la sauvegarde dans le navigateur viendra avec la règle métier 5).
-  const [cartIds, setCartIds] = useState<number[]>([]);
-  const [wishlistIds, setWishlistIds] = useState<number[]>([]);
+  const [cartIds, setCartIds] = useLocalStorage<number[]>("smartshop.cart", []);
+  const [wishlistIds, setWishlistIds] = useLocalStorage<number[]>("smartshop.wishlist", []);
+
+  const navigate = useNavigate();
+
+  // Déconnexion : on revient à l'accueil et on oublie le client.
+  // Le panier et la liste de souhaits restent sauvegardés : ils reviennent
+  // à la connexion suivante (comme s'ils étaient gardés par le site).
+  function logout() {
+    navigate("/");
+    // react-router applique le changement de page dans une « transition » React
+    // (un peu plus tard). Si on effaçait le client tout de suite, la page en cours
+    // (ex. /panier/) s'afficherait un instant sans client et redirigerait vers
+    // /connexion/. Dans la même transition, les deux changements arrivent ensemble.
+    startTransition(() => setUser(null));
+  }
 
   // Règle métier 2 : pas de doublon, on n'ajoute un PC que s'il n'y est pas déjà
   function addToCart(id: number) {
@@ -62,7 +78,7 @@ export default function App() {
 
   return (
     <>
-      <Header user={user} cartCount={cartIds.length} />
+      <Header user={user} cartCount={cartIds.length} onLogout={logout} />
 
       <main className="main">
         {/* Toutes les routes se terminent par « / » (règle du projet) */}
