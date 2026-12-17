@@ -25,7 +25,7 @@ export class ApiError extends Error {
 }
 
 // Message affiché quand le back ne répond pas (arrêté, redémarrage, réseau coupé)
-const SERVER_DOWN = "Le serveur ne répond pas pour le moment. Réessayez dans un instant.";
+export const SERVER_DOWN = "Le serveur ne répond pas pour le moment. Réessayez dans un instant.";
 
 // Jeton du client connecté, lu dans le navigateur (null si personne n'est connecté)
 function readToken(): string | null {
