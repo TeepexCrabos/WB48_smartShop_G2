@@ -7,6 +7,9 @@ WORKDIR /app
 # tant que le pom.xml ne change pas (les reconstructions sont bien plus rapides)
 COPY backend/pom.xml .
 RUN mvn -B -q dependency:go-offline
+# Les règles de compatibilité lues par le RAG (lot 3) : le pom.xml les prend dans ../donnees,
+# c'est-à-dire /donnees vu depuis /app
+COPY donnees/regles-compatibilite.md /donnees/
 # Puis le code source, et on fabrique le .jar (sans lancer les tests)
 COPY backend/src ./src
 RUN mvn -B -q package -DskipTests

@@ -140,11 +140,15 @@ Un PC de salon doit être petit et discret : carte mère ITX, boîtier ITX (règ
 (règle R8) et alimentation compacte au format SFX. Il sert aux films, au streaming et aux jeux en 1080p sur la télévision.
 Configuration du catalogue : « Salon Compact » (Ryzen 5 7600, RX 9060 XT 16 Go, boîtier Cooler Master NR200P).
 
-## Conseil – Une pièce que le catalogue ne connaît pas
+## Conseil – Ma pièce est-elle compatible ? Pièce que le catalogue ne connaît pas
 
-Quand un client décrit sa propre configuration avec une pièce absente du catalogue Smart Shop, le conseiller
-ne peut pas vérifier ses caractéristiques (socket, longueur, consommation) : il la signale comme
-« non vérifiable » au lieu de deviner, puis propose la configuration du catalogue la plus proche du besoin.
+Un client demande si sa propre pièce est compatible (sa carte graphique, son processeur, sa carte mère,
+sa mémoire, son boîtier), mais ce modèle n'est pas dans le catalogue Smart Shop, par exemple une ancienne
+carte graphique ou une pièce d'occasion.
+Le conseiller ne connaît pas ses caractéristiques (socket, longueur, consommation) : il la signale comme
+« non vérifiable » au lieu de deviner. Il indique quelles règles le client doit vérifier lui-même (R1 socket,
+R2 type de mémoire, R5 longueur de la carte graphique, R7 puissance de l'alimentation), puis propose la
+configuration du catalogue la plus proche du besoin.
 Il signale aussi les pièces manquantes : une configuration a toujours un processeur, une carte mère, de la mémoire,
 une alimentation, un boîtier, un refroidissement et un stockage, et une carte graphique si le processeur n'a pas
 de partie graphique (règle R6).
