@@ -59,3 +59,18 @@ Ajouts hors kit :
 | Mot de passe limité à 72 octets | `InscriptionDto` | Limite de BCrypt : au-delà, le hachage lève une erreur (500). |
 
 Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socle, à partir de `kit-etnc.zip` et hors de l'IDE, avec le nom de cookie par défaut `refresh_token`.
+
+## Lot 3 : RAG du chatbot
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Spring AI 2.1.0 (BOM) avec `spring-ai-starter-model-ollama` et `spring-ai-vector-store` | `backend/pom.xml` | Spring AI 2.1.0 est construit pour Spring Boot 4.2.0 (validé par MICUCCI). La BOM fixe la version de toutes les dépendances Spring AI à un seul endroit. |
+| Modèles de Spring AI repris de `app.ia` | `application.yaml` (`spring.ai.ollama.chat`, `spring.ai.ollama.embedding`) | Un seul endroit pour changer de modèle ou de `num-ctx` : le préchauffage et Spring AI restent d'accord. |
+| `SimpleVectorStore` (vecteurs en mémoire), rempli à chaque démarrage | `models/ia/RagConfig`, `models/ia/ChargementRag` | Quelques dizaines de morceaux : pas besoin de pgvector. Limite : les textes sont écrits au démarrage. Une modification de l'admin (prix, configuration), mais aussi une promotion qui commence ou finit après le démarrage, n'arrive dans le RAG qu'au redémarrage : redémarrer le back le matin de la démo (`docs/demo.md`). |
+| Chargement à l'événement `ApplicationReadyEvent` | `models/ia/ChargementRag` | Envoyé après tous les `CommandLineRunner` : le catalogue de `InitData` est déjà en base, sans toucher à `InitData`. |
+| Un morceau par section `##` de `regles-compatibilite.md`, sans l'en-tête ; un morceau par configuration complète | `models/ia/ChargementRag` | Le RAG n'envoie que quelques morceaux : chacun doit se comprendre seul. Une configuration incomplète (RG16) n'est pas chargée, le bot ne doit pas la conseiller. |
+| `regles-compatibilite.md` copié dans le .jar par le pom.xml (dossier `rag/`), au lieu d'une copie dans `src/main/resources` | `backend/pom.xml`, `docker/backend.Dockerfile` | Un seul fichier à tenir à jour (`donnees/`). Le Dockerfile copie aussi `donnees/regles-compatibilite.md`. |
+| Ollama absent au démarrage : avertissement, pas d'erreur | `models/ia/ChargementRag` | La boutique doit démarrer même sans IA. Coupé pendant `mvn test` (`app.ia.rag.actif: false`). |
+| `RechercheRag.chercher(question)` au lieu du `QuestionAnswerAdvisor` | `models/ia/RechercheRag` | Point d'entrée pour le chatbot : renvoie les `app.ia.rag.nb-morceaux` (6, carte : 6 à 8) morceaux les plus proches, avec leurs métadonnées (`source`, `titre`, `idConfiguration`). Liste vide (et avertissement) si Ollama ne répond pas, pour éviter une erreur 500. Plus simple à expliquer et à tester qu'un advisor. |
+| Pas de document par pièce (écart à l'étape 2 de la carte) | `models/ia/ChargementRag` | Smart Shop ne vend pas de pièces seules, et chaque pièce utilisée est déjà décrite dans le texte de sa configuration (41 pièces sur 42 ; seul le disque WD Blue 2 To, dans aucune configuration, n'y est pas). |
+| Préfixes `search_document: ` / `search_query: ` ajoutés au calcul des vecteurs | `models/ia/EmbeddingNomic`, `models/ia/RagConfig` | nomic-embed-text a été entraîné avec ces préfixes. Sans eux (test du 17/12), la règle R7 passait derrière les conseils de jeu pour une question sur l'alimentation. Le texte envoyé au modèle de chat ne change pas. |
