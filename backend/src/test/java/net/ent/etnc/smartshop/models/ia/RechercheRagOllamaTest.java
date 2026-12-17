@@ -65,7 +65,7 @@ class RechercheRagOllamaTest {
             Je veux jouer en 1440p avec un budget de 1500 euros                      | Conseil – Jeu en 1440p
             Un petit PC discret à mettre sous la télé du salon                       | Conseil – Petit PC de salon
             Un ordinateur pour faire du montage vidéo 4K et de la 3D                 | Conseil – Création (montage vidéo, rendu 3D)
-            J'ai une carte graphique Matrox G200, est-elle compatible ?              | Conseil – Une pièce que le catalogue ne connaît pas
+            J'ai une carte graphique Matrox G200, est-elle compatible ?              | Conseil – Ma pièce est-elle compatible ? Pièce que le catalogue ne connaît pas
             Que contient la configuration Gamer 4K Ultime ?                          | Gamer 4K Ultime
             Un PC pas cher pour la bureautique et les études                         | Bureau Essentiel
             Quelle configuration pour jouer et streamer sur Twitch en même temps ?  | Streamer Pro
