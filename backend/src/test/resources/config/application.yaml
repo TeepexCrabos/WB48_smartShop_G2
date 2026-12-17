@@ -1,0 +1,12 @@
+# Réglages ajoutés pendant les tests seulement (mvn test).
+# Spring Boot lit d'abord src/main/resources/application.yaml, puis ce fichier (dossier config/),
+# qui remplace les valeurs écrites ici : le reste de la configuration ne change pas.
+app:
+  ia:
+    prechauffage:
+      # Un test ne doit pas solliciter un service extérieur : sans cela, chaque "mvn test" demanderait
+      # à l'Ollama du PC (s'il tourne) de charger qwen3:4b, soit plusieurs Go de mémoire.
+      actif: false
+    rag:
+      # Même raison : pas d'appel à Ollama pendant mvn test (le RAG est testé à part, voir RechercheRagOllamaTest)
+      actif: false

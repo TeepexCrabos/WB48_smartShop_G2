@@ -16,3 +16,100 @@
 ### À faire
 - Lot suivant : entités métier (configs, pièces) et données de test réalistes.
 - Avant la démo : décider si les données doivent survivre à un redémarrage (`ddl-auto: create` efface tout).
+
+## Lot 1 : données de test (17 décembre 2026)
+
+### Fait
+- `InitData` : 20 marques, 4 sockets, 42 pièces réelles, 8 configurations conformes R1 à R8 (au moins une par usage), 3 promotions dont une terminée.
+- Comptes `client@smartshop.fr` (sans commande) et `client1..5@smartshop.fr` (mot de passe `client`), 8 commandes validées pour « Meilleures ventes ».
+- `CommandeRepository` : à réutiliser pour le panier.
+- Vérifié sur PostgreSQL 16 : 10 tests, routes de la boutique, connexion des clients.
+
+### À faire
+- Comptes : passer au rôle CLIENT et aux champs nom, prénom, e-mail avec l'inscription.
+- Images des configurations à déposer dans `frontend/public/images/configurations/`.
+
+## Lot 2 : entités et API de la boutique (17 décembre 2026)
+
+### Fait
+- Entités du MLD : `Marque`, `Socket`, `Piece` et ses 8 types (héritage JOINED), `Configuration`, `Commande`, `LigneCommande`.
+- `PrixService` : prix total, prix remisé, nombre de ventes, état incomplète.
+- Routes publiques : `GET /api/configs`, `/{id}`, `/promotions`, `/meilleures-ventes`, `/mieux-notees` (essais : `backend/api-boutique.http`).
+- Vérifié sur PostgreSQL 17 : 9 tests de la boutique (`BoutiqueTests`), et appels HTTP sur l'application lancée.
+
+### À faire
+- Relecture par l'équipe, puis commit.
+- Données de test (JOUAN) : sans elles, la boutique répond des listes vides. `donnees/catalogue.json` n'est pas encore dans le dépôt.
+- Carte du panier : règles RG18 à RG22 et index unique partiel sur `commande`.
+## Lot 1 : Docker Compose (17 décembre 2026)
+
+### Fait
+- Services : postgres, ollama (port 11435), ollama-init (télécharge qwen3:4b et nomic-embed-text), et back + front dans le profil « app ».
+- Testé chez JOUAN : base et Ollama démarrent, `ollama list` affiche les deux modèles, IntelliJ se connecte sur 5434.
+- nginx : `Host $http_host` pour que les POST passent (revue de la PR 5).
+
+### À tester
+- Profil « app » complet : impossible tant que le front n'a pas de `package.json`.
+
+
+## Lot 3 : préchauffage d'Ollama et plan de secours (17 décembre 2026)
+
+### Fait
+- `models/ia/PrechauffageOllama` : au démarrage, charge qwen3:4b et nomic-embed-text (keep_alive 2h, num_ctx 8192), dans un fil à part.
+- Préchauffage coupé pendant `mvn test` (`src/test/resources/config/application.yaml`, revue de la PR 9).
+- `docs/demo.md` : lancement, vérifications, comptes de démo, scénario en 7 étapes, plan de secours.
+
+### À faire
+- Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
+- Enregistrer la vidéo de secours du scénario complet.
+
+## Lot 3 : RAG (17 décembre 2026)
+
+### Fait
+- Spring AI 2.1.0 ajouté (starter Ollama + SimpleVectorStore).
+- `models/ia/ChargementRag` : au démarrage, 17 morceaux de règles (un par section `##`) + 8 configurations écrites en texte = 25 morceaux, vectorisés avec nomic-embed-text.
+- `models/ia/RechercheRag.chercher(question)` : les 6 morceaux les plus proches, pour le chatbot (liste vide si Ollama ne répond pas).
+- `models/ia/EmbeddingNomic` : préfixes `search_document:` / `search_query:` de nomic-embed-text (R7 passée de 4e à 1re).
+- Section « pièce inconnue » de `regles-compatibilite.md` réécrite comme une question de client (elle n'était pas trouvée).
+- Tests : `ChargementRagTests` (découpage et textes des configurations, sans Ollama) ; `RechercheRagOllamaTest` (questions réelles, vrai Ollama, ignoré si Ollama ne répond pas) : 12/12 sur le PC de JOUAN avec 4 morceaux, le 17/12.
+- Docker (`--profile app`) : « RAG : 25 morceaux chargés en 54648 ms » (premier chargement de nomic-embed-text, pendant le préchauffage).
+
+### À faire
+- Relancer `RechercheRagOllamaTest` avec 6 morceaux et la question « 1440p → Gamer 1440p » (revue de la PR 13).
+- Le chatbot (CRABOS, MICUCCI) : appeler `RechercheRag.chercher` et coller les textes dans le prompt.
+
+## Lot 5 : API d'administration (17 décembre 2026)
+
+### Fait
+- `/api/admin` (rôle ADMIN) : marques, sockets, pièces (CRUD, restauration), configurations (CRUD, restauration), commandes validées, utilisateurs. Essais : `backend/api-admin.http`.
+- Suppression d'une pièce : la réponse donne le nombre de configurations devenues incomplètes.
+- Refus (400, message clair) : champ du type manquant, pièce du mauvais type ou supprimée, promotion incohérente, changement de type.
+- Vérifié sur PostgreSQL 16 : chaque route appelée avec les jetons admin, client et sans jeton ; `AdminTests` (6 tests MockMvc : 401, 403, 200, prix invalide → 400, PUT id inconnu → 404, suppression d'une pièce → config incomplète puis restaurée).
+
+### À faire
+- ~~Brancher le service de compatibilité R1 à R8 de MICUCCI~~ : fait (voir plus bas).
+
+## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
+
+### Fait
+- Rôles CLIENT et ADMIN ; `Utilisateur` selon le MLD (nom, prénom, e-mail unique, actif).
+- `POST /api/auth/register` : 201, 400 si un champ est invalide, 409 si l'e-mail est déjà pris. Essais : `backend/api-auth.http`.
+- `POST /api/auth/refresh` et `/logout` : modèle « Refresh Token ETNC » du kit (cookie `httpOnly`).
+- Compte désactivé : 401 avec un message clair (RG3). L'admin désactive ou réactive avec `PATCH /api/admin/utilisateurs/{id}/actif` (revue de la PR 11).
+- Routes `/api/liste-souhaits`, `/api/panier` et `/api/commandes` réservées aux comptes, `/api/chat` public. Leurs controllers restent à écrire.
+- **Les comptes de test changent** : `admin@smartshop.fr` / `admin` et `client@smartshop.fr` / `client`.
+- Vérifié sur PostgreSQL 17 : `SecuriteTests` (19 tests), et appels HTTP sur l'application lancée.
+
+### À faire
+- Front : envoyer l'e-mail dans le champ `login` de `/api/auth/login`.
+
+
+## Lot 5 : règles R1 à R8 dans l'API d'administration (17 décembre 2026)
+
+### Fait
+- Création et modification d'une configuration par l'admin : `ServiceCompatibilite.verifier()` est appelé avant l'enregistrement. Si une règle n'est pas respectée : 400 « Configuration incompatible : » suivi de toutes les erreurs, et rien n'est enregistré.
+- `AdminTests` : 3 tests de plus (config compatible acceptée, config incompatible refusée, modification refusée). `AdminAnnulationTests` (sans `@Transactional`) vérifie en base qu'une modification refusée ne change rien. Suite complète : 61 tests, tous passent.
+- `api-admin.http` : exemple de config incompatible (R1, R2, R6) pour la démo.
+- `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
+
+

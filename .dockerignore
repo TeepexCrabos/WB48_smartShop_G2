@@ -1,0 +1,9 @@
+# Fichiers à NE PAS envoyer à Docker pendant la construction des images (plus rapide, et pas de secrets)
+.git
+.idea
+.env
+**/node_modules
+**/dist
+**/target
+kit-etnc.zip
+docs

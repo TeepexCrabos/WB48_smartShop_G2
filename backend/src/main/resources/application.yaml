@@ -15,6 +15,20 @@ spring:
       # Attention : "create" efface et recrée les tables à CHAQUE démarrage (pratique en développement)
       ddl-auto: create
     show-sql: true
+  ai:
+    ollama:
+      # Adresse d'Ollama. 11435 : port du conteneur "ollama" de docker-compose.yml sur le PC.
+      # Dans Docker, docker-compose.yml la remplace par http://ollama:11434 (variable SPRING_AI_OLLAMA_BASE_URL).
+      # C'est la clé que Spring AI lira aussi au lot 3 : une seule adresse pour tout le back.
+      base-url: ${SPRING_AI_OLLAMA_BASE_URL:http://localhost:11435}
+      # Lot 3 : modèles utilisés par Spring AI, repris de la section app.ia plus bas (un seul endroit à changer).
+      # Durée de maintien en mémoire : OLLAMA_KEEP_ALIVE=2h dans docker-compose.yml (Spring AI 2.1 n'envoie pas
+      # le keep_alive des embeddings, vérifié le 17/12), et le préchauffage envoie aussi 2h.
+      chat:
+        model: ${app.ia.modele-chat}
+        num-ctx: ${app.ia.num-ctx}
+      embedding:
+        model: ${app.ia.modele-embedding}
 
 app:
   jwt:
@@ -26,6 +40,28 @@ app:
     # Pour le modèle Refresh Token ETNC (pas encore utilisé) : durée, et cookie Secure (true en HTTPS)
     refresh-expiration: 7d
     cookie-secure: false
+  ia:
+    # Modèles téléchargés par le conteneur ollama-init de docker-compose.yml
+    modele-chat: qwen3:4b
+    modele-embedding: nomic-embed-text
+    # Temps pendant lequel Ollama garde les modèles en mémoire après le dernier appel (évite un rechargement en pleine démo)
+    keep-alive: 2h
+    # Taille du contexte du modèle de chat, en jetons. Garder la même valeur que le chatbot (Spring AI : num-ctx),
+    # sinon Ollama recharge le modèle et le préchauffage ne sert à rien.
+    num-ctx: 8192
+    prechauffage:
+      # Au démarrage du back, charge les deux modèles en mémoire (classe models/ia/PrechauffageOllama).
+      # Mettre false (variable PRECHAUFFAGE_IA=false) sur un PC où Ollama ne tourne pas.
+      actif: ${PRECHAUFFAGE_IA:true}
+    rag:
+      # Au démarrage du back, remplit la base de vecteurs du chatbot (classe models/ia/ChargementRag).
+      # Mettre false (variable RAG_IA=false) sur un PC où Ollama ne tourne pas.
+      actif: ${RAG_IA:true}
+      # Règles de compatibilité : donnees/regles-compatibilite.md, copié dans le .jar par le pom.xml
+      fichier-regles: classpath:rag/regles-compatibilite.md
+      # Nombre de morceaux de texte envoyés au modèle de chat pour une question (classe models/ia/RechercheRag).
+      # 6 (carte Trello : 6 à 8) : mieux vaut un morceau de trop qu'une configuration, et son prix, qui manque.
+      nb-morceaux: 6
 
 ---
 # Profil "prod" : activé par la variable SPRING_PROFILES_ACTIVE=prod.

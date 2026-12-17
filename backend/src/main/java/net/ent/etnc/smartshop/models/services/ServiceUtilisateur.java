@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface ServiceUtilisateur extends Service<Utilisateur, Long> {
 
     /**
-     * @param login login cherche
+     * @param login login cherché : l'e-mail, en majuscules ou en minuscules
      * @return l'utilisateur, ou vide
      */
     Optional<Utilisateur> findByLogin(String login);

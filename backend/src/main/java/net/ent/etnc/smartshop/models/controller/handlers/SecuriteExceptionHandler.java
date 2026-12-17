@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -35,6 +36,17 @@ public class SecuriteExceptionHandler {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Session expiree : veuillez vous reconnecter");
         }
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Acces refuse : role insuffisant");
+    }
+
+    /**
+     * Compte désactivé par un administrateur (RG3) : message à part, sinon le client croirait s'être trompé de mot de passe.
+     *
+     * @param e refus de connexion
+     * @return 401 et un message
+     */
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<String> handleCompteDesactive(DisabledException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Ce compte est désactivé : contactez l'administrateur");
     }
 
     /**

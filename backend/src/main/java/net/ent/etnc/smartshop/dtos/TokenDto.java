@@ -23,8 +23,11 @@ public class TokenDto {
     /** Duree de validite du jeton, en secondes. */
     private long expireDans;
 
-    /** Login de l'utilisateur connecte. */
+    /** Login de l'utilisateur connecte : son e-mail. */
     private String login;
+
+    /** Prénom, affiché dans le menu du site. */
+    private String prenom;
 
     /** Role de l'utilisateur connecte. */
     private Role role;
