@@ -149,3 +149,18 @@
 
 ### À faire
 - Front : afficher « à retirer pour valider » sur une ligne `incomplete`. Son prix compte dans le total du panier, et elle bloque la validation.
+
+## Lot 3 : analyse d'une configuration décrite par le client (17 décembre 2026)
+
+### Fait
+- `POST /api/chat/analyser/` (public) : `{ conversationId }` → `{ problemes, manquantes, nonVerifiables, configurations, explication }`. 400 si la conversation est vide ou inconnue. Exemple : `backend/api-chat.http`.
+- Le modèle relève les pièces citées, Java les retrouve dans le catalogue, puis applique R1 à R8 (`verifierPartielle`). Dans le doute, la pièce est « non vérifiable ».
+- Corrections de la revue de la PR 25 : marque seule non vérifiable, chipset seul = socket seulement (R1), pas de relance du modèle pendant une analyse.
+- Messages de compatibilité : numéro de la règle devant, et sockets nommés dans R1 (visible aussi dans l'administration).
+- `AppelModele` : appel au modèle avec délai, partagé par la proposition et l'analyse.
+- Vérifié sur PostgreSQL 17, sans Ollama : suite complète, 149 tests passent (2 tests Ollama ignorés).
+
+### À faire
+- Relancer `PropositionOllamaTest` (JOUAN) : l'appel au modèle est passé dans `AppelModele`.
+- Essayer avec le vrai modèle sur la VM : « J'ai un Ryzen 7 7800X3D, une carte mère B760 et 16 Go de DDR5 ».
+- MOHR : encadré « Ce que j'ai vérifié » dans le chat.

@@ -81,26 +81,30 @@ public class ServiceProposition {
      * @throws ServiceException si la conversation est inconnue ou si le client n'a encore rien écrit
      */
     public PropositionDto proposer(String conversationId) {
-        List<Message> messages = chatMemory.get(conversationId);
-        String demande = texteDuClient(messages);
-        if (demande.isBlank()) {
-            throw new ServiceException("Conversation vide ou inconnue : décrivez d'abord votre besoin au chatbot");
-        }
+        return proposer(conversationId, true);
+    }
+
+    /**
+     * @param relancer false pour {@link ServiceAnalyse}, qui a déjà appelé le modèle une fois : avec une relance, trois appels
+     *                 de 2 minutes dépasseraient les 5 minutes de nginx (docker/nginx.conf), et le client aurait une erreur 504
+     */
+    PropositionDto proposer(String conversationId, boolean relancer) {
+        String demande = demandeDuClient(conversationId);
         Map<Long, Candidate> vendables = lireVendables();
         if (vendables.isEmpty()) {
-            return new PropositionDto(List.of(), "Aucune configuration n'est disponible pour le moment.");
+            return aucuneDisponible();
         }
 
         String catalogue = trierParPertinence(vendables, demande).stream()
                 .limit(NB_CANDIDATES)
                 .map(Candidate::ligne)
                 .collect(Collectors.joining("\n"));
-        String conversation = texteConversation(messages);
+        String conversation = texteConversation(chatMemory.get(conversationId));
 
         Optional<PropositionIa> reponse = modele.demander(catalogue, conversation, "");
         List<Candidate> choisies = garderValables(reponse, vendables);
         // Réponse vide : Ollama est en panne ou trop lent, le relancer ferait seulement attendre le client deux fois
-        if (choisies.isEmpty() && reponse.isPresent()) {
+        if (choisies.isEmpty() && reponse.isPresent() && relancer) {
             log.info("Proposition : aucun id valable dans {}, deuxième essai", reponse.map(PropositionIa::configurationIds));
             Optional<PropositionIa> deuxieme = modele.demander(catalogue, conversation,
                     "ATTENTION : ta réponse précédente ne contenait aucun id du catalogue. Les seuls ids autorisés sont : "
@@ -113,6 +117,16 @@ public class ServiceProposition {
             return plusProche(reponse, vendables.values());
         }
         return new PropositionDto(choisies.stream().map(Candidate::miniature).toList(), explication(reponse));
+    }
+
+    /** La configuration la plus proche, sans appeler le modèle : pour {@link ServiceAnalyse}, quand Ollama ne répond pas. */
+    PropositionDto proposerSansModele() {
+        Map<Long, Candidate> vendables = lireVendables();
+        return vendables.isEmpty() ? aucuneDisponible() : plusProche(Optional.empty(), vendables.values());
+    }
+
+    private static PropositionDto aucuneDisponible() {
+        return new PropositionDto(List.of(), "Aucune configuration n'est disponible pour le moment.");
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -178,12 +192,20 @@ public class ServiceProposition {
     // Conversation
     // ---------------------------------------------------------------------------------------------
 
-    /** Seulement les messages du client : c'est son besoin qu'on cherche dans le RAG. */
-    private static String texteDuClient(List<Message> messages) {
-        return messages.stream()
+    /**
+     * Seulement les messages du client : c'est son besoin qu'on cherche dans le RAG.
+     *
+     * @throws ServiceException si la conversation est inconnue ou si le client n'a encore rien écrit
+     */
+    String demandeDuClient(String conversationId) {
+        String demande = chatMemory.get(conversationId).stream()
                 .filter(m -> m.getMessageType() == MessageType.USER)
                 .map(Message::getText)
                 .collect(Collectors.joining("\n"));
+        if (demande.isBlank()) {
+            throw new ServiceException("Conversation vide ou inconnue : décrivez d'abord votre besoin au chatbot");
+        }
+        return demande;
     }
 
     /** Messages du client et du bot, sans les consignes (prompt système). */
