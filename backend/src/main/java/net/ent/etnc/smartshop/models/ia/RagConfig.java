@@ -31,6 +31,8 @@ public class RagConfig {
      */
     @Bean
     public SimpleVectorStore vectorStore(EmbeddingModel embeddingModel) {
-        return SimpleVectorStore.builder(embeddingModel).build();
+        // EmbeddingNomic ajoute les préfixes search_document / search_query attendus par nomic-embed-text.
+        // Il n'est pas déclaré comme bean : il y aurait deux EmbeddingModel, et Spring ne saurait pas lequel donner.
+        return SimpleVectorStore.builder(new EmbeddingNomic(embeddingModel)).build();
     }
 }
