@@ -1,0 +1,111 @@
+# Démo du vendredi 18 décembre : lancement, comptes et plan de secours
+
+Carte Trello : « L3 · Préchauffage du modèle et plan de secours de la démo ».
+But : la démo ne doit pas tomber à l'eau si l'IA est lente ou si une machine lâche.
+
+## 1. Lancer l'application
+
+Depuis la racine du projet, Docker Desktop démarré :
+
+```bash
+# Tout dans Docker : base, Ollama, back et front (site de démo : http://localhost:8081)
+docker compose --profile app up -d --build
+
+# Suivre le démarrage du back (Ctrl+C pour arrêter de suivre, le back continue de tourner)
+docker compose logs -f backend
+```
+
+Variante pour développer : `docker compose up -d` (base et Ollama seulement), puis le back depuis IntelliJ
+et le front avec `npm run dev` dans `frontend/` (http://localhost:5173).
+
+La première fois, le conteneur `ollama-init` télécharge les modèles (environ 3 Go). Il faut attendre qu'il ait fini :
+
+```bash
+docker compose logs ollama-init     # doit se terminer sans erreur
+docker exec smartshop-ollama ollama list   # doit montrer qwen3:4b et nomic-embed-text
+```
+
+## 2. Le préchauffage (automatique)
+
+Au démarrage, le back charge lui-même les deux modèles en mémoire (classe `models/ia/PrechauffageOllama`),
+et demande à Ollama de les garder 2 h (`keep_alive`). Dans les logs du back, on doit lire :
+
+```
+Préchauffage du modèle chat qwen3:4b...
+Modèle chat qwen3:4b prêt en 25 s
+Préchauffage du modèle embeddings nomic-embed-text...
+Modèle embeddings nomic-embed-text prêt en 2 s
+Préchauffage d'Ollama terminé : modèles gardés en mémoire pendant 2h
+```
+
+Si on lit « Préchauffage d'Ollama impossible » : Ollama n'est pas démarré, ou les modèles ne sont pas encore téléchargés.
+Le site marche quand même, mais la première réponse du bot sera lente. Redémarrer le back une fois les modèles là.
+
+Vérifier que les modèles sont bien en mémoire :
+
+```bash
+docker exec smartshop-ollama ollama ps
+```
+
+La colonne `UNTIL` dit jusqu'à quand le modèle reste chargé, la colonne `PROCESSOR` dit s'il tourne sur CPU ou GPU.
+
+Réglages dans `application.yaml`, rubrique `app.ia` : noms des modèles, durée `keep-alive`, taille du contexte `num-ctx`
+(à garder identique à celle du chatbot), et `prechauffage.actif` (variable `PRECHAUFFAGE_IA=false` pour le couper).
+
+## 3. Vérifier la machine de démo (la veille)
+
+1. **Mémoire** : 16 Go minimum. Dans Docker Desktop, Settings > Resources : donner au moins 8 Go à Docker.
+   Pendant que le bot répond, `docker stats` montre la mémoire prise par `smartshop-ollama`.
+2. **Temps de réponse** : une fois le back démarré et préchauffé, mesurer une vraie réponse, avec le même contexte
+   que le chatbot (8192). Dans PowerShell :
+
+   ```powershell
+   $corps = '{"model":"qwen3:4b","prompt":"Quel PC pour jouer en 1440p avec 1500 euros ?","stream":false,"options":{"num_ctx":8192}}'
+   $r = Invoke-RestMethod -Method Post -Uri http://localhost:11435/api/generate -ContentType 'application/json' -Body $corps
+   "{0:N1} s au total, dont {1:N1} s de chargement du modèle" -f ($r.total_duration/1e9), ($r.load_duration/1e9)
+   ```
+
+   Si le préchauffage a marché, le temps de chargement est proche de 0.
+   **Objectif de la carte : première réponse du bot en moins de 30 secondes.**
+   Noter ici le résultat : machine ........ , mémoire ........ , temps ........ s.
+3. Si c'est trop lent : fermer les autres applications (navigateurs, IntelliJ si tout tourne dans Docker),
+   brancher le PC sur secteur, et compter sur le streaming et l'indicateur « SmartShop réfléchit… » côté front.
+
+## 4. Comptes de démo
+
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| Administrateur | `admin` | `admin` |
+| Client | `client@smartshop.fr` | `client` |
+
+Ils sont créés au démarrage (`InitUtilisateurs` et `InitData`). Attention : `ddl-auto: create` efface et recrée
+la base à chaque démarrage du back. Tout ce qui est créé pendant une répétition disparaît au redémarrage.
+
+## 5. Ordre du scénario (7 étapes)
+
+1. **Boutique** sans compte : page d'accueil, page Articles (filtres, pagination), fiche d'une configuration.
+2. **Connexion** avec le compte client.
+3. **Liste de souhaits** : ajouter une configuration, la retrouver dans la liste.
+4. **Panier** : ajouter des configurations, valider la commande (achat simulé), voir l'historique.
+5. **Chatbot**, dans les deux modes :
+   - « Je cherche une config adaptée… » : répondre aux questions guidées ;
+   - « Je sais ce dont j'ai besoin » : décrire un besoin ou une config existante.
+   Le bot propose des configurations du catalogue, qu'on ajoute à la liste de souhaits.
+6. **Administration** avec le compte admin : supprimer une pièce, puis montrer que la configuration
+   qui l'utilisait devient incomplète (ni achetable, ni ajoutable à la liste de souhaits).
+7. **Arrêt de la base** (`docker compose stop postgres`) : montrer le comportement du site, puis la relancer
+   (`docker compose start postgres`).
+
+Conseil : poser au chatbot, pendant la démo, une question déjà essayée en répétition.
+
+## 6. Plan de secours
+
+- **Vidéo du scénario complet** qui fonctionne, enregistrée la veille sur la machine de démo :
+  sous Windows, Win+Alt+R (barre de jeu Xbox) enregistre la fenêtre active ; OBS Studio pour tout l'écran.
+  La garder en local sur la machine de démo **et** sur une clé USB ou le Drive.
+  Emplacement de la vidéo : ........
+- **Captures d'écran** des réponses du chatbot dans les deux modes, à mettre dans le support PowerPoint.
+- **Deuxième machine** prête (projet cloné, `docker compose --profile app up -d --build` déjà fait une fois,
+  modèles téléchargés) si la première tombe.
+- Si le bot ne répond pas pendant la démo : ne pas attendre en silence, passer à l'étape suivante
+  et montrer la vidéo du chatbot à la fin.

@@ -11,6 +11,7 @@
 | Profil `prod` | `application.yaml` | La clé JWT par défaut du kit est publique. Avec ce profil, sans `JWT_SECRET`, l'application refuse de démarrer. |
 | CORS | `config/CorsConfig.java` | Le navigateur bloque le front (port 5173) si le back ne l'autorise pas. Fichier à part : Spring Security le trouve seul. |
 | Routes publiques GET `/api/configs/**` | `config/SecurityConfig.java` (au TODO) | Un client regarde la boutique sans compte. GET seulement : créer, modifier ou supprimer demande un jeton. |
+| Préchauffage d'Ollama au démarrage | `models/ia/PrechauffageOllama.java`, `application.yaml` (`spring.ai.ollama.base-url`, `app.ia`) | Le premier appel à Ollama charge le modèle (jusqu'à une minute sans GPU). Le back le fait lui-même au démarrage, dans un fil à part, avec un `keep_alive` de 2 h. Appel HTTP direct (`RestClient`) : marche sans Spring AI. Une panne d'Ollama donne un avertissement, pas une erreur. |
 
 ## Génération du socle
 Les 34 fichiers ont été produits à partir des modèles de `kit-etnc.zip` avec Velocity (le moteur de modèles d'IntelliJ),
