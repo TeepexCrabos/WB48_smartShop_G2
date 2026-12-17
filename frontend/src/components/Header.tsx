@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import Logo from "./Logo.tsx";
 import type { User } from "../types/User.ts";
 
@@ -18,43 +18,54 @@ function navClass({ isActive }: { isActive: boolean }) {
 export default function Header({ user, cartCount }: HeaderProps) {
   return (
     <header className="header">
-      <Logo />
+      <div className="container header-inner">
+        {/* À gauche : logo puis onglets */}
+        <div className="header-left">
+          <Logo />
 
-      <nav className="nav">
-        {/* « end » : l'onglet Accueil n'est actif que sur « / » exactement */}
-        <NavLink to="/" end className={navClass}>
-          Accueil
-        </NavLink>
-        <NavLink to="/articles/" className={navClass}>
-          Articles
-        </NavLink>
-        <NavLink to="/chatbot/" className={navClass}>
-          ChatBot
-        </NavLink>
-
-        {/* Liste de souhaits et Panier : seulement si le client est connecté */}
-        {user && (
-          <>
-            <NavLink to="/liste-de-souhaits/" className={navClass}>
-              Liste de souhaits
+          <nav className="nav">
+            {/* « end » : l'onglet Accueil n'est actif que sur « / » exactement */}
+            <NavLink to="/" end className={navClass}>
+              Accueil
             </NavLink>
-            <NavLink to="/panier/" className={navClass}>
-              Panier <span className="cart-count">{cartCount}</span>
+            <NavLink to="/articles/" className={navClass}>
+              Articles
             </NavLink>
-          </>
-        )}
+            <NavLink to="/chatbot/" className={navClass}>
+              ChatBot
+            </NavLink>
 
-        {/* Connecté : nom et prénom du client ; sinon : lien Connexion */}
+            {/* Liste de souhaits et Panier : seulement si le client est connecté */}
+            {user && (
+              <>
+                <NavLink to="/liste-de-souhaits/" className={navClass}>
+                  Liste de souhaits
+                </NavLink>
+                <NavLink to="/panier/" className={navClass}>
+                  Panier <span className="cart-count">{cartCount}</span>
+                </NavLink>
+              </>
+            )}
+          </nav>
+        </div>
+
+        {/* À droite : initiales + nom du client connecté, sinon bouton Connexion */}
         {user ? (
-          <span className="user-name">
-            {user.firstName} {user.lastName}
-          </span>
+          <div className="user">
+            <span className="user-avatar">
+              {user.firstName[0]}
+              {user.lastName[0]}
+            </span>
+            <span className="user-name">
+              {user.firstName} {user.lastName}
+            </span>
+          </div>
         ) : (
-          <NavLink to="/connexion/" className={navClass}>
+          <Link to="/connexion/" className="button button-primary button-small">
             Connexion
-          </NavLink>
+          </Link>
         )}
-      </nav>
+      </div>
     </header>
   );
 }

@@ -1,0 +1,11 @@
+[
+  { "id": 1, "name": "Smart Tower Zen", "cpu": "Core i5-12400F", "gpu": "RX 6600", "ram": "16 Go", "storage": "SSD 500 Go", "price": 799, "oldPrice": 999, "rating": 4.5 },
+  { "id": 2, "name": "Smart Tower Pulse", "cpu": "Ryzen 5 5600", "gpu": "RTX 3060", "ram": "16 Go", "storage": "SSD 1 To", "price": 849, "oldPrice": 999, "rating": 4.6 },
+  { "id": 3, "name": "Smart Tower Orion", "cpu": "Core i7-13700F", "gpu": "RTX 4060 Ti", "ram": "32 Go", "storage": "SSD 1 To", "price": 1349, "oldPrice": 1549, "rating": 4.7 },
+  { "id": 4, "name": "Smart Tower Nova", "cpu": "Ryzen 5 7600", "gpu": "RTX 4060", "ram": "16 Go", "storage": "SSD 1 To", "price": 1099, "rating": 4.8, "highlight": "Meilleure vente" },
+  { "id": 5, "name": "Smart Tower Titan", "cpu": "Core i7-14700F", "gpu": "RTX 4070 Super", "ram": "32 Go", "storage": "SSD 2 To", "price": 1799, "rating": 4.9, "highlight": "Mieux noté" },
+  { "id": 6, "name": "Smart Tower Aero", "cpu": "Ryzen 7 7800X3D", "gpu": "RTX 4070", "ram": "32 Go", "storage": "SSD 2 To", "price": 1649, "rating": 4.7, "highlight": "Meilleure vente" },
+  { "id": 7, "name": "Smart Tower Spark", "cpu": "Core i5-13400F", "gpu": "RTX 4060", "ram": "16 Go", "storage": "SSD 1 To", "price": 949, "rating": 4.6, "highlight": "Meilleure vente" },
+  { "id": 8, "name": "Smart Tower Vortex", "cpu": "Ryzen 7 7700", "gpu": "RX 7800 XT", "ram": "32 Go", "storage": "SSD 1 To", "price": 1449, "rating": 4.8, "highlight": "Mieux noté" },
+  { "id": 9, "name": "Smart Tower Apex", "cpu": "Ryzen 9 7950X3D", "gpu": "RTX 4080 Super", "ram": "64 Go", "storage": "SSD 2 To", "price": 2899, "rating": 4.9, "highlight": "Mieux noté" }
+]

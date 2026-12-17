@@ -5,12 +5,13 @@
   --color-night-light: #1e293b;  /* bleu nuit clair */
   --color-cyan: #06b6d4;         /* cyan : accents, boutons principaux */
   --color-white: #ffffff;
-  --color-bg: #f1f5f9;           /* fond gris clair des pages */
+  --color-bg: #f1f5f9;           /* fond gris clair */
   --color-border: #e2e8f0;       /* bordures */
   --color-text-muted: #475569;   /* texte secondaire sur fond clair */
   --color-text-muted-dark: #94a3b8; /* texte secondaire sur fond sombre */
 
   --font-main: "Inter", system-ui, sans-serif;
+  --radius: 12px;                /* arrondi des cartes */
 }
 
 /* ===== Base ===== */
@@ -21,34 +22,135 @@
 body {
   margin: 0;
   font-family: var(--font-main);
-  background-color: var(--color-bg);
+  background-color: var(--color-white);
   color: var(--color-night);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+/* Zone centrée de 1280 px au plus (marges de 80 px sur un écran de 1440 px) */
+.container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* Pages provisoires (en attendant leur contenu) */
+.page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 48px 40px;
+}
+
+.text-cyan {
+  color: var(--color-cyan);
+}
+
+/* ===== Boutons ===== */
+.button {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Bouton principal : fond cyan */
+.button-primary {
+  background-color: var(--color-cyan);
+  color: var(--color-night);
+}
+
+.button-primary:hover {
+  filter: brightness(1.1);
+}
+
+/* Bouton secondaire : contour blanc (sur fond sombre) */
+.button-outline {
+  border-color: var(--color-text-muted-dark);
+  color: var(--color-white);
+}
+
+.button-outline:hover {
+  border-color: var(--color-white);
+}
+
+.button-small {
+  padding: 8px 22px;
+  font-size: 0.95rem;
+}
+
+/* Lien avec une flèche cyan : « Voir la fiche → » */
+.link-arrow {
+  color: var(--color-night);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-arrow:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  color: var(--color-cyan);
+}
+
+/* Petite étiquette arrondie : « Tours PC pré-construites », « Offres limitées » */
+.pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  border-radius: 999px;
+  background-color: rgba(6, 182, 212, 0.1);
+  color: var(--color-cyan);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pill-small {
+  padding: 4px 12px;
+  font-size: 0.75rem;
 }
 
 /* ===== Header (menu) ===== */
 .header {
+  background-color: var(--color-night);
+}
+
+.header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 2rem;
-  background-color: var(--color-night);
+  height: 72px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 56px;
 }
 
 /* Logo « Smart Shop » */
 .logo {
   display: flex;
   align-items: center;
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: 1.6rem;
+  font-weight: 800;
   color: var(--color-white);
   text-decoration: none;
 }
 
 /* Symbole power à la place du « o » */
 .logo-power {
-  width: 0.9em;
-  height: 0.9em;
-  margin: 0 0.05em;
+  width: 0.8em;
+  height: 0.8em;
+  margin: 0.1em 0.04em 0;
   fill: none;
   stroke: var(--color-cyan);
   stroke-width: 3;
@@ -58,13 +160,14 @@ body {
 .nav {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 36px;
 }
 
 .nav-link {
-  padding: 0.25rem 0;
+  padding: 4px 0;
   color: var(--color-text-muted-dark);
   text-decoration: none;
+  font-size: 0.95rem;
   font-weight: 500;
   border-bottom: 2px solid transparent; /* réserve la place du soulignement */
 }
@@ -76,6 +179,7 @@ body {
 /* Onglet de la page en cours : souligné en cyan */
 .nav-link.active {
   color: var(--color-white);
+  font-weight: 600;
   border-bottom-color: var(--color-cyan);
 }
 
@@ -83,7 +187,7 @@ body {
 .cart-count {
   display: inline-block;
   min-width: 1.25rem;
-  margin-left: 0.25rem;
+  margin-left: 0.3rem;
   padding: 0 0.35rem;
   border-radius: 999px;
   background-color: var(--color-cyan);
@@ -93,14 +197,28 @@ body {
   text-align: center;
 }
 
-.user-name {
-  color: var(--color-white);
-  font-weight: 600;
+/* Client connecté : initiales dans un cercle, puis nom */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-/* ===== Contenu des pages ===== */
-.main {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--color-cyan);
+  border-radius: 50%;
+  background-color: var(--color-night-light);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.user-name {
+  color: var(--color-white);
+  font-weight: 500;
 }

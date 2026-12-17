@@ -1,0 +1,119 @@
+/* ===== Carte d'un PC (accueil, puis page Articles) ===== */
+.product-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* l'image suit l'arrondi de la carte */
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-white);
+}
+
+/* Partie haute sombre avec l'image du PC */
+.product-card-image {
+  position: relative; /* pour placer la pastille par-dessus */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  background-color: var(--color-night);
+}
+
+/* Pastille en haut à gauche : « -20 % », « Meilleure vente »... */
+.product-card-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: var(--color-cyan);
+  color: var(--color-night);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.product-card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.product-card-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.product-card-specs {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.product-card-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.product-card-rating {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.star {
+  color: var(--color-cyan);
+}
+
+.product-card-old-price {
+  margin-right: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.product-card-price {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+/* ----- Image provisoire de la tour (SVG) ----- */
+.tower-image {
+  overflow: visible;
+  /* Halo cyan autour de la tour */
+  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.35));
+}
+
+.tower-case {
+  fill: #13203a;
+  stroke: var(--color-cyan);
+  stroke-width: 2;
+}
+
+.tower-panel {
+  fill: #1c3349;
+  stroke: rgba(6, 182, 212, 0.35);
+  stroke-width: 1;
+}
+
+.tower-line {
+  fill: none;
+  stroke: var(--color-cyan);
+  stroke-width: 2.5;
+}
+
+.tower-dot {
+  fill: var(--color-cyan);
+}
+
+.tower-bar {
+  stroke: var(--color-cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.tower-bar-dim {
+  stroke: rgba(6, 182, 212, 0.4);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
