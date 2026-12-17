@@ -22,7 +22,7 @@ La première fois, le conteneur `ollama-init` télécharge les modèles (environ
 
 ```bash
 docker compose logs ollama-init     # doit se terminer sans erreur
-docker exec smartshop-ollama ollama list   # doit montrer qwen3:4b et nomic-embed-text
+docker exec smartshop-ollama ollama list   # doit montrer gemma3:4b et nomic-embed-text
 ```
 
 ## 2. Le préchauffage (automatique)
@@ -31,8 +31,8 @@ Au démarrage, le back charge lui-même les deux modèles en mémoire (classe `m
 et demande à Ollama de les garder 2 h (`keep_alive`). Dans les logs du back, on doit lire :
 
 ```
-Préchauffage du modèle chat qwen3:4b...
-Modèle chat qwen3:4b prêt en 25 s
+Préchauffage du modèle chat gemma3:4b...
+Modèle chat gemma3:4b prêt en 25 s
 Préchauffage du modèle embeddings nomic-embed-text...
 Modèle embeddings nomic-embed-text prêt en 2 s
 Préchauffage d'Ollama terminé : modèles gardés en mémoire pendant 2h
@@ -83,7 +83,7 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
    que le chatbot (8192). Dans PowerShell :
 
    ```powershell
-   $corps = '{"model":"qwen3:4b","prompt":"Quel PC pour jouer en 1440p avec 1500 euros ?","stream":false,"options":{"num_ctx":8192}}'
+   $corps = '{"model":"gemma3:4b","prompt":"Quel PC pour jouer en 1440p avec 1500 euros ?","stream":false,"options":{"num_ctx":8192}}'
    $r = Invoke-RestMethod -Method Post -Uri http://localhost:11435/api/generate -ContentType 'application/json' -Body $corps
    "{0:N1} s au total, dont {1:N1} s de chargement du modèle" -f ($r.total_duration/1e9), ($r.load_duration/1e9)
    ```
@@ -103,12 +103,66 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
 
 ### Réglages du chatbot qui comptent pour la vitesse (pour MICUCCI)
 Sans carte graphique, c'est la **longueur de la réponse** qui coûte cher, pas la lecture de la question.
-- **Désactiver la réflexion de qwen3** (`think: false` dans les options Ollama de Spring AI, ou `/no_think` dans le prompt système) :
-  sinon le modèle écrit un long raisonnement caché avant la réponse.
+- Modèle de chat : **gemma3:4b** (pas de mode « réflexion »). Il ne gère pas les « tools » de Spring AI : faire choisir la config par le texte de la réponse.
 - **Limiter la réponse** (`num-predict` autour de 250 jetons) et demander dans le prompt système une réponse courte.
 - **Streaming obligatoire** côté back et front : le premier mot s'affiche en quelques secondes, même si la réponse complète est lente.
 - Garder `num-ctx` à 8192, comme `app.ia.num-ctx` (sinon Ollama recharge le modèle).
 - Peu d'extraits du RAG par question (3 ou 4) : chaque extrait rallonge le prompt.
+
+## 3 bis. Ollama sur la VM de l'école (démo du 18/12)
+
+Le site tourne sur le PC de démo ; seul Ollama tourne sur la VM (Debian 13, 16 vCPU, 11 Go, sans GPU),
+joint par un tunnel SSH. Le back ne change pas : il appelle toujours `localhost:11435`.
+**Ne jamais toucher au conteneur `wb48` (le jeu de la classe) ni lancer de `docker … prune`.**
+
+**Sur la VM**, le conteneur (déjà créé le 17/12, il redémarre tout seul) :
+```bash
+docker run -d --name smartshop-ollama --restart unless-stopped \
+  --cpuset-cpus=0-11 --memory=6g \
+  -p 127.0.0.1:11434:11434 \
+  -v smartshop-ollama:/root/.ollama \
+  -e OLLAMA_KEEP_ALIVE=2h -e OLLAMA_MAX_LOADED_MODELS=2 -e OLLAMA_NUM_PARALLEL=1 \
+  -e HTTPS_PROXY="$https_proxy" -e NO_PROXY=localhost,127.0.0.1 \
+  ollama/ollama:0.40.22
+```
+- `--cpuset-cpus=0-11` et `--memory=6g` : laissent de la place au jeu.
+- `OLLAMA_MAX_LOADED_MODELS=2` : au plus le modèle de chat et celui des embeddings. À 3, Linux a tué Ollama (6 Go dépassés).
+- Toute commande `ollama` lancée par `docker exec` doit avoir `-e OLLAMA_HOST=127.0.0.1:11434`,
+  sinon le client passe par le proxy de l'école et échoue (« something went wrong »).
+
+**Nombre de fils de calcul (le réglage qui compte)** : Ollama voit les 16 vCPU alors qu'il n'en a que 12. Avec trop de fils,
+il tombe à 0,25 jeton/s ; avec 12 fils, 13 à 17 jetons/s. On fixe donc `num_thread` **dans les modèles de la VM**
+(le back n'envoie rien, donc pas de rechargement et rien à changer sur le PC) :
+```bash
+for m in gemma3:4b nomic-embed-text; do
+  docker exec -e OLLAMA_HOST=127.0.0.1:11434 smartshop-ollama sh -c "printf 'FROM $m\nPARAMETER num_thread 12\n' > /tmp/Modelfile && ollama create $m -f /tmp/Modelfile"
+  docker exec -e OLLAMA_HOST=127.0.0.1:11434 smartshop-ollama ollama show $m --parameters
+done
+```
+
+**Banc d'essai du 17/12 (12 fils, même question, réponse de 5 lignes)** :
+
+| Modèle | Vitesse | Qualité |
+|---|---|---|
+| qwen2.5:3b | 16,8 jetons/s | réponse fausse (MX330 pour la 1440p) |
+| llama3.2:3b | 17,6 jetons/s | moyen, mots en anglais |
+| **gemma3:4b** | 13,2 jetons/s | juste, bon français : **retenu** |
+| qwen3:4b | — | raisonne toujours en anglais malgré `think: false` |
+
+**Sur le PC de démo** (ssh.exe est fourni avec Windows) :
+```powershell
+docker stop smartshop-ollama                       # libère le port 11435 de l'Ollama local
+ssh -N -L 11435:127.0.0.1:11434 user@172.16.131.211 # laisser la fenêtre ouverte pendant la démo
+Invoke-RestMethod http://localhost:11435/api/tags  # dans une autre fenêtre : doit lister les modèles de la VM
+```
+L'adresse de la VM est attribuée automatiquement : la vérifier le matin (`ip -4 addr` sur la VM).
+
+**Après la démo, sur la VM** (supprimer seulement ce qu'on a créé) :
+```bash
+docker stop smartshop-ollama && docker rm smartshop-ollama
+docker volume rm smartshop-ollama
+docker image rm ollama/ollama:0.40.22
+```
 
 ## 4. Comptes de démo
 

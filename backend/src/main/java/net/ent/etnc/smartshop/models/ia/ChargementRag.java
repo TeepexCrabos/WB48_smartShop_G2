@@ -29,7 +29,7 @@ import java.util.Map;
  * Chargement du RAG au démarrage du back (carte Trello « RAG »).
  * <p>
  * RAG veut dire « Retrieval-Augmented Generation » : génération augmentée par la recherche.
- * Le modèle de chat (qwen3:4b) ne connaît ni nos règles ni notre catalogue. Plutôt que de tout lui envoyer
+ * Le modèle de chat (gemma3:4b) ne connaît ni nos règles ni notre catalogue. Plutôt que de tout lui envoyer
  * à chaque question (trop long), on découpe nos textes en petits morceaux, on calcule le vecteur de chacun,
  * et le chatbot n'envoie au modèle que les quelques morceaux proches de la question (voir {@link RechercheRag}).
  * <p>

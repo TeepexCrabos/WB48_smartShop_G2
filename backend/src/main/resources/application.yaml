@@ -42,7 +42,9 @@ app:
     cookie-secure: false
   ia:
     # Modèles téléchargés par le conteneur ollama-init de docker-compose.yml
-    modele-chat: qwen3:4b
+    # gemma3:4b (choisi le 17/12 après un banc d'essai sur la VM) : le meilleur français et des réponses justes,
+    # sans mode « réflexion » (qwen3:4b raisonnait toujours, même avec think: false). Il ne gère pas les « tools » d'Ollama.
+    modele-chat: gemma3:4b
     modele-embedding: nomic-embed-text
     # Temps pendant lequel Ollama garde les modèles en mémoire après le dernier appel (évite un rechargement en pleine démo)
     keep-alive: 2h

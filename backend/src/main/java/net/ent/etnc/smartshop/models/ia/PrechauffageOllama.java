@@ -47,7 +47,7 @@ public class PrechauffageOllama implements ApplicationRunner {
     /** Interrupteur : false pour ne pas préchauffer (par exemple sur un PC sans Ollama). */
     private final boolean actif;
 
-    /** Nom du modèle de chat, par exemple qwen3:4b. */
+    /** Nom du modèle de chat, par exemple gemma3:4b. */
     private final String modeleChat;
 
     /** Nom du modèle d'embeddings, par exemple nomic-embed-text. */

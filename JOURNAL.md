@@ -62,7 +62,7 @@
 - Mesures sur le PC de JOUAN (i3-9100) : chargement en 15 s, mais 2,6 jetons/s, soit environ 2 min pour 300 jetons (détails dans `docs/demo.md`).
 
 ### À faire
-- Décision d'équipe sur la vitesse : mesurer sur la VM disponible, ou passer à qwen3:1.7b.
+- Fait le 17/12 : Ollama sur la VM de l'école (13 à 17 jetons/s avec 12 fils), modèle de chat gemma3:4b (voir `docs/demo.md`, section 3 bis).
 - Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
 - Enregistrer la vidéo de secours du scénario complet.
 

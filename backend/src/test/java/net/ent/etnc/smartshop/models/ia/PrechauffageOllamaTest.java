@@ -49,7 +49,7 @@ class PrechauffageOllamaTest {
 
     /** Crée le préchauffage avec les mêmes valeurs qu'application.yaml, mais vers le faux Ollama. */
     private PrechauffageOllama prechauffage(String url) {
-        return new PrechauffageOllama(url, true, "qwen3:4b", "nomic-embed-text", "2h", 8192);
+        return new PrechauffageOllama(url, true, "gemma3:4b", "nomic-embed-text", "2h", 8192);
     }
 
     private String urlFauxOllama() {
@@ -65,7 +65,7 @@ class PrechauffageOllamaTest {
         // Chat : pas de prompt (chargement seul), keep_alive long, même contexte que le chatbot
         assertThat(requetes.get(0))
                 .startsWith("/api/generate ")
-                .contains("\"model\":\"qwen3:4b\"", "\"keep_alive\":\"2h\"", "\"num_ctx\":8192")
+                .contains("\"model\":\"gemma3:4b\"", "\"keep_alive\":\"2h\"", "\"num_ctx\":8192")
                 .doesNotContain("prompt");
         // Embeddings : un mot suffit pour charger le modèle
         assertThat(requetes.get(1))
