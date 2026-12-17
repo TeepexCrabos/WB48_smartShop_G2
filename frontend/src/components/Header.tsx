@@ -36,7 +36,7 @@ export default function Header({ user, cartCount, onLogout }: HeaderProps) {
               ChatBot
             </NavLink>
 
-            {/* Liste de souhaits et Panier : seulement si le client est connecté */}
+            {/* Liste de souhaits, Panier et Mes commandes : seulement si le client est connecté */}
             {user && (
               <>
                 <NavLink to="/souhaits/" className={navClass}>
@@ -45,7 +45,17 @@ export default function Header({ user, cartCount, onLogout }: HeaderProps) {
                 <NavLink to="/panier/" className={navClass}>
                   Panier <span className="cart-count">{cartCount}</span>
                 </NavLink>
+                <NavLink to="/commandes/" className={navClass}>
+                  Mes commandes
+                </NavLink>
               </>
+            )}
+
+            {/* Admin : seulement pour un compte administrateur (rôle ADMIN renvoyé au login) */}
+            {user?.role === "ADMIN" && (
+              <NavLink to="/admin/" className={navClass}>
+                Admin
+              </NavLink>
             )}
           </nav>
         </div>

@@ -9,7 +9,7 @@ import "../styles/ProductCard.css";
 import "../styles/Chatbot.css";
 
 // Tout le catalogue en une seule page (une dizaine de tours) : l'assistant choisit dedans
-const CATALOGUE_PATH = "/configs?page=0&size=100";
+const CATALOGUE_PATH = "/configs/?page=0&size=100";
 
 // Assistant de conseil (route « /chatbot/ »), avec deux modes.
 // Réponses simulées en attendant l'IA du back : voir src/rules/recommend.ts.

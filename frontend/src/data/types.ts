@@ -90,6 +90,21 @@ export interface TokenResponse {
   role: "CLIENT" | "ADMIN";
 }
 
+// Panier du client connecté (GET /api/panier/). Le back le garde en base (RG18 : c'est
+// une commande au statut PANIER) et renvoie le total au prix actuel (RG20).
+export interface Panier {
+  lignes: ConfigResume[]; // incomplete est vrai aussi pour une configuration retirée de la vente
+  total: number;
+}
+
+// Commande validée (POST /api/panier/valider/ et GET /api/commandes/)
+export interface Commande {
+  id: number;
+  dateValidation: string; // date au format AAAA-MM-JJ
+  lignes: { idConfiguration: number; nomConfiguration: string; prixUnitairePaye: number }[];
+  total: number;
+}
+
 // Prix à payer : le prix remisé s'il y a une promotion en cours, sinon le prix normal
 export function currentPrice(config: ConfigResume): number {
   return config.prixRemise ?? config.prixTotal;

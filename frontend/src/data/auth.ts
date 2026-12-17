@@ -6,7 +6,7 @@ import type { User } from "./User.ts";
 // Renvoie le client connecté, avec son jeton. En cas d'échec, api() lance une ApiError
 // avec le message du back (ex. « Identifiants invalides », compte désactivé).
 export async function login(email: string, password: string): Promise<User> {
-  const response = await api<TokenResponse>("/auth/login", {
+  const response = await api<TokenResponse>("/auth/login/", {
     method: "POST",
     body: { login: email.trim(), motDePasse: password },
   });
@@ -25,7 +25,7 @@ export async function login(email: string, password: string): Promise<User> {
 // Si le serveur ne répond pas, on déconnecte quand même le client dans le navigateur.
 export async function logout(): Promise<void> {
   try {
-    await api("/auth/logout", { method: "POST" });
+    await api("/auth/logout/", { method: "POST" });
   } catch {
     // rien à faire : le client est déconnecté de toute façon
   }
@@ -40,5 +40,5 @@ export async function register(account: {
   email: string;
   motDePasse: string;
 }): Promise<void> {
-  await api("/auth/register", { method: "POST", body: account });
+  await api("/auth/register/", { method: "POST", body: account });
 }

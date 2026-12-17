@@ -12,7 +12,7 @@ export interface ApiResult<T> {
 // et la recharge quand l'adresse change (ex. on passe à la page 2).
 // Avec une adresse null, rien n'est chargé.
 //
-// Exemple : const { data, error, loading } = useApi<ConfigDetail>(`/configs/${id}`);
+// Exemple : const { data, error, loading } = useApi<ConfigDetail>(`/configs/${id}/`);
 export function useApi<T>(path: string | null): ApiResult<T> {
   const [result, setResult] = useState<ApiResult<T>>({
     data: null,

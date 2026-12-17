@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 // Lit une valeur sauvegardée dans le navigateur, ou renvoie la valeur par défaut.
 // localStorage ne garde que du texte : la valeur est écrite en JSON (JSON.stringify)
 // et relue avec JSON.parse.
-export function readStorage<T>(storage: Storage, key: string | null, initialValue: T): T {
+function readStorage<T>(storage: Storage, key: string | null, initialValue: T): T {
   if (key === null) return initialValue;
   try {
     const saved = storage.getItem(key);

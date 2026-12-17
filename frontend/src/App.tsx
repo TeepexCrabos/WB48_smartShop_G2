@@ -1,9 +1,10 @@
-import { startTransition } from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
 import { useLocalStorage } from "./data/useLocalStorage.ts";
-import { USER_STORAGE_KEY } from "./data/api.ts";
+import { SESSION_EXPIRED, SESSION_EXPIRED_EVENT, USER_STORAGE_KEY } from "./data/api.ts";
 import { logout as logoutOnServer } from "./data/auth.ts";
+import { useCustomerLists } from "./data/useCustomerLists.ts";
 import type { User } from "./data/User.ts";
 import HomePage from "./pages/HomePage.tsx";
 import ArticlesPage from "./pages/ArticlesPage.tsx";
@@ -12,8 +13,15 @@ import ChatbotPage from "./pages/ChatbotPage.tsx";
 import WishlistPage from "./pages/WishlistPage.tsx";
 import CartPage from "./pages/CartPage.tsx";
 import CheckoutPage from "./pages/CheckoutPage.tsx";
+import OrdersPage from "./pages/OrdersPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
+import AdminPiecesPage from "./pages/AdminPiecesPage.tsx";
+import AdminPieceFormPage from "./pages/AdminPieceFormPage.tsx";
+import AdminConfigsPage from "./pages/AdminConfigsPage.tsx";
+import AdminConfigFormPage from "./pages/AdminConfigFormPage.tsx";
+import AdminOrdersPage from "./pages/AdminOrdersPage.tsx";
+import AdminUsersPage from "./pages/AdminUsersPage.tsx";
 
 export default function App() {
   // Client connecté (avec son jeton), ou null si personne n'est connecté.
@@ -25,24 +33,42 @@ export default function App() {
   // on le considère comme déconnecté (il lui suffit de se reconnecter).
   const user = savedUser?.token ? savedUser : null;
 
-  // Règle métier 5 : panier et liste de souhaits sont sauvegardés dans le navigateur
-  // (localStorage) : ils survivent au rechargement de la page et à la fermeture du navigateur.
-
-  // Panier et liste de souhaits : les identifiants des PC choisis.
-  // Une clé par e-mail : chaque client retrouve les siens, et un autre compte
-  // connecté dans le même navigateur ne les voit pas.
-  // Plus tard, ces listes viendront de la base de données (API du back).
-  // Personne de connecté : clé null, rien n'est lu ni écrit.
+  // Panier et liste de souhaits du client connecté, gardés en base par le back.
+  // Une copie reste dans le navigateur, sous l'e-mail du client, pour la règle 5
+  // (affichage hors connexion). Voir data/useCustomerLists.ts.
   // L'e-mail (login) est mis en minuscules : « Lea@Mail.fr » et « lea@mail.fr » sont le même client.
-  const email = user?.login.toLowerCase();
-  const [cartIds, setCartIds] = useLocalStorage<number[]>(email ? `smartshop.cart.${email}` : null, []);
-  const [wishlistIds, setWishlistIds] = useLocalStorage<number[]>(
-    email ? `smartshop.wishlist.${email}` : null,
-    [],
-  );
-  // Copie des fiches des PC (nom, prix, image...) : sert à afficher le panier et la liste
-  // de souhaits quand le serveur ne répond pas (règle 5, mémoire hors connexion)
-  const cacheKey = email ? `smartshop.cache.${email}` : null;
+  const email = user ? user.login.toLowerCase() : null;
+  const lists = useCustomerLists(email);
+  // Identifiants des PC de chaque liste : boutons « Déjà au panier », « Dans la liste »
+  const cartIds = lists.cart.lignes.map((config) => config.id);
+  const wishlistIds = lists.wishlist.map((config) => config.id);
+
+  // Session expirée (évènement envoyé par data/api.ts) : on oublie le client et on affiche le message.
+  // Les pages réservées (panier, commandes, admin...) renvoient alors toutes seules vers
+  // /connexion/, et le client revient sur sa page après la connexion.
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+      setSessionExpired(true);
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, [setUser]);
+
+  // Connexion ou création de compte réussie
+  function connect(connectedUser: User) {
+    setSessionExpired(false);
+    setUser(connectedUser);
+  }
+
+  // Message affiché sous le menu : session expirée, ou erreur d'un ajout ou d'un retrait
+  // (ex. serveur injoignable, configuration incomplète)
+  const alertMessage = sessionExpired ? SESSION_EXPIRED : lists.actionError;
+  function closeAlert() {
+    setSessionExpired(false);
+    lists.clearActionError();
+  }
 
   const navigate = useNavigate();
 
@@ -60,34 +86,10 @@ export default function App() {
     startTransition(() => setUser(null));
   }
 
-  // Règle métier 2 : pas de doublon, on n'ajoute un PC que s'il n'y est pas déjà
-  function addToCart(id: number) {
-    if (!cartIds.includes(id)) {
-      setCartIds([...cartIds, id]);
-    }
-  }
-
-  function addToWishlist(id: number) {
-    if (!wishlistIds.includes(id)) {
-      setWishlistIds([...wishlistIds, id]);
-    }
-  }
-
-  // Retrait : on garde tous les identifiants sauf celui du PC retiré
-  function removeFromCart(id: number) {
-    setCartIds(cartIds.filter((cartId) => cartId !== id));
-  }
-
-  function removeFromWishlist(id: number) {
-    setWishlistIds(wishlistIds.filter((wishlistId) => wishlistId !== id));
-  }
-
-  // Règle métier 4 : achat simulé terminé, les PC achetés sont retirés
-  // du panier ET de la liste de souhaits
-  function completePurchase(purchasedIds: number[]) {
-    setCartIds(cartIds.filter((id) => !purchasedIds.includes(id)));
-    setWishlistIds(wishlistIds.filter((id) => !purchasedIds.includes(id)));
-  }
+  // Règle métier 2 : pas de doublon. Le back n'ajoute pas un PC déjà présent,
+  // et les boutons sont grisés (« Déjà au panier »).
+  // Règle 4 (achat) : le back retire lui-même les PC achetés de la liste de souhaits.
+  const { addToCart, addToWishlist } = lists;
 
   // Redirection vers la connexion, pour les pages réservées aux clients connectés.
   // « state » garde l'adresse demandée (ex. /panier/) : après la connexion,
@@ -95,11 +97,30 @@ export default function App() {
   const location = useLocation();
   const toLogin = <Navigate to="/connexion/" replace state={{ from: location.pathname }} />;
 
+  // Écrans d'administration : connexion obligatoire, puis rôle ADMIN obligatoire.
+  // Un client connecté est renvoyé à l'accueil (le back refuserait de toute façon : 403).
+  function adminOnly(page: ReactNode) {
+    if (!user) return toLogin;
+    if (user.role !== "ADMIN") return <Navigate to="/" replace />;
+    return page;
+  }
+
   return (
     <>
       <Header user={user} cartCount={cartIds.length} onLogout={logout} />
 
       <main className="main">
+        {alertMessage && (
+          <div className="action-error" role="alert">
+            <div className="container action-error-inner">
+              <span>{alertMessage}</span>
+              <button className="action-error-close" onClick={closeAlert} aria-label="Fermer le message">
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Toutes les routes se terminent par « / » (règle du projet) */}
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -134,13 +155,7 @@ export default function App() {
             path="/souhaits/"
             element={
               user ? (
-                <WishlistPage
-                  cartIds={cartIds}
-                  wishlistIds={wishlistIds}
-                  cacheKey={cacheKey}
-                  onAddToCart={addToCart}
-                  onRemoveFromWishlist={removeFromWishlist}
-                />
+                <WishlistPage lists={lists} cartIds={cartIds} />
               ) : (
                 toLogin
               )
@@ -150,23 +165,38 @@ export default function App() {
             path="/panier/"
             element={
               user ? (
-                <CartPage cartIds={cartIds} cacheKey={cacheKey} onRemoveFromCart={removeFromCart} />
+                <CartPage lists={lists} />
               ) : toLogin
             }
           />
+          <Route path="/commandes/" element={user ? <OrdersPage /> : toLogin} />
           <Route
             path="/panier/achat/"
             element={
               user ? (
-                <CheckoutPage cartIds={cartIds} onPurchaseComplete={completePurchase} />
+                <CheckoutPage lists={lists} />
               ) : (
                 toLogin
               )
             }
           />
 
-          <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
-          <Route path="/inscription/" element={<SignupPage user={user} onSignup={setUser} />} />
+          {/* Réservées aux administrateurs */}
+          <Route path="/admin/" element={adminOnly(<Navigate to="/admin/pieces/" replace />)} />
+          <Route path="/admin/pieces/" element={adminOnly(<AdminPiecesPage />)} />
+          <Route path="/admin/pieces/nouvelle/" element={adminOnly(<AdminPieceFormPage />)} />
+          <Route path="/admin/pieces/:id/" element={adminOnly(<AdminPieceFormPage />)} />
+          <Route path="/admin/configs/" element={adminOnly(<AdminConfigsPage />)} />
+          <Route path="/admin/configs/nouvelle/" element={adminOnly(<AdminConfigFormPage />)} />
+          <Route path="/admin/configs/:id/" element={adminOnly(<AdminConfigFormPage />)} />
+          <Route path="/admin/commandes/" element={adminOnly(<AdminOrdersPage />)} />
+          <Route
+            path="/admin/utilisateurs/"
+            element={adminOnly(<AdminUsersPage currentLogin={user?.login ?? ""} />)}
+          />
+
+          <Route path="/connexion/" element={<LoginPage user={user} onLogin={connect} />} />
+          <Route path="/inscription/" element={<SignupPage user={user} onSignup={connect} />} />
         </Routes>
       </main>
     </>

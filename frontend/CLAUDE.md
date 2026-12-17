@@ -15,7 +15,9 @@ Ce fichier ne contient que ce qui concerne le front (`frontend/`). Pour tout le 
 - Styles : CSS simple avec variables pour la charte. Petits écrans : deux paliers, 1000 px et 700 px, en fin de chaque fichier CSS.
 - Prix : sans centimes s'ils sont entiers, sinon avec deux décimales (« 1 349 € », « 1 349,50 € »).
 - Données : toujours celles du back, par `api()` (`src/data/api.ts`), jamais de données inventées. Adresses en `/api/...` : proxy Vite en dev (`vite.config.ts`), nginx dans Docker. Types des réponses dans `src/data/types.ts` (noms des champs du back, en français).
-- Client connecté (avec son jeton JWT) dans `sessionStorage`. Panier et liste de souhaits dans `localStorage` sous une clé par e-mail (`smartshop.cart.<email>`), en attendant les routes du back. Copie des dernières fiches reçues (`smartshop.cache.<email>`) pour l'affichage hors ligne (règle 5).
+- Client connecté (avec son jeton JWT) dans `sessionStorage`. Panier et liste de souhaits gardés en base par le back (`/api/panier/`, `/api/liste-souhaits/`, `src/data/useCustomerLists.ts`) ; copie de la dernière liste reçue dans `localStorage` (`smartshop.panier.<email>`, `smartshop.souhaits.<email>`) pour l'affichage hors ligne (règle 5).
+- Jeton expiré : `api()` le renouvelle tout seul. Si le back refuse, `App.tsx` déconnecte le client et affiche « Votre session a expiré ». Si le serveur ne répond pas, le client reste connecté (hors ligne, règle 5).
+- Adresses de l'API toujours avec le `/` final (`/configs/3/`).
 
 ## Identité visuelle
 - Logo : « Smart Shop » écrit en entier, le « o » de « Shop » remplacé par le symbole du bouton power, en cyan.
@@ -35,13 +37,25 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 | `/chatbot/` | ChatBot |
 | `/souhaits/` | Liste de souhaits |
 | `/panier/` | Panier |
-| `/panier/achat/` | Achat simulé |
+| `/panier/achat/` | Achat (paiement simulé, commande enregistrée par le back) |
+| `/commandes/` | Mes commandes (historique du client) |
 | `/connexion/` | Connexion |
 | `/inscription/` | Créer un compte |
+| `/admin/` | Renvoie vers `/admin/pieces/` |
+| `/admin/pieces/` | Admin : liste des pièces |
+| `/admin/pieces/nouvelle/` | Admin : créer une pièce |
+| `/admin/pieces/:id/` | Admin : modifier une pièce |
+| `/admin/configs/` | Admin : liste des configurations |
+| `/admin/configs/nouvelle/` | Admin : créer une configuration |
+| `/admin/configs/:id/` | Admin : modifier une configuration |
+| `/admin/commandes/` | Admin : toutes les commandes (lecture seule) |
+| `/admin/utilisateurs/` | Admin : comptes (désactiver, réactiver) |
+
+Routes `/admin/...` : réservées au rôle ADMIN. Un client est renvoyé à l'accueil, un visiteur vers `/connexion/`.
 
 ## Header (menu)
 - Toujours visibles : Accueil, Articles, ChatBot. Onglet actif souligné en cyan.
-- Liste de souhaits et Panier : visibles seulement si le client est connecté (Panier avec compteur d'articles).
+- Liste de souhaits, Panier et Mes commandes : visibles seulement si le client est connecté (Panier avec compteur d'articles).
 - Connexion : visible seulement si le client n'est pas connecté ; sinon, afficher son prénom (le back ne renvoie pas le nom) et « Déconnexion ».
 
 ## Pages
@@ -59,7 +73,9 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 
 **Panier** : cartes semi-détaillées (nom, prix, quelques infos), retrait d'un article, bouton « Acheter ».
 
-**Achat simulé** : procédure type Amazon / Steam (récapitulatif, paiement simulé, confirmation). Aucune transaction réelle.
+**Achat** : procédure type Amazon / Steam (récapitulatif, paiement simulé, confirmation). Aucune transaction réelle, mais la commande est enregistrée par le back (`POST /api/panier/valider/`).
+
+**Mes commandes** : commandes validées du client (numéro, date, PC et prix payés, total). Si un PC coûte plus cher aujourd'hui, l'écart est mis en valeur. Lien vers la fiche seulement si le PC est encore en vente, sinon « Plus en vente ».
 
 **Connexion** : formulaire de connexion avec un lien vers « Créer un compte » (nom, prénom, mail, mot de passe).
 
@@ -73,5 +89,4 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 ## Points à confirmer avec le groupe
 - Achat simulé : page `/panier/achat/` (choix actuel) ou fenêtre ?
 - Achat impossible quand la base est injoignable ; mémoire hors connexion appliquée au panier et à la liste de souhaits.
-- Routes du back pour le panier, la liste de souhaits et les commandes (pas encore dans `develop`).
 - Questions du mode « Je cherche une config adaptée… » (Trello : 8 questions validées par le lead dev).
