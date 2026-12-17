@@ -36,6 +36,19 @@
   margin-top: 28px;
 }
 
+/* Deux champs côte à côte (nom et prénom à la création de compte) */
+.form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); /* deux colonnes égales, sans débordement */
+  gap: 16px;
+}
+
+/* Petit texte d'aide sous un champ (ex. « Au moins 8 caractères. ») */
+.field-hint {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
 .login-button {
   margin-top: 4px;
 }

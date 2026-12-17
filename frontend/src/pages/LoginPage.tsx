@@ -2,15 +2,13 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import type { User } from "../types/User.ts";
 import testUser from "../data/testUser.json";
+import { EMAIL_FORMAT } from "../utils/validation.ts";
 import "../styles/Login.css";
 
 interface LoginPageProps {
   user: User | null;
   onLogin: (user: User) => void;
 }
-
-// Vérification simple du format d'un e-mail : du texte, un @, du texte, un point, du texte
-const EMAIL_FORMAT = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Formulaire de connexion (route « /connexion/ »).
 // En attendant le back, la connexion est simulée : tout e-mail valide avec un mot de passe
@@ -110,7 +108,11 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
         </form>
 
         <p className="login-signup">
-          Pas encore de compte ? <Link to="/inscription/">Créer un compte</Link>
+          Pas encore de compte ?{" "}
+          {/* On transmet la page demandée : après l'inscription, le client y reviendra */}
+          <Link to="/inscription/" state={{ from }}>
+            Créer un compte
+          </Link>
         </p>
 
         {/* À retirer quand la vraie connexion sera branchée */}

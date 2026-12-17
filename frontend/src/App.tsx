@@ -29,6 +29,15 @@ export default function App() {
 
   const navigate = useNavigate();
 
+  // Création de compte (simulée) : le nouveau client est connecté avec un panier
+  // et une liste de souhaits vides (sinon il retrouverait ceux du client précédent
+  // sauvegardés dans ce navigateur).
+  function signup(newUser: User) {
+    setUser(newUser);
+    setCartIds([]);
+    setWishlistIds([]);
+  }
+
   // Déconnexion : on revient à l'accueil et on oublie le client.
   // Le panier et la liste de souhaits restent sauvegardés : ils reviennent
   // à la connexion suivante (comme s'ils étaient gardés par le site).
@@ -144,7 +153,7 @@ export default function App() {
           />
 
           <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
-          <Route path="/inscription/" element={<SignupPage />} />
+          <Route path="/inscription/" element={<SignupPage user={user} onSignup={signup} />} />
         </Routes>
       </main>
     </>

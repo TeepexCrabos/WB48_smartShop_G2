@@ -181,6 +181,10 @@ button.button {
 }
 
 .field-input {
+  /* Prend toute la largeur disponible ; min-width: 0 annule la largeur minimale
+     qu'un <input> a par défaut (sinon deux champs côte à côte débordent) */
+  width: 100%;
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: 6px;
