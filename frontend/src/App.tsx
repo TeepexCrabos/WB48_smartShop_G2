@@ -1,8 +1,8 @@
-import { startTransition, type ReactNode } from "react";
+import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
 import { useLocalStorage } from "./data/useLocalStorage.ts";
-import { USER_STORAGE_KEY } from "./data/api.ts";
+import { SESSION_EXPIRED, SESSION_EXPIRED_EVENT, USER_STORAGE_KEY } from "./data/api.ts";
 import { logout as logoutOnServer } from "./data/auth.ts";
 import { useCustomerLists } from "./data/useCustomerLists.ts";
 import type { User } from "./data/User.ts";
@@ -42,6 +42,33 @@ export default function App() {
   // Identifiants des PC de chaque liste : boutons « Déjà au panier », « Dans la liste »
   const cartIds = lists.cart.lignes.map((config) => config.id);
   const wishlistIds = lists.wishlist.map((config) => config.id);
+
+  // Session expirée (évènement envoyé par data/api.ts) : on oublie le client et on affiche le message.
+  // Les pages réservées (panier, commandes, admin...) renvoient alors toutes seules vers
+  // /connexion/, et le client revient sur sa page après la connexion.
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    function handleSessionExpired() {
+      setUser(null);
+      setSessionExpired(true);
+    }
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, [setUser]);
+
+  // Connexion ou création de compte réussie
+  function connect(connectedUser: User) {
+    setSessionExpired(false);
+    setUser(connectedUser);
+  }
+
+  // Message affiché sous le menu : session expirée, ou erreur d'un ajout ou d'un retrait
+  // (ex. serveur injoignable, configuration incomplète)
+  const alertMessage = sessionExpired ? SESSION_EXPIRED : lists.actionError;
+  function closeAlert() {
+    setSessionExpired(false);
+    lists.clearActionError();
+  }
 
   const navigate = useNavigate();
 
@@ -83,12 +110,11 @@ export default function App() {
       <Header user={user} cartCount={cartIds.length} onLogout={logout} />
 
       <main className="main">
-        {/* Erreur d'un ajout ou d'un retrait (ex. serveur injoignable, configuration incomplète) */}
-        {lists.actionError && (
+        {alertMessage && (
           <div className="action-error" role="alert">
             <div className="container action-error-inner">
-              <span>{lists.actionError}</span>
-              <button className="action-error-close" onClick={lists.clearActionError} aria-label="Fermer le message">
+              <span>{alertMessage}</span>
+              <button className="action-error-close" onClick={closeAlert} aria-label="Fermer le message">
                 ×
               </button>
             </div>
@@ -169,8 +195,8 @@ export default function App() {
             element={adminOnly(<AdminUsersPage currentLogin={user?.login ?? ""} />)}
           />
 
-          <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
-          <Route path="/inscription/" element={<SignupPage user={user} onSignup={setUser} />} />
+          <Route path="/connexion/" element={<LoginPage user={user} onLogin={connect} />} />
+          <Route path="/inscription/" element={<SignupPage user={user} onSignup={connect} />} />
         </Routes>
       </main>
     </>

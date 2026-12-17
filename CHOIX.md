@@ -125,3 +125,13 @@ Toutes les routes acceptent l'adresse avec et sans `/` final, comme celles du ki
 | Ajouter et retirer renvoient le panier à jour (200) | `ControllerPanier` | Le front affiche le nouveau total sans deuxième appel. |
 | Configuration retirée du catalogue : marquée `incomplete` dans le panier, validation refusée (409) | `ServicePanierImpl` | Cas non prévu par la carte : on ne vend pas ce qui n'est plus au catalogue. |
 | 404 et 409 avec `ResponseStatusException` | `ServicePanierImpl` | Comme la liste de souhaits de MICUCCI. `ServiceException` répondrait 400. |
+
+## Front : panier, session et administration
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Copie du panier et de la liste de souhaits dans `localStorage`, une clé par e-mail | `frontend/src/data/useCustomerLists.ts` | Si le serveur ne répond pas, le client voit encore ses listes, en lecture seule (règle 5). La copie reste après la déconnexion. |
+| Jeton expiré renouvelé tout seul, avec une seule demande partagée | `frontend/src/data/api.ts` | Le jeton ne vit que 15 minutes. Le cookie de session ne sert qu'une fois : deux demandes en même temps fermeraient la session. |
+| Session finie annoncée par un évènement du navigateur, écouté par `App.tsx` | `api.ts`, `App.tsx` | La session concerne tout le site : le client est déconnecté à un seul endroit, quelle que soit la page (revue de la PR 27). |
+| `window.confirm` avant une suppression | `AdminPiecesPage`, `AdminConfigsPage` | Fenêtre fournie par le navigateur : rien à coder, et la suppression est logique (on peut restaurer). |
+| « Mes commandes » lit le catalogue en une requête | `OrdersPage.tsx` | Au lieu d'une requête par PC acheté (revue de la PR 27). Suffisant jusqu'à 100 configurations. |

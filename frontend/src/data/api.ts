@@ -39,7 +39,11 @@ function readToken(): string | null {
 }
 
 // Message affiché quand la session est finie (jeton expiré et renouvellement refusé)
-const SESSION_EXPIRED = "Votre session a expiré : reconnectez-vous.";
+export const SESSION_EXPIRED = "Votre session a expiré : reconnectez-vous.";
+
+// Évènement envoyé quand la session est finie. App.tsx l'écoute pour déconnecter le client :
+// c'est l'affaire de tout le site, pas seulement de la page qui a fait la demande.
+export const SESSION_EXPIRED_EVENT = "smartshop:session-expiree";
 
 // Envoie une requête au back, sans traiter la réponse. null : le serveur n'a pas répondu.
 async function send(path: string, method: string, body: unknown, token: string | null) {
@@ -62,7 +66,9 @@ async function send(path: string, method: string, body: unknown, token: string |
 // Renouvellement du jeton. Le jeton JWT ne vit que 15 minutes ; à la connexion, le back
 // a aussi posé un cookie de session (7 jours) que le navigateur renvoie tout seul.
 // POST /api/auth/refresh échange ce cookie contre un nouveau jeton (et un nouveau cookie).
-// Le nouveau jeton remplace l'ancien dans sessionStorage. Renvoie null en cas d'échec.
+// Le nouveau jeton remplace l'ancien dans sessionStorage. Renvoie null si le back
+// refuse (session finie). Si le serveur ne répond pas, lance une ApiError : la session est
+// peut-être encore bonne, le client reste connecté et voit ses listes hors ligne (règle 5).
 //
 // Un cookie ne sert qu'une fois : si deux pages demandaient un renouvellement en même
 // temps, le back croirait à un vol et fermerait la session. On garde donc la demande
@@ -73,7 +79,8 @@ function refreshToken(): Promise<string | null> {
   if (refreshing === null) {
     refreshing = (async () => {
       const response = await send("/auth/refresh/", "POST", undefined, null);
-      if (response === null || !response.ok) return null;
+      if (response === null || response.status >= 500) throw new ApiError(response?.status ?? 0, SERVER_DOWN);
+      if (!response.ok) return null;
       const { token } = (await response.json()) as { token: string };
       try {
         const saved = sessionStorage.getItem(USER_STORAGE_KEY);
@@ -107,7 +114,11 @@ export async function api<T>(
   // « mauvais mot de passe », pas « jeton expiré ».)
   if (response?.status === 401 && token && !path.startsWith("/auth/")) {
     const newToken = await refreshToken();
-    if (newToken === null) throw new ApiError(401, SESSION_EXPIRED);
+    if (newToken === null) {
+      // Jeton différent dans le navigateur : le client s'est reconnecté entre-temps, on n'y touche pas
+      if (readToken() === token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+      throw new ApiError(401, SESSION_EXPIRED);
+    }
     response = await send(path, method, options.body, newToken);
   }
 

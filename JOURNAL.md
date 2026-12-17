@@ -176,3 +176,14 @@
 - KAMAL ou MOHR : brancher la page ChatBot. Enlever `[RECHERCHE]` ou `[ANALYSE]` du texte, puis appeler `/proposer/` ou `/analyser/`.
   Lecture du flux : enlever un seul espace après `data:` (pas de `trim()`), joindre par un retour à la ligne les lignes `data:` d'un même évènement. Si la route répond 500, afficher « Le conseiller est indisponible, réessayez dans un instant ».
 - Essayer avec le vrai modèle (repères, une question à la fois) et noter le temps de réponse moyen dans `CHOIX.md`.
+
+## Front : administration, panier, achat et commandes (17 décembre 2026)
+
+### Fait
+- Panier, liste de souhaits et achat branchés sur le back, avec affichage hors ligne en lecture seule.
+- Écrans Admin : pièces, configurations (erreurs R1 à R8 une par ligne), commandes, utilisateurs.
+- Page « Mes commandes » : prix payés, écart avec le prix actuel, « Plus en vente ».
+- Corrections de la revue de la PR 27 : client déconnecté quand sa session expire, une seule requête pour le catalogue dans « Mes commandes », documentation.
+
+### À faire
+- Brancher la page ChatBot : elle est encore simulée (`frontend/src/rules/recommend.ts`).
