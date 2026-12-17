@@ -170,9 +170,12 @@
 ### Fait
 - `POST /api/chat/` (public) : `{ conversationId, mode, message }`, mode GUIDE ou LIBRE, réponse au fil de l'eau (`text/event-stream`). Exemple : `backend/api-chat.http`.
 - Même mémoire (`ChatMemory`, 20 messages) et même RAG pour les deux modes ; seul le prompt change (`guide.st`, `libre.st`).
+- `GET /api/chat/{conversationId}/historique/` (public) : `[{ role, texte, mode }]` dans l'ordre, liste vide si la conversation est inconnue. `DELETE /api/chat/{conversationId}/` : nouvelle conversation (204).
+- Corrections de la revue de la PR 28 : « / » final des deux routes, test des modes quand la mémoire déborde.
 - Corrections de la revue de la PR 26 : repères de fin, message mémorisé avec sa réponse seulement, tailles limitées (100 et 2 000 caractères), tests `ChatTests` sans Ollama.
 
 ### À faire
 - KAMAL ou MOHR : brancher la page ChatBot. Enlever `[RECHERCHE]` ou `[ANALYSE]` du texte, puis appeler `/proposer/` ou `/analyser/`.
   Lecture du flux : enlever un seul espace après `data:` (pas de `trim()`), joindre par un retour à la ligne les lignes `data:` d'un même évènement. Si la route répond 500, afficher « Le conseiller est indisponible, réessayez dans un instant ».
+- KAMAL ou MOHR : créer le `conversationId` avec `crypto.randomUUID()`. La route est publique : avec un identifiant facile à deviner, n'importe qui pourrait lire la conversation.
 - Essayer avec le vrai modèle (repères, une question à la fois) et noter le temps de réponse moyen dans `CHOIX.md`.

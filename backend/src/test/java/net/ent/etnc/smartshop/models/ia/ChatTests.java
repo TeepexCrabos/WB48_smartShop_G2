@@ -162,7 +162,7 @@ class ChatTests {
     void historiqueConversationInconnueEstVide() throws Exception {
         String identifiantInconnu = UUID.randomUUID().toString();
 
-        mvc.perform(get("/api/chat/{id}/historique", identifiantInconnu))
+        mvc.perform(get("/api/chat/{id}/historique/", identifiantInconnu))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$", hasSize(0)));
     }
@@ -174,7 +174,7 @@ class ChatTests {
 
         assertThat(chatMemory.get(conversationId)).hasSize(2);
 
-        mvc.perform(delete("/api/chat/{id}", conversationId))
+        mvc.perform(delete("/api/chat/{id}/", conversationId))
             .andExpect(status().isNoContent());
 
         assertThat(chatMemory.get(conversationId)).isEmpty();
@@ -204,6 +204,26 @@ class ChatTests {
                 ModeChat.LIBRE,
                 ModeChat.LIBRE
             );
+    }
+
+    /**
+     * 11 échanges : la mémoire (20 messages) oublie le premier, et les modes doivent suivre.
+     * Un seul échange oublié, exprès : avec deux, GUIDE et LIBRE retomberaient au même endroit et une erreur ne se verrait pas.
+     */
+    @Test
+    void historiqueGardeLesBonsModesQuandLaMemoireDeborde() {
+        modeleRepond("Réponse");
+        for (int i = 0; i < 11; i++) {
+            discuter(i % 2 == 0 ? ModeChat.GUIDE : ModeChat.LIBRE, "Q" + i);
+        }
+
+        List<MessageHistoriqueDto> questions = serviceChat.historique(conversationId).stream()
+                .filter(m -> m.role().equals("utilisateur")).toList();
+        assertThat(questions).hasSize(10);
+        for (int i = 0; i < 10; i++) {
+            assertThat(questions.get(i).texte()).isEqualTo("Q" + (i + 1));
+            assertThat(questions.get(i).mode()).isEqualTo((i + 1) % 2 == 0 ? ModeChat.GUIDE : ModeChat.LIBRE);
+        }
     }
 
     private void modeleRepond(String... morceaux) {
