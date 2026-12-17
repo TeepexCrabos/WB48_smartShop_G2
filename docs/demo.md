@@ -5,8 +5,9 @@ But : la démo ne doit pas tomber à l'eau si l'IA est lente ou si une machine l
 
 ## 1. Lancer l'application
 
-**Démo du 18/12 avec Ollama sur la VM de l'école : ouvrir d'abord le tunnel et régler `OLLAMA_URL`
-(section 3 bis, « Sur le PC de démo »).** Sans ce réglage, la commande ci-dessous utilise l'Ollama du PC.
+**Démo du 18/12 avec Ollama sur la VM de l'école : NE PAS lancer la commande ci-dessous.** Suivre la section 3 bis,
+« Sur le PC de démo » (tunnel, `OLLAMA_URL`, puis lancement avec `--no-deps`, sans l'Ollama du PC).
+La commande ci-dessous démarre aussi l'Ollama du PC et télécharge ses modèles (3,6 Go).
 
 Depuis la racine du projet, Docker Desktop démarré :
 
@@ -177,12 +178,14 @@ curl.exe --noproxy "*" http://localhost:11436/api/tags
 
 # Fenêtre 2 : le back appellera la VM ; on démarre la base, puis le back et le front SANS l'Ollama du PC
 $env:OLLAMA_URL = "http://host.docker.internal:11436"
-docker compose up -d postgres
-docker compose --profile app up -d --no-deps backend frontend
+docker compose up -d --wait postgres     # --wait : rend la main quand la base est prête
+docker compose --profile app up -d --build --no-deps backend frontend
 docker compose logs -f backend     # attendre « RAG : 25 morceaux chargés » et « Préchauffage d'Ollama terminé »
 ```
-- `--no-deps` : ne démarre pas `ollama` ni `ollama-init` sur le PC. Sans lui, `ollama-init` télécharge les modèles
-  sur le PC (3,6 Go) alors qu'ils ne servent pas : le 17/12, ce téléchargement a rempli le disque C: et bloqué Docker.
+- `--build` : reconstruit le back et le front après le dernier `git pull` (sans Internet : construire une fois avant,
+  comme dit en section 1). `--build` ne touche que les services nommés, donc pas Ollama.
+- `--no-deps` : ne démarre pas `ollama` ni `ollama-init` sur le PC (ni l'attente de la base : d'où le `--wait`
+  au-dessus). Sans lui, `ollama-init` télécharge les modèles sur le PC (3,6 Go) alors qu'ils ne servent pas : le 17/12, ce téléchargement a rempli le disque C: et bloqué Docker.
   Testé le 17/12 (back dans Docker, Ollama sur la VM) : préchauffage de gemma3:4b en 8 s, nomic en 1 s, RAG chargé en 16 s.
 - `$env:OLLAMA_URL` ne vaut que pour **cette fenêtre PowerShell** : relancer `up` depuis une autre fenêtre
   repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
