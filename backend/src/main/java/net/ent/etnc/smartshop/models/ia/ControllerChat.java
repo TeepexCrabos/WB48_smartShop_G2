@@ -3,8 +3,11 @@ package net.ent.etnc.smartshop.models.ia;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
+
+import java.util.List;
 
 /**
  * API publique du chatbot Smart Shop.
@@ -29,4 +32,30 @@ public class ControllerChat {
     public Flux<String> discuter(@Valid @RequestBody DemandeChatDto demande) {
         return serviceChat.discuter(demande);
     }
+
+    /**
+     * Récupère l'historique d'une conversation.
+     *
+     * @param conversationId identifiant de la conversation
+     * @return historique chronologique des messages
+     */
+    @GetMapping("/{conversationId}/historique")
+    public List<MessageHistoriqueDto> historique(
+        @PathVariable String conversationId) {
+        return serviceChat.historique(conversationId);
+    }
+
+    /**
+     * Supprime une conversation et son historique.
+     *
+     * @param conversationId identifiant de la conversation
+     * @return réponse HTTP 204
+     */
+    @DeleteMapping("/{conversationId}")
+    public ResponseEntity<Void> supprimerConversation(
+        @PathVariable String conversationId) {
+        serviceChat.supprimerConversation(conversationId);
+        return ResponseEntity.noContent().build();
+    }
+
 }

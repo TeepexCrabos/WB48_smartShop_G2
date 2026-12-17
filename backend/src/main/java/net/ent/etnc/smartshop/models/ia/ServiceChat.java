@@ -188,4 +188,14 @@ public class ServiceChat {
 
         return historique;
     }
+
+    /**
+     * Supprime l'historique et les métadonnées d'une conversation.
+     *
+     * @param conversationId identifiant de la conversation
+     */
+    public void supprimerConversation(String conversationId) {
+        chatMemory.clear(conversationId);
+        modesConversations.remove(conversationId);
+    }
 }
