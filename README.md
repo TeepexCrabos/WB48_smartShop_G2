@@ -20,18 +20,18 @@ Elle répond sur http://localhost:8080. Les tables sont effacées et recréées 
 
 **3. Se connecter**
 
-`POST http://localhost:8080/api/auth/login`, avec l'en-tête `Content-Type: application/json` et le corps :
+`POST http://localhost:8080/api/auth/login/`, avec l'en-tête `Content-Type: application/json` et le corps :
 
 ```json
 {"login": "admin@smartshop.fr", "motDePasse": "admin"}
 ```
 
 Copier le `token` de la réponse, puis l'envoyer avec chaque requête dans l'en-tête `Authorization: Bearer <token>`.
-Pour vérifier : `GET http://localhost:8080/api/auth/me` répond `{"login":"admin@smartshop.fr","prenom":"Admin","role":"ADMIN"}`.
+Pour vérifier : `GET http://localhost:8080/api/auth/me/` répond `{"login":"admin@smartshop.fr","prenom":"Admin","role":"ADMIN"}`.
 
 Comptes de test : `admin@smartshop.fr` / `admin` et `client@smartshop.fr` / `client`. Un jeton dure 15 minutes ;
-`POST /api/auth/refresh` en donne un nouveau grâce au cookie posé à la connexion.
-Pour créer un compte client : `POST /api/auth/register`. Exemples à lancer dans IntelliJ : `backend/api-auth.http`.
+`POST /api/auth/refresh/` en donne un nouveau grâce au cookie posé à la connexion.
+Pour créer un compte client : `POST /api/auth/register/`. Exemples à lancer dans IntelliJ : `backend/api-auth.http`.
 
 Si Postman ou curl répond une erreur 503 du proxy : exclure `localhost` du proxy (`curl --noproxy localhost ...`).
 
