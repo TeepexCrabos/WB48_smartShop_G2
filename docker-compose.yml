@@ -17,6 +17,8 @@ services:
     # Version fixée : toute l'équipe a la même base
     image: postgres:17-alpine
     container_name: smartshop-postgres
+    # Redémarre tout seul avec Docker Desktop (après un redémarrage du PC), sauf si on l'a arrêté nous-mêmes
+    restart: unless-stopped
     environment:
       # Mêmes variables et mêmes valeurs par défaut que application.yaml
       POSTGRES_DB: smartshop
@@ -41,6 +43,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: smartshop-ollama
+    restart: unless-stopped
     ports:
       # 11435 sur le PC -> 11434 dans le conteneur (même logique que 5434 pour la base) :
       # 11434 est souvent déjà pris par un Ollama installé directement sur Windows.
