@@ -5,8 +5,8 @@ But : la démo ne doit pas tomber à l'eau si l'IA est lente ou si une machine l
 
 ## 1. Lancer l'application
 
-**Démo du 18/12 avec Ollama sur la VM de l'école : ne pas suivre cette section, suivre la section 3 bis**
-(base dans Docker, back dans IntelliJ, front avec `npm run dev`). La commande ci-dessous sert quand Ollama tourne sur le PC.
+**Démo du 18/12 avec Ollama sur la VM de l'école : ouvrir d'abord le tunnel et régler `OLLAMA_URL`
+(section 3 bis, « Sur le PC de démo »).** Sans ce réglage, la commande ci-dessous utilise l'Ollama du PC.
 
 Depuis la racine du projet, Docker Desktop démarré :
 
@@ -115,14 +115,14 @@ Sans carte graphique, c'est la **longueur de la réponse** qui coûte cher, pas 
 ## 3 bis. Ollama sur la VM de l'école (démo du 18/12)
 
 Le site tourne sur le PC de démo ; seul Ollama tourne sur la VM (Debian 13, 16 vCPU, 11 Go, sans GPU),
-joint par un tunnel SSH. Le code du back ne change pas : lancé **dans IntelliJ**, il appelle `localhost:11435`, et le tunnel
-envoie ce port vers la VM.
+joint par un tunnel SSH. Le code du back ne change pas, seule l'adresse d'Ollama change.
 
-**⚠️ La VM ne marche pas avec `docker compose --profile app`.** Dans Docker, le back n'appelle pas `localhost:11435`
-mais `http://ollama:11434`, c'est-à-dire l'Ollama **du PC** (dans un conteneur, `localhost` désigne le conteneur lui-même).
-Et Compose voudrait relancer l'Ollama du PC sur le port 11435, déjà pris par le tunnel (« port is already allocated »).
-Avec la VM, on lance donc **seulement la base dans Docker**, le back dans IntelliJ et le front avec `npm run dev`
-(commandes plus bas, « Sur le PC de démo »).
+**Pourquoi le tunnel est sur le port 11436 et pas 11435 :**
+- dans Docker, le back n'appelle pas `localhost` (dans un conteneur, `localhost` désigne le conteneur lui-même) ;
+  il appelle l'adresse de la variable `OLLAMA_URL`, sinon `http://ollama:11434` (l'Ollama du PC) ;
+- `host.docker.internal` est le nom du PC vu depuis un conteneur : `http://host.docker.internal:11436` arrive donc
+  sur le tunnel, qui l'envoie à la VM (testé le 17/12 : un conteneur du PC liste bien les modèles de la VM) ;
+- le port 11435 reste à l'Ollama du PC, que Compose démarre quand même (`ollama-init` en dépend) : pas de conflit.
 
 **Ne jamais toucher aux conteneurs de la classe déjà présents sur la VM ni lancer de `docker … prune`** :
 on ne manipule que `smartshop-ollama`, en le nommant.
@@ -165,18 +165,21 @@ done
 
 **Sur le PC de démo** (ssh.exe est fourni avec Windows) :
 ```powershell
-# Fenêtre 1 : arrêter l'Ollama du PC (libère le port 11435), puis lancer la base SEULE
-docker compose stop ollama
-docker compose up -d postgres      # pas "docker compose up -d" tout court : il relancerait l'Ollama du PC
+# Fenêtre 1 : le tunnel vers la VM (laisser la fenêtre ouverte pendant toute la démo)
+ssh -N -L 11436:127.0.0.1:11434 <utilisateur>@<ip-de-la-VM>
 
-# Fenêtre 2 : le tunnel vers la VM (laisser la fenêtre ouverte pendant toute la démo)
-ssh -N -L 11435:127.0.0.1:11434 <utilisateur>@<ip-de-la-VM>
+# Fenêtre 2, dans le dossier du projet : vérifier le tunnel (doit lister gemma3:4b et nomic-embed-text)
+curl.exe --noproxy "*" http://localhost:11436/api/tags
 
-# Fenêtre 1 : vérifier que le tunnel répond (doit lister gemma3:4b et nomic-embed-text)
-curl.exe --noproxy "*" http://localhost:11435/api/tags
+# Fenêtre 2 : le back appellera la VM, puis tout démarre comme d'habitude
+$env:OLLAMA_URL = "http://host.docker.internal:11436"
+docker compose --profile app up -d
+docker compose logs -f backend     # attendre « Préchauffage d'Ollama terminé »
 ```
-Puis lancer `SmartshopApplication` dans IntelliJ (le préchauffage charge gemma3:4b sur la VM),
-et `npm run dev` dans `frontend/` : le site est sur http://localhost:5173.
+- `$env:OLLAMA_URL` ne vaut que pour **cette fenêtre PowerShell** : relancer `up` depuis une autre fenêtre
+  repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
+- Le back lancé **dans IntelliJ** (pour développer) appelle `localhost:11435` : dans ce cas, arrêter l'Ollama du PC
+  (`docker compose stop ollama`) et ouvrir le tunnel sur 11435 (`ssh -N -L 11435:127.0.0.1:11434 …`).
 - `<utilisateur>` et `<ip-de-la-VM>` : voir la note de l'équipe (le dépôt est public, on n'y écrit pas les accès de l'école).
   L'adresse est attribuée automatiquement : la vérifier le matin (`ip -4 addr` sur la VM).
 - `--noproxy "*"` : le PC de l'école a une variable `http_proxy`, et sans cette option curl envoie même `localhost`
