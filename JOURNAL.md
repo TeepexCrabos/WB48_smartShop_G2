@@ -137,3 +137,15 @@
 - MICUCCI : écrire la conversation dans le bean `ChatMemory` depuis `/api/chat/`, avec le même `conversationId`. Sans cela, `/proposer/` répond toujours 400.
 - Si JOUAN change de modèle de chat : relancer `PropositionOllamaTest`.
 - Le premier chargement du modèle a pris 19 minutes sur un PC presque à court de mémoire : le charger avant la démo.
+
+## Lot 2 : panier et validation de commande (17 décembre 2026)
+
+### Fait
+- `GET /api/panier/`, `POST` et `DELETE /api/panier/{idConfiguration}/`, `POST /api/panier/valider/` (CLIENT et ADMIN, client lu dans le jeton). Exemples : `backend/api-panier.http`.
+- Validation en une seule transaction : prix figés, statut VALIDEE, date, configurations retirées de la liste de souhaits (`retirerConfigurations` de MICUCCI).
+- 409 avec un message : panier vide, configuration incomplète ou retirée du catalogue.
+- `PanierTests` : parcours complet, un seul panier, prix figé, annulation complète si une étape échoue, double clic sur Valider et sur Ajouter (revue de la PR 23).
+- Essai sur l'application lancée : les 7 requêtes de `backend/api-panier.http` répondent 200.
+
+### À faire
+- Front : afficher « à retirer pour valider » sur une ligne `incomplete`. Son prix compte dans le total du panier, et elle bloque la validation.

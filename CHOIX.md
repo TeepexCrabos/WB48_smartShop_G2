@@ -100,3 +100,14 @@ Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socl
 ## Routes avec un « / » final
 
 Toutes les routes acceptent l'adresse avec et sans `/` final, comme celles du kit (`{"/login", "/login/"}`). L'adresse à utiliser est celle avec `/`. `RoutesTests` échoue si une nouvelle route oublie la règle.
+
+## Lot 2 : panier et validation de commande
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Index unique partiel écrit dans l'entité, colonne entre parenthèses | `models/entities/Commande` | Un seul panier par client (RG18), garanti par la base. Les tables sont recréées à chaque démarrage : un script SQL à part serait perdu. Sans les parenthèses, Hibernate écrit une contrainte, que PostgreSQL refuse avec `where`. |
+| Verrou sur le panier pendant une modification | `models/repository/CommandeRepository` (`verrouillerPanier`) | Double clic ou deux onglets : la deuxième demande attend la première. Sans lui, une ligne sans prix pourrait entrer dans une commande en cours de validation. |
+| Panier créé par une requête SQL `insert ... on conflict do nothing` | `CommandeRepository` (`creerPanierSiAbsent`) | Au premier ajout, il n'y a pas encore de panier à verrouiller : sans cela, un double clic recevait un 409 incompréhensible (revue de la PR 23). |
+| Ajouter et retirer renvoient le panier à jour (200) | `ControllerPanier` | Le front affiche le nouveau total sans deuxième appel. |
+| Configuration retirée du catalogue : marquée `incomplete` dans le panier, validation refusée (409) | `ServicePanierImpl` | Cas non prévu par la carte : on ne vend pas ce qui n'est plus au catalogue. |
+| 404 et 409 avec `ResponseStatusException` | `ServicePanierImpl` | Comme la liste de souhaits de MICUCCI. `ServiceException` répondrait 400. |

@@ -14,12 +14,14 @@ import java.util.List;
 
 /**
  * Commande d'un client. Le panier est une commande au statut PANIER (RG18).
- * Pour l'instant, la boutique s'en sert seulement pour compter les ventes (RG15) ;
- * les règles du panier et de la validation (RG18 à RG22) viendront avec la carte du panier.
+ * Les règles du panier et de la validation (RG18 à RG22) sont dans ServicePanierImpl.
  * La date de création est dateCreate, remplie par le socle.
  */
 @Entity
-@Table(name = "commande")
+// Index unique partiel : un seul panier par client (RG18), mais autant de commandes validées qu'on veut.
+// Parenthèses autour de la colonne : sans elles, Hibernate écrit une contrainte, qui n'accepte pas « where »
+@Table(name = "commande", indexes = @Index(name = "uk___commande___panier", columnList = "(id_utilisateur)",
+        unique = true, options = "where statut = 'PANIER'"))
 @Check(name = "ck___commande___date_validation", constraints = "statut <> 'VALIDEE' or date_validation is not null")
 @NoArgsConstructor
 public class Commande extends AbstractPersistableWithIdSetter<Long> {
@@ -59,7 +61,7 @@ public class Commande extends AbstractPersistableWithIdSetter<Long> {
     }
 
     /**
-     * @return lignes, en lecture seule (modifier avec ajouterConfiguration)
+     * @return lignes, en lecture seule (modifier avec ajouterConfiguration et retirerConfiguration)
      */
     public List<LigneCommande> getLignes() {
         return Collections.unmodifiableList(lignes);
@@ -76,5 +78,14 @@ public class Commande extends AbstractPersistableWithIdSetter<Long> {
         if (!presente) {
             lignes.add(new LigneCommande(this, configuration));
         }
+    }
+
+    /**
+     * Retire une configuration ; sans effet si elle n'est pas dans la commande.
+     *
+     * @param idConfiguration id de la configuration
+     */
+    public void retirerConfiguration(Long idConfiguration) {
+        lignes.removeIf(l -> l.getConfiguration().getId().equals(idConfiguration));
     }
 }

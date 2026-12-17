@@ -1,0 +1,35 @@
+# Panier et commande : ouvrir ce fichier dans IntelliJ et cliquer sur la flèche verte devant chaque requête, de haut en bas.
+# Réservé aux comptes (CLIENT et ADMIN) : le client est lu dans le jeton.
+@base = http://localhost:8080/api
+
+### 1. Connexion du client de test : garde le jeton pour la suite
+POST {{base}}/auth/login/
+Content-Type: application/json
+
+{"login": "client@smartshop.fr", "motDePasse": "client"}
+
+> {% client.global.set("jeton", response.body.token); %}
+
+### 2. Ajouter deux configurations (200 et le panier à jour)
+POST {{base}}/panier/1/
+Authorization: Bearer {{jeton}}
+
+###
+POST {{base}}/panier/2/
+Authorization: Bearer {{jeton}}
+
+### 3. En retirer une
+DELETE {{base}}/panier/2/
+Authorization: Bearer {{jeton}}
+
+### 4. Lire le panier : prix actuels et total
+GET {{base}}/panier/
+Authorization: Bearer {{jeton}}
+
+### 5. Valider : 200 et la commande, ou 409 si le panier est vide ou une configuration incomplète
+POST {{base}}/panier/valider/
+Authorization: Bearer {{jeton}}
+
+### 6. Historique des commandes
+GET {{base}}/commandes/
+Authorization: Bearer {{jeton}}
