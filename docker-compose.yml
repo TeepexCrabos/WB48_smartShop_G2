@@ -1,10 +1,24 @@
-# Services Docker de Smart Shop. Démarrer : docker compose up -d
-# Pour l'instant : seulement la base de données. Le back se lance depuis IntelliJ.
+# Services Docker de Smart Shop.
+#
+# Deux façons de démarrer :
+#   docker compose up -d                          -> base de données + IA (Ollama) seulement.
+#                                                    Le back se lance depuis IntelliJ, le front avec "npm run dev".
+#   docker compose --profile app up -d --build    -> TOUT dans Docker : base, IA, back et front (pour la démo).
+#
+# Arrêter : docker compose down        (les données restent dans les volumes)
+# Tout effacer, données comprises : docker compose down -v
+
 services:
+
+  # ---------------------------------------------------------------------------
+  # 1. Base de données PostgreSQL
+  # ---------------------------------------------------------------------------
   postgres:
     # Version fixée : toute l'équipe a la même base
     image: postgres:17-alpine
     container_name: smartshop-postgres
+    # Redémarre tout seul avec Docker Desktop (après un redémarrage du PC), sauf si on l'a arrêté nous-mêmes
+    restart: unless-stopped
     environment:
       # Mêmes variables et mêmes valeurs par défaut que application.yaml
       POSTGRES_DB: smartshop
@@ -23,5 +37,90 @@ services:
       timeout: 3s
       retries: 10
 
+  # ---------------------------------------------------------------------------
+  # 2. Ollama : le serveur qui fait tourner les modèles d'IA en local
+  # ---------------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:0.40.22
+    container_name: smartshop-ollama
+    restart: unless-stopped
+    ports:
+      # 11435 sur le PC -> 11434 dans le conteneur (même logique que 5434 pour la base) :
+      # 11434 est souvent déjà pris par un Ollama installé directement sur Windows.
+      # Le back lancé depuis IntelliJ appellera donc http://localhost:11435
+      - "127.0.0.1:11435:11434"
+    environment:
+      # Garde le modèle chargé en mémoire 2 h après le dernier appel : évite d'attendre au milieu de la démo
+      OLLAMA_KEEP_ALIVE: 2h
+    volumes:
+      # Les modèles téléchargés (plusieurs Go) restent quand le conteneur est supprimé
+      - smartshop-ollama:/root/.ollama
+    healthcheck:
+      # "ollama list" ne répond que si le serveur Ollama est démarré
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ---------------------------------------------------------------------------
+  # 3. Téléchargement des modèles (une seule fois, puis le conteneur s'arrête)
+  # ---------------------------------------------------------------------------
+  ollama-init:
+    image: ollama/ollama:0.40.22
+    container_name: smartshop-ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      # Ce conteneur ne fait pas tourner de serveur : il envoie ses commandes au service "ollama"
+      OLLAMA_HOST: http://ollama:11434
+    # qwen3:4b = modèle de chat ; nomic-embed-text = modèle d'embeddings pour le RAG.
+    # Si les modèles sont déjà dans le volume, "pull" vérifie seulement et finit vite.
+    entrypoint: ["/bin/sh", "-c", "ollama pull qwen3:4b && ollama pull nomic-embed-text"]
+    restart: "no"
+
+  # ---------------------------------------------------------------------------
+  # 4. Back-end Spring Boot (seulement avec --profile app)
+  # ---------------------------------------------------------------------------
+  backend:
+    profiles: ["app"]
+    build:
+      # Contexte = racine du projet, pour que le Dockerfile rangé dans docker/ voie le dossier backend/
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: smartshop-backend
+    depends_on:
+      postgres:
+        # Le back attend que la base accepte vraiment les connexions
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    environment:
+      # Dans Docker, le back joint la base par le nom du service ("postgres") et le port interne 5432
+      DB_URL: jdbc:postgresql://postgres:5432/smartshop
+      DB_USER: ${DB_USER:-smartshop}
+      DB_PASSWORD: ${DB_PASSWORD:-smartshop}
+      # Adresse d'Ollama pour Spring AI (servira au lot 3)
+      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
+    ports:
+      # Attention : si le back tourne aussi dans IntelliJ, le port 8080 est déjà pris. Arrêter l'un des deux.
+      - "127.0.0.1:8080:8080"
+
+  # ---------------------------------------------------------------------------
+  # 5. Front-end React, servi par nginx (seulement avec --profile app)
+  # ---------------------------------------------------------------------------
+  frontend:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: smartshop-frontend
+    depends_on:
+      - backend
+    ports:
+      # Site de démo : http://localhost:8081
+      - "127.0.0.1:8081:80"
+
 volumes:
   smartshop-donnees:
+  smartshop-ollama:

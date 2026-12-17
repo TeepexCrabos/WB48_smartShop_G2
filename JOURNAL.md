@@ -29,3 +29,12 @@
 - Relecture par l'équipe, puis commit.
 - Données de test (JOUAN) : sans elles, la boutique répond des listes vides. `donnees/catalogue.json` n'est pas encore dans le dépôt.
 - Carte du panier : règles RG18 à RG22 et index unique partiel sur `commande`.
+## Lot 1 : Docker Compose (17 décembre 2026)
+
+### Fait
+- Services : postgres, ollama (port 11435), ollama-init (télécharge qwen3:4b et nomic-embed-text), et back + front dans le profil « app ».
+- Testé chez JOUAN : base et Ollama démarrent, `ollama list` affiche les deux modèles, IntelliJ se connecte sur 5434.
+- nginx : `Host $http_host` pour que les POST passent (revue de la PR 5).
+
+### À tester
+- Profil « app » complet : impossible tant que le front n'a pas de `package.json`.
