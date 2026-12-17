@@ -55,13 +55,13 @@ class ServiceListeSouhaitImplTest {
     void lectureRetourneLesConfigurationsResumeesDuClientConnecte() {
         ListeSouhait souhait = new ListeSouhait(utilisateur, configuration);
         ConfigResumeDto resume = mock(ConfigResumeDto.class);
-        when(repository.findByUtilisateur_IdAndConfiguration_SupprimeFalse(10L)).thenReturn(List.of(souhait));
+        when(repository.findByUtilisateur_IdAndConfiguration_SupprimeFalseOrderByConfiguration_NomAsc(10L)).thenReturn(List.of(souhait));
         when(assembler.toResumes(List.of(configuration))).thenReturn(List.of(resume));
 
         List<ConfigResumeDto> resultat = service.findByUtilisateurLogin("client@test.fr");
 
         assertEquals(List.of(resume), resultat);
-        verify(repository).findByUtilisateur_IdAndConfiguration_SupprimeFalse(10L);
+        verify(repository).findByUtilisateur_IdAndConfiguration_SupprimeFalseOrderByConfiguration_NomAsc(10L);
         verify(assembler).toResumes(List.of(configuration));
     }
 

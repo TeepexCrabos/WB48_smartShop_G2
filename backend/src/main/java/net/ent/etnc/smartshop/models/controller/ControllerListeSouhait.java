@@ -1,4 +1,3 @@
-
 package net.ent.etnc.smartshop.models.controller;
 
 import net.ent.etnc.smartshop.dtos.ConfigResumeDto;
