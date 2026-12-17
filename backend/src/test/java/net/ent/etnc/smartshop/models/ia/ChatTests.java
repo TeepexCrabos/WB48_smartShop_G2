@@ -23,6 +23,10 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import reactor.core.publisher.Flux;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -125,6 +129,101 @@ class ChatTests {
 
         assertThatThrownBy(() -> discuter(ModeChat.LIBRE, "Bonjour")).hasMessageContaining("Ollama arrêté");
         assertThat(chatMemory.get(conversationId)).isEmpty();
+    }
+
+
+    @Test
+    void historiqueRetourneLesMessagesDansOrdreChronologique() throws Exception {
+        when(chatModel.stream(any(Prompt.class)))
+            .thenReturn(Flux.just(morceau("Réponse guide")))
+            .thenReturn(Flux.just(morceau("Réponse libre")));
+
+        discuter(ModeChat.GUIDE, "Question guide");
+        discuter(ModeChat.LIBRE, "Question libre");
+
+        mvc.perform(get("/api/chat/{id}/historique", conversationId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(4)))
+            .andExpect(jsonPath("$[0].role").value("utilisateur"))
+            .andExpect(jsonPath("$[0].texte").value("Question guide"))
+            .andExpect(jsonPath("$[0].mode").value("GUIDE"))
+            .andExpect(jsonPath("$[1].role").value("assistant"))
+            .andExpect(jsonPath("$[1].texte").value("Réponse guide"))
+            .andExpect(jsonPath("$[1].mode").value("GUIDE"))
+            .andExpect(jsonPath("$[2].role").value("utilisateur"))
+            .andExpect(jsonPath("$[2].texte").value("Question libre"))
+            .andExpect(jsonPath("$[2].mode").value("LIBRE"))
+            .andExpect(jsonPath("$[3].role").value("assistant"))
+            .andExpect(jsonPath("$[3].texte").value("Réponse libre"))
+            .andExpect(jsonPath("$[3].mode").value("LIBRE"));
+    }
+
+    @Test
+    void historiqueConversationInconnueEstVide() throws Exception {
+        String identifiantInconnu = UUID.randomUUID().toString();
+
+        mvc.perform(get("/api/chat/{id}/historique/", identifiantInconnu))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void suppressionEffaceHistoriqueEtModes() throws Exception {
+        modeleRepond("Réponse de test");
+        discuter(ModeChat.GUIDE, "Question à supprimer");
+
+        assertThat(chatMemory.get(conversationId)).hasSize(2);
+
+        mvc.perform(delete("/api/chat/{id}/", conversationId))
+            .andExpect(status().isNoContent());
+
+        assertThat(chatMemory.get(conversationId)).isEmpty();
+
+        mvc.perform(get("/api/chat/{id}/historique", conversationId))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
+    void historiqueConserveLeModeDeChaqueEchange() throws Exception {
+        modeleRepond("Réponse 1", "Réponse 2");
+
+        discuter(ModeChat.GUIDE, "Premier échange");
+        discuter(ModeChat.LIBRE, "Deuxième échange");
+
+        List<MessageHistoriqueDto> historique =
+            serviceChat.historique(conversationId);
+
+        assertThat(historique).hasSize(4);
+
+        assertThat(historique)
+            .extracting(MessageHistoriqueDto::mode)
+            .containsExactly(
+                ModeChat.GUIDE,
+                ModeChat.GUIDE,
+                ModeChat.LIBRE,
+                ModeChat.LIBRE
+            );
+    }
+
+    /**
+     * 11 échanges : la mémoire (20 messages) oublie le premier, et les modes doivent suivre.
+     * Un seul échange oublié, exprès : avec deux, GUIDE et LIBRE retomberaient au même endroit et une erreur ne se verrait pas.
+     */
+    @Test
+    void historiqueGardeLesBonsModesQuandLaMemoireDeborde() {
+        modeleRepond("Réponse");
+        for (int i = 0; i < 11; i++) {
+            discuter(i % 2 == 0 ? ModeChat.GUIDE : ModeChat.LIBRE, "Q" + i);
+        }
+
+        List<MessageHistoriqueDto> questions = serviceChat.historique(conversationId).stream()
+                .filter(m -> m.role().equals("utilisateur")).toList();
+        assertThat(questions).hasSize(10);
+        for (int i = 0; i < 10; i++) {
+            assertThat(questions.get(i).texte()).isEqualTo("Q" + (i + 1));
+            assertThat(questions.get(i).mode()).isEqualTo((i + 1) % 2 == 0 ? ModeChat.GUIDE : ModeChat.LIBRE);
+        }
     }
 
     private void modeleRepond(String... morceaux) {

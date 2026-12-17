@@ -23,3 +23,9 @@ POST {{base}}/chat/analyser/
 Content-Type: application/json
 
 {"conversationId": "demo-1"}
+
+### Historique de la conversation, pour la réafficher après un rechargement de la page (200, liste vide si elle est inconnue)
+GET {{base}}/chat/demo-1/historique/
+
+### Bouton « Nouvelle conversation » : efface la conversation (204)
+DELETE {{base}}/chat/demo-1/
