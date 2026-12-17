@@ -95,9 +95,12 @@
 ### Fait
 - Spring AI 2.1.0 ajouté (starter Ollama + SimpleVectorStore).
 - `models/ia/ChargementRag` : au démarrage, 17 morceaux de règles (un par section `##`) + 8 configurations écrites en texte = 25 morceaux, vectorisés avec nomic-embed-text.
-- `models/ia/RechercheRag.chercher(question)` : les 4 morceaux les plus proches, pour le chatbot.
-- Tests : `ChargementRagTests` (découpage et textes des configurations, sans Ollama) ; `RechercheRagOllamaTest` (12 questions, vrai Ollama, ignoré si Ollama ne répond pas).
+- `models/ia/RechercheRag.chercher(question)` : les 6 morceaux les plus proches, pour le chatbot (liste vide si Ollama ne répond pas).
+- `models/ia/EmbeddingNomic` : préfixes `search_document:` / `search_query:` de nomic-embed-text (R7 passée de 4e à 1re).
+- Section « pièce inconnue » de `regles-compatibilite.md` réécrite comme une question de client (elle n'était pas trouvée).
+- Tests : `ChargementRagTests` (découpage et textes des configurations, sans Ollama) ; `RechercheRagOllamaTest` (questions réelles, vrai Ollama, ignoré si Ollama ne répond pas) : 12/12 sur le PC de JOUAN avec 4 morceaux, le 17/12.
+- Docker (`--profile app`) : « RAG : 25 morceaux chargés en 54648 ms » (premier chargement de nomic-embed-text, pendant le préchauffage).
 
 ### À faire
-- Lancer `RechercheRagOllamaTest` avec Ollama (docker compose up -d) et noter le résultat.
+- Relancer `RechercheRagOllamaTest` avec 6 morceaux et la question « 1440p → Gamer 1440p » (revue de la PR 13).
 - Le chatbot (CRABOS, MICUCCI) : appeler `RechercheRag.chercher` et coller les textes dans le prompt.

@@ -63,6 +63,7 @@ class RechercheRagOllamaTest {
             Puis-je mettre des barrettes DDR5 sur ma carte mère DDR4 ?               | R2 – Le type de mémoire (DDR4 ou DDR5) doit être accepté par la carte mère et par le processeur
             Mon ventirad Noctua tiendra-t-il dans mon boîtier ?                      | R8 – Le refroidissement doit convenir au socket et tenir dans le boîtier
             Je veux jouer en 1440p avec un budget de 1500 euros                      | Conseil – Jeu en 1440p
+            Je veux jouer en 1440p avec un budget de 1500 euros                      | Gamer 1440p
             Un petit PC discret à mettre sous la télé du salon                       | Conseil – Petit PC de salon
             Un ordinateur pour faire du montage vidéo 4K et de la 3D                 | Conseil – Création (montage vidéo, rendu 3D)
             J'ai une carte graphique Matrox G200, est-elle compatible ?              | Conseil – Ma pièce est-elle compatible ? Pièce que le catalogue ne connaît pas

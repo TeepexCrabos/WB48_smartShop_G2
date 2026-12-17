@@ -52,6 +52,21 @@ La colonne `UNTIL` dit jusqu'à quand le modèle reste chargé, la colonne `PROC
 Réglages dans `application.yaml`, rubrique `app.ia` : noms des modèles, durée `keep-alive`, taille du contexte `num-ctx`
 (à garder identique à celle du chatbot), et `prechauffage.actif` (variable `PRECHAUFFAGE_IA=false` pour le couper).
 
+## 2 bis. Le RAG du chatbot (automatique)
+
+Juste après le démarrage, le back range les règles de compatibilité et les configurations du catalogue dans la base
+de vecteurs du chatbot (classe `models/ia/ChargementRag`). Dans les logs du back, on doit lire :
+
+```
+RAG : 25 morceaux chargés en ... ms
+```
+
+Compter jusqu'à une minute au premier lancement. Si on lit « RAG : chargement impossible » : même cause et même remède
+que pour le préchauffage (modèles pas encore téléchargés : redémarrer le back une fois les modèles là).
+
+**Le matin de la démo, redémarrer le back** (`docker compose restart backend`) : les prix et les promotions du RAG
+sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serait encore fausse dans les réponses du bot.
+
 ## 3. Vérifier la machine de démo (la veille)
 
 1. **Mémoire** : 16 Go minimum. Dans Docker Desktop, Settings > Resources : donner au moins 8 Go à Docker.

@@ -59,8 +59,9 @@ app:
       actif: ${RAG_IA:true}
       # Règles de compatibilité : donnees/regles-compatibilite.md, copié dans le .jar par le pom.xml
       fichier-regles: classpath:rag/regles-compatibilite.md
-      # Nombre de morceaux de texte envoyés au modèle de chat pour une question (classe models/ia/RechercheRag)
-      nb-morceaux: 4
+      # Nombre de morceaux de texte envoyés au modèle de chat pour une question (classe models/ia/RechercheRag).
+      # 6 (carte Trello : 6 à 8) : mieux vaut un morceau de trop qu'une configuration, et son prix, qui manque.
+      nb-morceaux: 6
 
 ---
 # Profil "prod" : activé par la variable SPRING_PROFILES_ACTIVE=prod.
