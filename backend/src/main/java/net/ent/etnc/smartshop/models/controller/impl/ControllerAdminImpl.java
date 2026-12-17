@@ -47,7 +47,7 @@ public class ControllerAdminImpl implements ControllerAdmin {
 
     @Override
     public ResponseEntity<PieceAdminDto> modifierPiece(Long id, PieceAdminDto dto) {
-        return ResponseEntity.ok(serviceAdministration.modifierPiece(id, dto));
+        return ResponseEntity.of(serviceAdministration.modifierPiece(id, dto));
     }
 
     @Override
@@ -77,7 +77,7 @@ public class ControllerAdminImpl implements ControllerAdmin {
 
     @Override
     public ResponseEntity<ConfigAdminDto> modifierConfiguration(Long id, ConfigAdminDto dto) {
-        return ResponseEntity.ok(serviceAdministration.modifierConfiguration(id, dto));
+        return ResponseEntity.of(serviceAdministration.modifierConfiguration(id, dto));
     }
 
     @Override

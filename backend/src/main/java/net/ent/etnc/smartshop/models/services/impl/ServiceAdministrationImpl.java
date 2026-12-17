@@ -79,27 +79,39 @@ public class ServiceAdministrationImpl implements ServiceAdministration {
 
     @Override
     @Transactional
-    public PieceAdminDto modifierPiece(Long id, PieceAdminDto dto) {
-        Piece piece = pieceRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("Aucune pièce ne porte l'identifiant " + id));
+    public Optional<PieceAdminDto> modifierPiece(Long id, PieceAdminDto dto) {
+        Optional<Piece> trouvee = pieceRepository.findById(id);
+        if (trouvee.isEmpty()) {
+            // Id inconnu : ce n'est pas une règle métier, le contrôleur répondra 404
+            return Optional.empty();
+        }
+        Piece piece = trouvee.get();
         // Héritage JOINED : changer le type voudrait dire changer de table. On supprime et on recrée à la place.
         if (piece.getTypePiece() != dto.getType()) {
             throw new ServiceException("Le type d'une pièce ne peut pas changer : supprimez-la et créez-en une nouvelle");
         }
         assembler.remplir(dto, piece);
         // Les configurations qui l'utilisent suivent le nouveau prix (RG13) : il est calculé, jamais copié
-        return assembler.toDto(piece);
+        return Optional.of(assembler.toDto(piece));
     }
 
     @Override
     @Transactional
     public Optional<SuppressionPieceDto> supprimerPiece(Long id) {
-        if (!pieceRepository.existsById(id)) {
+        Optional<Piece> piece = pieceRepository.findById(id);
+        if (piece.isEmpty()) {
             return Optional.empty();
         }
+        if (piece.get().isSupprime()) {
+            // Déjà supprimée : aucune configuration ne devient incomplète cette fois-ci
+            return Optional.of(new SuppressionPieceDto(id, 0));
+        }
+        // On compte AVANT de supprimer : les configurations encore complètes qui utilisent la pièce
+        // sont exactement celles qui vont devenir incomplètes
+        long nbDevenuesIncompletes = configurationRepository.compterConfigurationsCompletesUtilisant(id);
         // Suppression logique : colonne supprime (voir CHOIX.md), toujours par le service
         servicePiece.deleteById(id);
-        return Optional.of(new SuppressionPieceDto(id, configurationRepository.compterConfigurationsUtilisant(id)));
+        return Optional.of(new SuppressionPieceDto(id, nbDevenuesIncompletes));
     }
 
     @Override
@@ -134,11 +146,12 @@ public class ServiceAdministrationImpl implements ServiceAdministration {
 
     @Override
     @Transactional
-    public ConfigAdminDto modifierConfiguration(Long id, ConfigAdminDto dto) {
-        Configuration configuration = configurationRepository.findById(id)
-                .orElseThrow(() -> new ServiceException("Aucune configuration ne porte l'identifiant " + id));
-        remplirEtVerifier(dto, configuration);
-        return assembler.toDto(configuration);
+    public Optional<ConfigAdminDto> modifierConfiguration(Long id, ConfigAdminDto dto) {
+        // Id inconnu : vide, le contrôleur répondra 404
+        return configurationRepository.findById(id).map(configuration -> {
+            remplirEtVerifier(dto, configuration);
+            return assembler.toDto(configuration);
+        });
     }
 
     /**

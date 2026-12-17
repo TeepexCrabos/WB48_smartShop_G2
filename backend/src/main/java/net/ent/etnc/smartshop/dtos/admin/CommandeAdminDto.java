@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Commande validée, vue par l'administrateur (GET /api/admin/commandes).
  */
-// Les champs vides (ceux des autres types de pièce) ne sont pas envoyés : réponse plus lisible
+// Les champs vides ne sont pas envoyés : réponse plus lisible
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Getter
 @Setter

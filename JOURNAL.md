@@ -69,7 +69,7 @@
 - `/api/admin` (rôle ADMIN) : marques, sockets, pièces (CRUD, restauration), configurations (CRUD, restauration), commandes validées, utilisateurs. Essais : `backend/api-admin.http`.
 - Suppression d'une pièce : la réponse donne le nombre de configurations devenues incomplètes.
 - Refus (400, message clair) : champ du type manquant, pièce du mauvais type ou supprimée, promotion incohérente, changement de type.
-- Vérifié sur PostgreSQL 16 : 10 tests, et chaque route appelée avec les jetons admin, client et sans jeton.
+- Vérifié sur PostgreSQL 16 : chaque route appelée avec les jetons admin, client et sans jeton ; `AdminTests` (6 tests MockMvc : 401, 403, 200, prix invalide → 400, PUT id inconnu → 404, suppression d'une pièce → config incomplète puis restaurée).
 
 ### À faire
 - Brancher le service de compatibilité R1 à R8 de MICUCCI (TODO dans `ServiceAdministrationImpl`).

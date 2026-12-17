@@ -58,22 +58,29 @@ public interface ConfigurationRepository extends BaseRepository<Configuration> {
     List<Ventes> compterVentesParConfiguration();
 
     /**
-     * Nombre de configurations non supprimées qui utilisent une pièce, quel que soit son type.
-     * Sert à prévenir l'administrateur avant ou après la suppression d'une pièce (RG16).
+     * Nombre de configurations non supprimées et encore complètes (aucune de leurs pièces n'est supprimée)
+     * qui utilisent une pièce, quel que soit son type.
+     * Appelée juste avant de supprimer la pièce : c'est le nombre de configurations qui vont devenir incomplètes (RG16).
      *
      * @param idPiece id de la pièce
-     * @return nombre de configurations concernées
+     * @return nombre de configurations complètes qui utilisent la pièce
      */
     // Requête SQL (native) sur les colonnes de clé étrangère : en JPQL, « c.processeur.id » ferait des jointures
     // internes vers les tables des pièces (une config sans carte graphique ne serait plus comptée), et Hibernate
     // génère alors du SQL faux avec l'héritage JOINED et la suppression logique du socle (erreur vue sur PostgreSQL).
     @Query(nativeQuery = true, value = """
-            select count(*) from configuration
-            where supprime = false
-              and :idPiece in (id_processeur, id_carte_mere, id_memoire, id_carte_graphique,
-                               id_alimentation, id_boitier, id_refroidissement, id_stockage)
+            select count(*) from configuration c
+            where c.supprime = false
+              and :idPiece in (c.id_processeur, c.id_carte_mere, c.id_memoire, c.id_carte_graphique,
+                               c.id_alimentation, c.id_boitier, c.id_refroidissement, c.id_stockage)
+              -- une config qui a déjà une pièce supprimée est déjà incomplète : on ne la compte pas
+              and not exists (
+                  select 1 from piece p
+                  where p.supprime = true
+                    and p.id in (c.id_processeur, c.id_carte_mere, c.id_memoire, c.id_carte_graphique,
+                                 c.id_alimentation, c.id_boitier, c.id_refroidissement, c.id_stockage))
             """)
-    long compterConfigurationsUtilisant(@Param("idPiece") Long idPiece);
+    long compterConfigurationsCompletesUtilisant(@Param("idPiece") Long idPiece);
 
     /** Résultat de compterVentesParConfiguration. */
     interface Ventes {

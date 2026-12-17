@@ -26,8 +26,11 @@ public interface ServiceAdministration {
     /** @throws ServiceException si un champ du type manque, ou une marque ou un socket est inconnu */
     PieceAdminDto creerPiece(PieceAdminDto dto);
 
-    /** @throws ServiceException si la pièce n'existe pas, ou si on tente de changer son type */
-    PieceAdminDto modifierPiece(Long id, PieceAdminDto dto);
+    /**
+     * @return la pièce modifiée, ou vide si la pièce n'existe pas
+     * @throws ServiceException si un champ est invalide, ou si on tente de changer son type
+     */
+    Optional<PieceAdminDto> modifierPiece(Long id, PieceAdminDto dto);
 
     /**
      * Suppression logique (RG10) : les configurations qui l'utilisent deviennent incomplètes (RG16).
@@ -46,8 +49,11 @@ public interface ServiceAdministration {
     /** @throws ServiceException si une pièce manque, n'a pas le bon type, est supprimée, ou si la promotion est incohérente */
     ConfigAdminDto creerConfiguration(ConfigAdminDto dto);
 
-    /** @throws ServiceException comme pour la création, ou si la configuration n'existe pas */
-    ConfigAdminDto modifierConfiguration(Long id, ConfigAdminDto dto);
+    /**
+     * @return la configuration modifiée, ou vide si elle n'existe pas
+     * @throws ServiceException comme pour la création
+     */
+    Optional<ConfigAdminDto> modifierConfiguration(Long id, ConfigAdminDto dto);
 
     /** @return vrai si la configuration existait */
     boolean supprimerConfiguration(Long id);

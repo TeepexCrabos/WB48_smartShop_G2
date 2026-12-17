@@ -40,9 +40,12 @@ public class PieceAdminDto {
 
     @NotNull(message = "Le prix est obligatoire")
     @DecimalMin(value = "0", message = "Le prix ne peut pas être négatif")
+    // Mêmes limites que la colonne de l'entité : sinon la base refuserait la valeur avec une erreur 500
+    @Digits(integer = 8, fraction = 2, message = "Le prix a 2 décimales au plus (et 8 chiffres avant la virgule)")
     private BigDecimal prix;
 
     /** Chemin de l'image, facultatif. */
+    @Size(max = 255, message = "L'image : 255 caractères au plus")
     private String image;
 
     @NotNull(message = "La marque est obligatoire")
@@ -73,6 +76,7 @@ public class PieceAdminDto {
     @Positive(message = "Le nombre de cœurs doit être positif")
     private Integer nbCoeurs;
     @Positive(message = "La fréquence doit être positive")
+    @Digits(integer = 2, fraction = 2, message = "La fréquence a 2 décimales au plus (exemple : 4.70)")
     private BigDecimal frequenceGhz;
 
     // ----- Carte mère et mémoire
@@ -87,6 +91,7 @@ public class PieceAdminDto {
     private Integer nbSlotsRam;
     @Positive(message = "La mémoire maximale doit être positive")
     private Integer ramMaxGo;
+    @Size(max = 50, message = "Le chipset : 50 caractères au plus")
     private String chipset;
 
     // ----- Mémoire
@@ -111,6 +116,7 @@ public class PieceAdminDto {
 
     @Positive(message = "La puissance doit être positive")
     private Integer puissanceW;
+    @Size(max = 50, message = "La certification : 50 caractères au plus")
     private String certification;
 
     // ----- Boîtier

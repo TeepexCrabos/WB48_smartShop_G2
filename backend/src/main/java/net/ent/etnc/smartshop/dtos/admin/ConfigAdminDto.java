@@ -12,7 +12,7 @@ import java.time.LocalDate;
  * Configuration vue et saisie par l'administrateur (POST, PUT et GET de /api/admin/configs).
  * Le prix n'est jamais saisi (RG13) : l'administrateur saisit seulement les frais de montage.
  */
-// Les champs vides (ceux des autres types de pièce) ne sont pas envoyés : réponse plus lisible
+// Les champs vides ne sont pas envoyés : réponse plus lisible
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Getter
 @Setter
@@ -37,14 +37,18 @@ public class ConfigAdminDto {
     private UsagePrincipal usagePrincipal;
 
     /** Chemin de l'image, facultatif. */
+    @Size(max = 255, message = "L'image : 255 caractères au plus")
     private String image;
 
     @NotNull(message = "Les frais de montage sont obligatoires")
     @DecimalMin(value = "0", message = "Les frais de montage ne peuvent pas être négatifs")
+    // Mêmes limites que la colonne de l'entité : sinon la base refuserait la valeur avec une erreur 500
+    @Digits(integer = 8, fraction = 2, message = "Les frais de montage ont 2 décimales au plus")
     private BigDecimal fraisMontage;
 
     @DecimalMin(value = "0", message = "La note est comprise entre 0 et 5")
     @DecimalMax(value = "5", message = "La note est comprise entre 0 et 5")
+    @Digits(integer = 1, fraction = 1, message = "La note a une décimale au plus (exemple : 4.5)")
     private BigDecimal note;
 
     /** Promotion : les trois champs sont tous remplis ou tous vides, avec début ≤ fin. */

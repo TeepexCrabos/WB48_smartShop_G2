@@ -58,7 +58,7 @@ public interface ControllerAdmin {
     /**
      * PUT /api/admin/pieces/{id} : remplace tous les champs (le type ne change pas).
      *
-     * @return 200 et la pièce modifiée ; 400 si invalide, si le type change ou si l'id n'existe pas
+     * @return 200 et la pièce modifiée ; 400 si invalide ou si le type change ; 404 si l'id n'existe pas
      */
     @RoleRequis(Role.ADMIN)
     @PutMapping("/pieces/{id}")
@@ -103,7 +103,7 @@ public interface ControllerAdmin {
     @PostMapping("/configs")
     ResponseEntity<ConfigAdminDto> creerConfiguration(@Valid @RequestBody ConfigAdminDto dto);
 
-    /** PUT /api/admin/configs/{id} : 200 et la configuration modifiée ; 400 comme pour POST, ou si l'id n'existe pas. */
+    /** PUT /api/admin/configs/{id} : 200 et la configuration modifiée ; 400 comme pour POST ; 404 si l'id n'existe pas. */
     @RoleRequis(Role.ADMIN)
     @PutMapping("/configs/{id}")
     ResponseEntity<ConfigAdminDto> modifierConfiguration(@PathVariable("id") Long id, @Valid @RequestBody ConfigAdminDto dto);
