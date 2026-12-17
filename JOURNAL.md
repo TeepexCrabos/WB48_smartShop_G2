@@ -92,4 +92,5 @@
 
 ### Fait
 - Création et modification d'une configuration par l'admin : `ServiceCompatibilite.verifier()` est appelé avant l'enregistrement. Si une règle n'est pas respectée : 400 « Configuration incompatible : » suivi de toutes les erreurs, et rien n'est enregistré.
-- `AdminTests` : 3 tests de plus (config compatible acceptée, config incompatible refusée, modification refusée sans rien changer). Suite complète : 60 tests, tous passent.
+- `AdminTests` : 3 tests de plus (config compatible acceptée, config incompatible refusée, modification refusée). `AdminAnnulationTests` (sans `@Transactional`) vérifie en base qu'une modification refusée ne change rien. Suite complète : 61 tests, tous passent.
+- `api-admin.http` : exemple de config incompatible (R1, R2, R6) pour la démo.
