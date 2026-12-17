@@ -64,7 +64,7 @@ public class ServiceAnalyse {
                 .filter(p -> p != null && p.type() != null && ecriteParLeClient(p.nom(), demande))
                 .toList();
         Verification verification = transactionTemplate.execute(statut -> verifier(citees));
-        PropositionDto proposition = serviceProposition.proposer(conversationId);
+        PropositionDto proposition = serviceProposition.proposer(conversationId, false);
         return new AnalyseDto(verification.problemes(), verification.manquantes(), verification.nonVerifiables(),
                 proposition.getConfigurations(), resume(verification) + " " + proposition.getExplication());
     }
@@ -89,7 +89,7 @@ public class ServiceAnalyse {
     /**
      * Résultat de la vérification.
      *
-     * @param reconnues noms du catalogue, pour que le client voie ce qui a été compris
+     * @param reconnues noms du catalogue (ou le chipset seul), pour que le client voie ce qui a été compris
      */
     private record Verification(List<String> reconnues, List<String> problemes, List<String> manquantes,
                                 List<String> nonVerifiables) {

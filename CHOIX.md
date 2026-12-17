@@ -103,7 +103,9 @@ Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socl
 |---|---|---|
 | Le modèle recopie des noms, Java cherche et vérifie | `models/ia/ServiceAnalyse`, `RapprochementPieces` | Le modèle ne connaît pas notre catalogue. Une référence que le client n'a pas écrite est ignorée. |
 | Rapprochement plus strict que la carte | `RapprochementPieces` | « Un nom contient l'autre » et « 3 lettres d'écart » confondent RX 9070 et RX 9070 XT, ou RM750e et RM850e. Le numéro de modèle doit être identique (processeur, carte graphique), et une faute de frappe n'est acceptée que dans les lettres. |
-| Nom vague ou plusieurs pièces possibles : « non vérifiable » | `RapprochementPieces` | « 16 Go de DDR5 » ou « B650 » (deux cartes mères) : choisir serait deviner. |
+| Nom vague, marque seule ou plusieurs pièces possibles : « non vérifiable » | `RapprochementPieces` | « 16 Go de DDR5 » ou « une alim Seasonic » : choisir serait deviner, même si le catalogue n'a qu'une pièce de la marque (revue de la PR 25). |
+| Carte mère citée par son seul chipset (« B760 ») : seul le socket est retenu | `RapprochementPieces` (`parChipset`) | Le chipset donne le socket, donc R1 est sûre. Mais une B760 existe en DDR4 et en DDR5, et dans plusieurs formats : R2 à R4 ne sont pas vérifiées, et l'explication dit « socket seulement » (revue de la PR 25). |
+| Pas de relance du modèle pendant une analyse | `ServiceAnalyse`, `ServiceProposition` | Deux appels de 2 minutes au maximum, sous les 5 minutes de `docker/nginx.conf`. Avec la relance de `/proposer/`, le client pourrait recevoir une erreur 504. |
 | Carte graphique « manquante » seulement si le processeur n'a pas de graphique intégré | `ServiceAnalyse` | Elle est facultative (RG11, R6). |
 | Ollama en panne : réponse 200 qui dit que rien n'a été vérifié | `ServiceAnalyse` | Des listes vides seules feraient croire que tout est compatible. Le modèle n'est pas rappelé : le client n'attend pas deux fois le délai. |
 

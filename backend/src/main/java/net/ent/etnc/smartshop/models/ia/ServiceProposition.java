@@ -81,6 +81,14 @@ public class ServiceProposition {
      * @throws ServiceException si la conversation est inconnue ou si le client n'a encore rien écrit
      */
     public PropositionDto proposer(String conversationId) {
+        return proposer(conversationId, true);
+    }
+
+    /**
+     * @param relancer false pour {@link ServiceAnalyse}, qui a déjà appelé le modèle une fois : avec une relance, trois appels
+     *                 de 2 minutes dépasseraient les 5 minutes de nginx (docker/nginx.conf), et le client aurait une erreur 504
+     */
+    PropositionDto proposer(String conversationId, boolean relancer) {
         String demande = demandeDuClient(conversationId);
         Map<Long, Candidate> vendables = lireVendables();
         if (vendables.isEmpty()) {
@@ -96,7 +104,7 @@ public class ServiceProposition {
         Optional<PropositionIa> reponse = modele.demander(catalogue, conversation, "");
         List<Candidate> choisies = garderValables(reponse, vendables);
         // Réponse vide : Ollama est en panne ou trop lent, le relancer ferait seulement attendre le client deux fois
-        if (choisies.isEmpty() && reponse.isPresent()) {
+        if (choisies.isEmpty() && reponse.isPresent() && relancer) {
             log.info("Proposition : aucun id valable dans {}, deuxième essai", reponse.map(PropositionIa::configurationIds));
             Optional<PropositionIa> deuxieme = modele.demander(catalogue, conversation,
                     "ATTENTION : ta réponse précédente ne contenait aucun id du catalogue. Les seuls ids autorisés sont : "

@@ -133,7 +133,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && !processeur.getSocket().equals(carteMere.getSocket())) {
 
             erreurs.add(
-                "R1 : le socket " + processeur.getSocket().getLibelle()
+                "R1 : Le socket " + processeur.getSocket().getLibelle()
                     + " du processeur ne correspond pas au socket " + carteMere.getSocket().getLibelle()
                     + " de la carte mère."
             );

@@ -155,9 +155,10 @@
 ### Fait
 - `POST /api/chat/analyser/` (public) : `{ conversationId }` → `{ problemes, manquantes, nonVerifiables, configurations, explication }`. 400 si la conversation est vide ou inconnue. Exemple : `backend/api-chat.http`.
 - Le modèle relève les pièces citées, Java les retrouve dans le catalogue, puis applique R1 à R8 (`verifierPartielle`). Dans le doute, la pièce est « non vérifiable ».
+- Corrections de la revue de la PR 25 : marque seule non vérifiable, chipset seul = socket seulement (R1), pas de relance du modèle pendant une analyse.
 - Messages de compatibilité : numéro de la règle devant, et sockets nommés dans R1 (visible aussi dans l'administration).
 - `AppelModele` : appel au modèle avec délai, partagé par la proposition et l'analyse.
-- Vérifié sur PostgreSQL 17, sans Ollama : 88 tests passent, dont `AnalyseTests` (exemple de la carte) et `RapprochementPiecesTest`.
+- Vérifié sur PostgreSQL 17, sans Ollama : suite complète, 149 tests passent (2 tests Ollama ignorés).
 
 ### À faire
 - Relancer `PropositionOllamaTest` (JOUAN) : l'appel au modèle est passé dans `AppelModele`.

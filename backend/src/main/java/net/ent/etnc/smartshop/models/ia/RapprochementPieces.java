@@ -1,6 +1,8 @@
 package net.ent.etnc.smartshop.models.ia;
 
+import net.ent.etnc.smartshop.models.entities.CarteMere;
 import net.ent.etnc.smartshop.models.entities.Piece;
+import net.ent.etnc.smartshop.models.entities.Socket;
 import net.ent.etnc.smartshop.models.entities.references.TypePiece;
 
 import java.text.Normalizer;
@@ -51,12 +53,20 @@ final class RapprochementPieces {
      * @param type      type de la pièce
      * @param nom       nom écrit par le client
      * @param catalogue pièces non supprimées
-     * @return la pièce du catalogue, ou vide si aucune ne correspond ou si plusieurs sont possibles
+     * @return la pièce du catalogue, ou vide si aucune ne correspond ou si plusieurs sont possibles ;
+     * pour un chipset seul, une carte mère provisoire avec son socket
      */
     static Optional<Piece> trouver(TypePiece type, String nom, Collection<Piece> catalogue) {
         List<String> mots = mots(nom).stream().filter(mot -> !MOTS_DU_TYPE.contains(mot)).toList();
-        if (estVague(mots)) {
+        List<String> precis = motsPrecis(mots, catalogue);
+        if (precis.isEmpty()) {
             return Optional.empty();
+        }
+        if (type == TypePiece.CARTE_MERE) {
+            Optional<Piece> parChipset = parChipset(precis, catalogue);
+            if (parChipset.isPresent()) {
+                return parChipset;
+            }
         }
         String cherche = String.join("", mots);
         List<Piece> possibles = catalogue.stream()
@@ -108,11 +118,48 @@ final class RapprochementPieces {
         return m.find() ? Optional.of(m.group().replace(" ", "")) : Optional.empty();
     }
 
-    /** Vrai s'il ne reste rien une fois retirés les nombres seuls, les unités et les mots trop généraux. */
-    private static boolean estVague(List<String> mots) {
+    /**
+     * Mots qui désignent vraiment un produit, sans les nombres seuls, les unités, les mots trop généraux et les marques :
+     * « une alim Seasonic » ne dit pas laquelle, même si le catalogue n'en a qu'une de cette marque.
+     */
+    private static List<String> motsPrecis(List<String> mots, Collection<Piece> catalogue) {
+        Set<String> marques = catalogue.stream()
+                .filter(p -> p.getMarque() != null)
+                .flatMap(p -> mots(p.getMarque().getNom()).stream())
+                .collect(Collectors.toSet());
         return mots.stream()
                 .filter(mot -> !mot.matches("\\d+(go|gb|to|tb|w|mhz|mm)?"))
-                .allMatch(MOTS_VAGUES::contains);
+                .filter(mot -> !MOTS_VAGUES.contains(mot) && !marques.contains(mot))
+                .toList();
+    }
+
+    /**
+     * Carte mère citée par son seul chipset (« B760 », « MSI B760M ») : le chipset donne le socket, mais pas le type de mémoire,
+     * le format ni le nombre d'emplacements, qui changent d'un modèle à l'autre.
+     *
+     * @return une carte mère provisoire, jamais enregistrée, avec le socket seulement : R1 est vérifiée, pas R2 à R4.
+     * Vide si le nom dit autre chose qu'un chipset du catalogue.
+     */
+    private static Optional<Piece> parChipset(List<String> precis, Collection<Piece> catalogue) {
+        if (precis.size() != 1) {
+            return Optional.empty();
+        }
+        // Une lettre de plus est acceptée : B760M (petit format), B650E
+        String chipset = precis.getFirst();
+        List<Socket> sockets = catalogue.stream()
+                .filter(CarteMere.class::isInstance).map(CarteMere.class::cast)
+                .filter(c -> c.getChipset() != null && chipset.matches(compact(c.getChipset()) + "[a-z]?"))
+                .map(CarteMere::getSocket)
+                .distinct()
+                .toList();
+        if (sockets.size() != 1) {
+            return Optional.empty();
+        }
+        CarteMere provisoire = new CarteMere();
+        provisoire.setSocket(sockets.getFirst());
+        provisoire.setNom("carte mère " + chipset.toUpperCase(Locale.ROOT)
+                + " (socket " + sockets.getFirst().getLibelle() + " seulement)");
+        return Optional.of(provisoire);
     }
 
     /** Mots en minuscules, sans accents, sans ponctuation ni texte entre parenthèses. */

@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 public class AnalyseDto {
 
-    /** Règles de compatibilité non respectées, ex. « R1 : le socket AM5 du processeur ne correspond pas... ». */
+    /** Règles de compatibilité non respectées, ex. « R1 : Le socket AM5 du processeur ne correspond pas... ». */
     private List<String> problemes;
 
     /** Types de pièces que le client n'a pas cités, ex. « Alimentation ». */
