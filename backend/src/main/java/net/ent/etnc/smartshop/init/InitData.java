@@ -264,7 +264,7 @@ public class InitData implements CommandLineRunner {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Crée 5 clients et 8 commandes validées. Ventes obtenues : Gamer 1440p 5, Gamer 1080p 4,
+     * Crée le compte client de démo, puis 5 clients et 8 commandes validées. Ventes obtenues : Gamer 1440p 5, Gamer 1080p 4,
      * Bureau Essentiel 3, Salon Compact 2, Gamer 4K Ultime 1.
      * Mot de passe de chaque client : « client » (le service le hache).
      *
@@ -273,6 +273,11 @@ public class InitData implements CommandLineRunner {
     private void initCommandes(List<Configuration> configurations) {
         // Index dans la liste des configurations (ordre de création ci-dessus)
         final int bureau = 0, gamer1080 = 2, gamer1440 = 3, gamer4k = 4, salon = 7;
+
+        // Compte client de démo, connu de toute l'équipe (carte Trello « Données de test ») : client@smartshop.fr / client.
+        // Il n'a aucune commande : on peut l'utiliser pour tester la liste de souhaits et le panier « à vide ».
+        // Le compte admin@smartshop.fr est créé par InitUtilisateurs.
+        serviceUtilisateur.create(utilisateur("Martin", "Camille", "client@smartshop.fr", "client", Role.CLIENT));
 
         List<Utilisateur> clients = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
