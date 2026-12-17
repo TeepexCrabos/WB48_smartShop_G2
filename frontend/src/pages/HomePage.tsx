@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import ProductCard from "../components/ProductCard.tsx";
 import BestProductsCarousel from "../components/BestProductsCarousel.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
 import CursorTrail from "../components/CursorTrail.tsx";
+import FestiveDecor from "../components/FestiveDecor.tsx";
+import Garlands from "../components/Garlands.tsx";
 import QuickActions from "../components/QuickActions.tsx";
 import type { ConfigResume } from "../data/types.ts";
 import type { User } from "../data/User.ts";
@@ -94,21 +96,35 @@ export default function HomePage({ user, cartIds, wishlistIds, onAddToCart, onAd
 
           {promotions.data && promotions.data.length > 0 && (
             <div className="promo-grid">
-              {/* Bandeau sombre à gauche */}
-              <div className="promo-banner">
-                <span className="pill pill-small">Offres limitées</span>
-                <h3 className="promo-banner-title">Promotions en cours</h3>
-                <p className="promo-banner-text">
-                  Jusqu’à -{maxDiscount}&nbsp;% sur une sélection de tours prêtes à l’emploi.
-                </p>
-                <Link to="/articles/" className="button button-primary promo-banner-button">
-                  Voir les articles
-                </Link>
-              </div>
+              {/* Bandeau sombre à gauche, décoré pour Noël (guirlande, neige, flocons) */}
+              <FestiveDecor className="festive-banner">
+                <div className="promo-banner">
+                  <span className="pill pill-small">Spécial Noël</span>
+                  <h3 className="promo-banner-title">Les promos de Noël</h3>
+                  <p className="promo-banner-text">
+                    Jusqu’à -{maxDiscount}&nbsp;% sur une sélection de tours prêtes à l’emploi :
+                    le cadeau parfait à glisser sous le sapin.
+                  </p>
+                  <Link to="/articles/" className="button button-primary promo-banner-button">
+                    Voir les articles
+                  </Link>
+                </div>
+              </FestiveDecor>
 
+              {/* Cartes décorées aussi. C'est l'enveloppe décorée qui apparaît en fondu
+                  (card-appear), avec sa neige. */}
               {promotions.data.map((config, index) => (
-                <ProductCard key={config.id} config={config} index={index} quickActions={quickActions(config)} />
+                <FestiveDecor
+                  key={config.id}
+                  className="festive-card card-appear"
+                  style={{ "--card-index": index } as CSSProperties}
+                >
+                  <ProductCard config={config} quickActions={quickActions(config)} />
+                </FestiveDecor>
               ))}
+
+              {/* Guirlandes : une seule par ligne, qui relie le bandeau et les cartes voisines */}
+              <Garlands />
             </div>
           )}
         </div>

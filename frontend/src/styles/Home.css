@@ -63,6 +63,7 @@
 /* ----- Promotions saisonnières ----- */
 /* Le bandeau sombre, puis 3 cartes de même largeur */
 .promo-grid {
+  position: relative; /* les guirlandes (Garlands) se placent par-dessus */
   display: grid;
   grid-template-columns: 320px repeat(3, 1fr);
   gap: 24px;
@@ -200,7 +201,7 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .promo-banner {
+  .festive-banner {
     grid-column: 1 / -1;
   }
 }
@@ -211,7 +212,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .promo-banner {
+  .festive-banner {
     grid-column: 1 / -1;
   }
 
