@@ -4,6 +4,7 @@ import Header from "./components/Header.tsx";
 import { useLocalStorage } from "./data/useLocalStorage.ts";
 import { USER_STORAGE_KEY } from "./data/api.ts";
 import { logout as logoutOnServer } from "./data/auth.ts";
+import { useCustomerLists } from "./data/useCustomerLists.ts";
 import type { User } from "./data/User.ts";
 import HomePage from "./pages/HomePage.tsx";
 import ArticlesPage from "./pages/ArticlesPage.tsx";
@@ -31,24 +32,15 @@ export default function App() {
   // on le considère comme déconnecté (il lui suffit de se reconnecter).
   const user = savedUser?.token ? savedUser : null;
 
-  // Règle métier 5 : panier et liste de souhaits sont sauvegardés dans le navigateur
-  // (localStorage) : ils survivent au rechargement de la page et à la fermeture du navigateur.
-
-  // Panier et liste de souhaits : les identifiants des PC choisis.
-  // Une clé par e-mail : chaque client retrouve les siens, et un autre compte
-  // connecté dans le même navigateur ne les voit pas.
-  // Plus tard, ces listes viendront de la base de données (API du back).
-  // Personne de connecté : clé null, rien n'est lu ni écrit.
+  // Panier et liste de souhaits du client connecté, gardés en base par le back.
+  // Une copie reste dans le navigateur, sous l'e-mail du client, pour la règle 5
+  // (affichage hors connexion). Voir data/useCustomerLists.ts.
   // L'e-mail (login) est mis en minuscules : « Lea@Mail.fr » et « lea@mail.fr » sont le même client.
-  const email = user?.login.toLowerCase();
-  const [cartIds, setCartIds] = useLocalStorage<number[]>(email ? `smartshop.cart.${email}` : null, []);
-  const [wishlistIds, setWishlistIds] = useLocalStorage<number[]>(
-    email ? `smartshop.wishlist.${email}` : null,
-    [],
-  );
-  // Copie des fiches des PC (nom, prix, image...) : sert à afficher le panier et la liste
-  // de souhaits quand le serveur ne répond pas (règle 5, mémoire hors connexion)
-  const cacheKey = email ? `smartshop.cache.${email}` : null;
+  const email = user ? user.login.toLowerCase() : null;
+  const lists = useCustomerLists(email);
+  // Identifiants des PC de chaque liste : boutons « Déjà au panier », « Dans la liste »
+  const cartIds = lists.cart.lignes.map((config) => config.id);
+  const wishlistIds = lists.wishlist.map((config) => config.id);
 
   const navigate = useNavigate();
 
@@ -66,34 +58,10 @@ export default function App() {
     startTransition(() => setUser(null));
   }
 
-  // Règle métier 2 : pas de doublon, on n'ajoute un PC que s'il n'y est pas déjà
-  function addToCart(id: number) {
-    if (!cartIds.includes(id)) {
-      setCartIds([...cartIds, id]);
-    }
-  }
-
-  function addToWishlist(id: number) {
-    if (!wishlistIds.includes(id)) {
-      setWishlistIds([...wishlistIds, id]);
-    }
-  }
-
-  // Retrait : on garde tous les identifiants sauf celui du PC retiré
-  function removeFromCart(id: number) {
-    setCartIds(cartIds.filter((cartId) => cartId !== id));
-  }
-
-  function removeFromWishlist(id: number) {
-    setWishlistIds(wishlistIds.filter((wishlistId) => wishlistId !== id));
-  }
-
-  // Règle métier 4 : achat simulé terminé, les PC achetés sont retirés
-  // du panier ET de la liste de souhaits
-  function completePurchase(purchasedIds: number[]) {
-    setCartIds(cartIds.filter((id) => !purchasedIds.includes(id)));
-    setWishlistIds(wishlistIds.filter((id) => !purchasedIds.includes(id)));
-  }
+  // Règle métier 2 : pas de doublon. Le back n'ajoute pas un PC déjà présent,
+  // et les boutons sont grisés (« Déjà au panier »).
+  // Règle 4 (achat) : le back retire lui-même les PC achetés de la liste de souhaits.
+  const { addToCart, addToWishlist } = lists;
 
   // Redirection vers la connexion, pour les pages réservées aux clients connectés.
   // « state » garde l'adresse demandée (ex. /panier/) : après la connexion,
@@ -114,6 +82,18 @@ export default function App() {
       <Header user={user} cartCount={cartIds.length} onLogout={logout} />
 
       <main className="main">
+        {/* Erreur d'un ajout ou d'un retrait (ex. serveur injoignable, configuration incomplète) */}
+        {lists.actionError && (
+          <div className="action-error" role="alert">
+            <div className="container action-error-inner">
+              <span>{lists.actionError}</span>
+              <button className="action-error-close" onClick={lists.clearActionError} aria-label="Fermer le message">
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Toutes les routes se terminent par « / » (règle du projet) */}
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -148,13 +128,7 @@ export default function App() {
             path="/souhaits/"
             element={
               user ? (
-                <WishlistPage
-                  cartIds={cartIds}
-                  wishlistIds={wishlistIds}
-                  cacheKey={cacheKey}
-                  onAddToCart={addToCart}
-                  onRemoveFromWishlist={removeFromWishlist}
-                />
+                <WishlistPage lists={lists} cartIds={cartIds} />
               ) : (
                 toLogin
               )
@@ -164,7 +138,7 @@ export default function App() {
             path="/panier/"
             element={
               user ? (
-                <CartPage cartIds={cartIds} cacheKey={cacheKey} onRemoveFromCart={removeFromCart} />
+                <CartPage lists={lists} />
               ) : toLogin
             }
           />
@@ -172,7 +146,7 @@ export default function App() {
             path="/panier/achat/"
             element={
               user ? (
-                <CheckoutPage cartIds={cartIds} onPurchaseComplete={completePurchase} />
+                <CheckoutPage lists={lists} />
               ) : (
                 toLogin
               )

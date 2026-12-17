@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
 import ApiMessage from "../components/ApiMessage.tsx";
-import { currentPrice, type ConfigDetail } from "../data/types.ts";
-import { useConfigs } from "../data/useConfigs.ts";
-import { formatPrice } from "../rules/format.ts";
+import { ApiError } from "../data/api.ts";
+import { currentPrice, type Commande } from "../data/types.ts";
+import type { CustomerLists } from "../data/useCustomerLists.ts";
+import { formatDate, formatPrice } from "../rules/format.ts";
 import "../styles/Checkout.css";
 
 // Noms des 3 étapes, affichés en haut de la page
@@ -13,8 +14,7 @@ const STEPS = ["Récapitulatif", "Livraison et paiement", "Confirmation"];
 const POSTAL_CODE_FORMAT = /^\d{5}$/;
 
 interface CheckoutPageProps {
-  cartIds: number[];
-  onPurchaseComplete: (purchasedIds: number[]) => void;
+  lists: CustomerLists; // panier du client (voir data/useCustomerLists.ts)
 }
 
 // Erreurs possibles du formulaire de livraison (vide = pas d'erreur)
@@ -25,11 +25,12 @@ interface AddressErrors {
   city?: string;
 }
 
-// Achat simulé (route « /panier/achat/ »), en 3 étapes comme sur Amazon ou Steam.
-// Aucune transaction réelle et aucune donnée bancaire demandée.
-// Règle métier 4 : si l'achat va au bout, les PC achetés sont retirés du panier et de la
-// liste de souhaits ; s'il est abandonné (« Retour au panier » ou autre page), rien ne change.
-export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPageProps) {
+// Achat (route « /panier/achat/ »), en 3 étapes comme sur Amazon ou Steam.
+// Le paiement est simulé : aucune donnée bancaire n'est demandée. La commande, elle,
+// est bien enregistrée par le back (POST /api/panier/valider/), avec les prix payés.
+// Règle métier 4 : si l'achat va au bout, le back vide le panier et retire les PC achetés
+// de la liste de souhaits ; s'il est abandonné (« Retour au panier » ou autre page), rien ne change.
+export default function CheckoutPage({ lists }: CheckoutPageProps) {
   // Étape affichée : 1, 2 ou 3
   const [step, setStep] = useState(1);
 
@@ -41,18 +42,22 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [errors, setErrors] = useState<AddressErrors>({});
 
-  // Gardés pour l'étape 3 : après l'achat, le panier est vide,
-  // mais on veut encore afficher ce qui a été acheté
-  const [purchasedProducts, setPurchasedProducts] = useState<ConfigDetail[]>([]);
-  const [orderNumber, setOrderNumber] = useState("");
+  // Commande renvoyée par le back, gardée pour l'étape 3 (le panier est alors vide)
+  const [order, setOrder] = useState<Commande | null>(null);
+  // Envoi de la commande en cours, et refus du back (ex. configuration devenue incomplète)
+  const [sending, setSending] = useState(false);
+  const [orderError, setOrderError] = useState("");
 
-  // Les PC du panier, lus dans le back (prix actuel), et le total
-  const { configs: cartProducts, error, loading } = useConfigs(cartIds);
-  const total = cartProducts.reduce((sum, config) => sum + currentPrice(config), 0);
+  // Le panier du client (gardé par le back) et son total au prix actuel (RG20)
+  const { cart, loading, error, offline, validateCart, afterPurchase } = lists;
+  const cartProducts = cart.lignes;
+  const total = cart.total;
 
   // Avant la confirmation (étapes 1 et 2) :
   if (step !== 3) {
-    // on attend les PC du back (sinon le panier paraîtrait vide pendant le chargement)
+    // Hors ligne (règle 5) : pas d'achat, retour au panier (qui l'explique)
+    if (offline) return <Navigate to="/panier/" replace />;
+    // on attend le panier du back (sinon il paraîtrait vide pendant le chargement)
     if (loading || error) {
       return (
         <section className="checkout">
@@ -69,8 +74,8 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
     }
   }
 
-  // Étape 2 -> 3 : vérification de l'adresse, puis achat simulé
-  function handlePayment(event: FormEvent<HTMLFormElement>) {
+  // Étape 2 -> 3 : vérification de l'adresse, puis enregistrement de la commande
+  async function handlePayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); // pas de rechargement de la page
 
     const newErrors: AddressErrors = {};
@@ -85,12 +90,21 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
     // Au moins une erreur : on reste sur le formulaire
     if (Object.keys(newErrors).length > 0) return;
 
-    // Achat simulé réussi : on garde le contenu pour la confirmation,
-    // puis App retire les PC du panier et de la liste de souhaits
-    setPurchasedProducts(cartProducts);
-    setOrderNumber("SS-" + Date.now().toString().slice(-6)); // numéro fictif
-    onPurchaseComplete(cartProducts.map((config) => config.id));
-    setStep(3);
+    // Le back valide la commande : il revérifie le panier (RG21) et fige les prix payés
+    setSending(true);
+    setOrderError("");
+    try {
+      const validated = await validateCart();
+      // Confirmation d'abord, puis relecture des listes (panier vide). Les trois changements
+      // arrivent ensemble : la page ne voit jamais « étape 2 avec un panier vide ».
+      setOrder(validated);
+      setStep(3);
+      afterPurchase();
+    } catch (reason) {
+      // Refus du back (409 : panier vide, configuration retirée ou incomplète...)
+      setOrderError(reason instanceof ApiError ? reason.message : String(reason));
+      setSending(false);
+    }
   }
 
   // Dès que le client corrige un champ, on efface son message d'erreur
@@ -250,37 +264,42 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
               <span>{formatPrice(total)}</span>
             </p>
 
+            {orderError && (
+              <p className="form-error" role="alert">
+                {orderError}
+              </p>
+            )}
+
             <div className="checkout-buttons">
               <button type="button" className="button button-secondary" onClick={() => setStep(1)}>
                 Retour
               </button>
-              <button type="submit" className="button button-primary">
-                Payer {formatPrice(total)}
+              <button type="submit" className="button button-primary" disabled={sending}>
+                {sending ? "Validation…" : `Payer ${formatPrice(total)}`}
               </button>
             </div>
           </form>
         )}
 
         {/* ===== Étape 3 : confirmation ===== */}
-        {step === 3 && (
+        {step === 3 && order && (
           <div className="checkout-card checkout-confirmation">
             <span className="checkout-confirmation-icon">✓</span>
             <h2 className="checkout-card-title">Merci pour votre commande !</h2>
             <p className="checkout-confirmation-text">
-              Commande n° {orderNumber} · livraison à {city}
+              Commande n° {order.id} du {formatDate(order.dateValidation)} · livraison à {city}
             </p>
 
-            {purchasedProducts.map((config) => (
-              <p key={config.id} className="checkout-line">
-                <span>{config.nom}</span>
-                <span>{formatPrice(currentPrice(config))}</span>
+            {/* Prix payés, figés par le back au moment de la commande */}
+            {order.lignes.map((line) => (
+              <p key={line.idConfiguration} className="checkout-line">
+                <span>{line.nomConfiguration}</span>
+                <span>{formatPrice(line.prixUnitairePaye)}</span>
               </p>
             ))}
             <p className="checkout-total">
               <span>Total payé</span>
-              <span>
-                {formatPrice(purchasedProducts.reduce((sum, config) => sum + currentPrice(config), 0))}
-              </span>
+              <span>{formatPrice(order.total)}</span>
             </p>
 
             <div className="checkout-buttons">
