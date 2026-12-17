@@ -17,3 +17,17 @@ Les 34 fichiers ont été produits à partir des modèles de `kit-etnc.zip` avec
 hors de l'IDE, sans réécriture à la main.
 Le modèle `SecuriteExceptionHandler` installé dans l'IntelliJ d'un des postes était plus ancien que celui du zip :
 c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans le guide 3.12).
+
+## Lot 2 : entités et API de la boutique
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Colonne `supprime` sur `piece` et `configuration`, à la place de `date_archive` | `Piece`, `Configuration`, `ServicePieceImpl`, `ServiceConfigurationImpl` | Hibernate cache les lignes archivées par `date_archive` : une pièce supprimée disparaîtrait de sa configuration, qu'on ne pourrait plus afficher « incomplète » (RG16). La colonne `date_archive` du socle existe toujours dans ces tables, mais reste vide. **Supprimer toujours par `deleteById` du service, jamais par le repository.** Les listes doivent filtrer `supprime = false`. |
+| Pas de fichiers générés par IntelliJ pour ces entités | `models/entities` | Le modèle du kit crée une classe simple avec une clé unique ; il ne gère ni l'héritage JOINED, ni un nom non unique. Ses conventions sont suivies (couches, noms, DTO, assembleur). |
+| `type_piece` rempli par Hibernate (`@DiscriminatorColumn`) | `Piece` | Une pièce ne peut pas avoir un type différent de sa classe. |
+| `@SuperBuilder` au lieu de `@Builder` | `ConfigResumeDto`, `ConfigDetailDto` | La fiche hérite de la miniature ; `@Builder` ne gère pas l'héritage. |
+| `PagedModel` au lieu de `Page` | `ControllerConfiguration` | Spring déconseille de renvoyer `Page` en JSON. Réponse : `{content: [...], page: {size, number, totalElements, totalPages}}`. |
+| Note avec une décimale (`numeric(2,1)`) | `Configuration` | Le schéma Mermaid dit « int », mais les cartes donnent des notes comme 4,5/5. |
+| `promoPourcentage` vide hors promotion en cours | `ConfigurationDtoAssembler` | Le front n'affiche pas une remise passée ou future par erreur. |
+| `Commande` et `LigneCommande` au minimum | `models/entities` | `nbVentes` en a besoin. Les règles et l'index unique du panier viendront avec la carte du panier. `date_creation` du MLD est la colonne `date_create` du socle. |
+| Usages : JEU, STREAM, CREATION, BUREAUTIQUE, PETIT_PC, POLYVALENT | `UsagePrincipal` | Public visé du cahier des charges (section 4). Un seul usage JEU, comme dans le filtre `usage=JEU` de la carte. |

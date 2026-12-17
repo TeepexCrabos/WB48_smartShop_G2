@@ -17,6 +17,18 @@
 - Lot suivant : entités métier (configs, pièces) et données de test réalistes.
 - Avant la démo : décider si les données doivent survivre à un redémarrage (`ddl-auto: create` efface tout).
 
+## Lot 2 : entités et API de la boutique (17 décembre 2026)
+
+### Fait
+- Entités du MLD : `Marque`, `Socket`, `Piece` et ses 8 types (héritage JOINED), `Configuration`, `Commande`, `LigneCommande`.
+- `PrixService` : prix total, prix remisé, nombre de ventes, état incomplète.
+- Routes publiques : `GET /api/configs`, `/{id}`, `/promotions`, `/meilleures-ventes`, `/mieux-notees` (essais : `backend/api-boutique.http`).
+- Vérifié sur PostgreSQL 17 : 9 tests de la boutique (`BoutiqueTests`), et appels HTTP sur l'application lancée.
+
+### À faire
+- Relecture par l'équipe, puis commit.
+- Données de test (JOUAN) : sans elles, la boutique répond des listes vides. `donnees/catalogue.json` n'est pas encore dans le dépôt.
+- Carte du panier : règles RG18 à RG22 et index unique partiel sur `commande`.
 ## Lot 1 : Docker Compose (17 décembre 2026)
 
 ### Fait
