@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router"
 import Header from "./components/Header.tsx";
 import { useLocalStorage } from "./data/useLocalStorage.ts";
 import { USER_STORAGE_KEY } from "./data/api.ts";
+import { logout as logoutOnServer } from "./data/auth.ts";
 import type { User } from "./data/User.ts";
 import HomePage from "./pages/HomePage.tsx";
 import ArticlesPage from "./pages/ArticlesPage.tsx";
@@ -46,6 +47,8 @@ export default function App() {
   // Son panier et sa liste de souhaits restent sauvegardés sous son e-mail :
   // ils reviennent à sa connexion suivante.
   function logout() {
+    // Prévient le back (annule le cookie de session), sans attendre sa réponse
+    void logoutOnServer();
     navigate("/");
     // react-router applique le changement de page dans une « transition » React
     // (un peu plus tard). Si on effaçait le client tout de suite, la page en cours
