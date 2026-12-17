@@ -83,6 +83,8 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
 
 1. **Mémoire** : 16 Go minimum. Dans Docker Desktop, Settings > Resources : donner au moins 8 Go à Docker.
    Pendant que le bot répond, `docker stats` montre la mémoire prise par `smartshop-ollama`.
+   **Avec la VM (démo du 18/12)** : lancer `docker stats smartshop-ollama` dans une session SSH sur la VM
+   (celui du PC reste au repos).
 2. **Temps de réponse** : une fois le back démarré et préchauffé, mesurer une vraie réponse, avec le même contexte
    que le chatbot (8192). Dans PowerShell :
 
@@ -181,7 +183,7 @@ docker compose logs -f backend     # attendre « Préchauffage d'Ollama terminé
 - `$env:OLLAMA_URL` ne vaut que pour **cette fenêtre PowerShell** : relancer `up` depuis une autre fenêtre
   repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
 - **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (qui tourne toujours sur 11435) :
-  mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et lancer `ollama ps`
+  mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et
   regarder les modèles chargés **sur la VM**, par le tunnel, depuis la fenêtre 2 du PC (sans `docker`, pour ne pas viser
   le conteneur du PC qui porte le même nom) : `curl.exe --noproxy "*" http://localhost:11436/api/ps`
   (liste les modèles chargés et leur `expires_at`, comme la colonne `UNTIL` d'`ollama ps`).
