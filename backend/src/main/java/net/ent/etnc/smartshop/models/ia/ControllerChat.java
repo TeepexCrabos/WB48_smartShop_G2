@@ -39,7 +39,7 @@ public class ControllerChat {
      * @param conversationId identifiant de la conversation
      * @return historique chronologique des messages
      */
-    @GetMapping("/{conversationId}/historique")
+    @GetMapping({"/{conversationId}/historique", "/{conversationId}/historique/"})
     public List<MessageHistoriqueDto> historique(
         @PathVariable String conversationId) {
         return serviceChat.historique(conversationId);
