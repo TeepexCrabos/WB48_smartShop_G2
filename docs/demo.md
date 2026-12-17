@@ -75,10 +75,10 @@ Réglages dans `application.yaml`, rubrique `app.ia` : noms des modèles, durée
 
 | Rôle | Identifiant | Mot de passe |
 |---|---|---|
-| Administrateur | `admin` | `admin` |
+| Administrateur | `admin@smartshop.fr` | `admin` |
 | Client | `client@smartshop.fr` | `client` |
 
-Ils sont créés au démarrage (`InitUtilisateurs` et `InitData`). Attention : `ddl-auto: create` efface et recrée
+Ils sont créés au démarrage (`InitUtilisateurs`). Attention : `ddl-auto: create` efface et recrée
 la base à chaque démarrage du back. Tout ce qui est créé pendant une répétition disparaît au redémarrage.
 
 ## 5. Ordre du scénario (7 étapes)

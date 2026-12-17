@@ -44,6 +44,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 String login = jwtService.extraireLogin(header.substring(PREFIXE.length()));
                 UserDetails utilisateur = userDetailsService.loadUserByUsername(login);
+                // RG3 : le jeton d'un compte désactivé entre-temps ne marche plus (pas besoin d'attendre son expiration)
+                if (!utilisateur.isEnabled()) {
+                    throw new UsernameNotFoundException("Compte desactive");
+                }
                 var authentication = new UsernamePasswordAuthenticationToken(
                         utilisateur, null, utilisateur.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

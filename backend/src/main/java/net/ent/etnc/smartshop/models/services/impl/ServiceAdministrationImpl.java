@@ -231,4 +231,17 @@ public class ServiceAdministrationImpl implements ServiceAdministration {
     public List<UtilisateurAdminDto> utilisateurs() {
         return utilisateurRepository.findAll(Sort.by("id")).stream().map(assembler::toDto).toList();
     }
+
+    @Override
+    @Transactional
+    public Optional<UtilisateurAdminDto> changerActif(Long id, boolean actif, String loginAdmin) {
+        return utilisateurRepository.findById(id).map(utilisateur -> {
+            // Sinon le dernier administrateur pourrait se bloquer lui-même, et plus personne ne le réactiverait
+            if (!actif && utilisateur.getLogin().equals(loginAdmin)) {
+                throw new ServiceException("Vous ne pouvez pas désactiver votre propre compte");
+            }
+            utilisateur.setActif(actif);
+            return assembler.toDto(utilisateur);
+        });
+    }
 }

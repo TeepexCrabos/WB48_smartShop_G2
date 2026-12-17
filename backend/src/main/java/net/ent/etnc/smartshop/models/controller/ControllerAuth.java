@@ -32,9 +32,9 @@ public interface ControllerAuth {
      * GET /api/auth/me : utilisateur du jeton envoye.
      *
      * @param authentication utilisateur connecte (fourni par Spring Security)
-     * @return 200, login et role
+     * @return 200, login (l'e-mail), prénom et rôle
      */
-    @RoleRequis(Role.VISITEUR)
+    @RoleRequis(Role.CLIENT)
     @GetMapping({"/me", "/me/"})
     ResponseEntity<UtilisateurConnecteDto> me(Authentication authentication);
 }

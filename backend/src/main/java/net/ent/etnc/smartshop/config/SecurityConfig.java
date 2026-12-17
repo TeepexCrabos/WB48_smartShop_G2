@@ -88,8 +88,16 @@ public class SecurityConfig {
                         // login public ; refresh et logout aussi : ils se servent du cookie du refresh token (Refresh Token ETNC), pas du jeton
                         .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/login/", "/api/auth/refresh", "/api/auth/refresh/",
                                 "/api/auth/logout", "/api/auth/logout/").permitAll()
+                        // inscription : par définition, on n'a pas encore de compte
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/register/").permitAll()
                         // boutique : tout le monde peut lire les configs (GET seulement), sans jeton
                         .requestMatchers(HttpMethod.GET, "/api/configs/**").permitAll()
+                        // chatbot : utilisable sans compte (RG4)
+                        .requestMatchers("/api/chat/**").permitAll()
+                        // espace client : l'ADMIN passe aussi, grâce à la hiérarchie des rôles (RG2)
+                        .requestMatchers("/api/liste-souhaits/**", "/api/panier/**", "/api/commandes/**").hasRole(Role.CLIENT.name())
+                        // administration : en plus du RoleRequis des controllers, pour qu'une route oubliée reste fermée
+                        .requestMatchers("/api/admin/**").hasRole(Role.ADMIN.name())
                         .anyRequest().authenticated()
                 );
         return http.build();

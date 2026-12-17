@@ -13,8 +13,8 @@ import java.util.Optional;
 public interface UtilisateurRepository extends BaseRepository<Utilisateur> {
 
     /**
-     * @param login login cherche
+     * @param email e-mail cherché, en minuscules
      * @return l'utilisateur (non supprime), ou vide
      */
-    Optional<Utilisateur> findByLogin(String login);
+    Optional<Utilisateur> findByEmail(String email);
 }

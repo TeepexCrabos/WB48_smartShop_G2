@@ -5,6 +5,7 @@ import net.ent.etnc.smartshop.dtos.admin.*;
 import net.ent.etnc.smartshop.models.entities.references.Role;
 import net.ent.etnc.smartshop.security.RoleRequis;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -127,11 +128,21 @@ public interface ControllerAdmin {
     @GetMapping("/commandes")
     ResponseEntity<List<CommandeAdminDto>> commandes();
 
-    /**
-     * GET /api/admin/utilisateurs : 200 et les comptes, sans mot de passe.
-     * PATCH /{id}/actif viendra avec le champ actif (carte inscription de CRABOS).
-     */
+    /** GET /api/admin/utilisateurs : 200 et les comptes, sans mot de passe. */
     @RoleRequis(Role.ADMIN)
     @GetMapping("/utilisateurs")
     ResponseEntity<List<UtilisateurAdminDto>> utilisateurs();
+
+    /**
+     * PATCH /api/admin/utilisateurs/{id}/actif : désactive ou réactive un compte (RG3).
+     * Pas de DELETE sur les utilisateurs : l'e-mail resterait pris et la personne ne pourrait plus se réinscrire.
+     *
+     * @param dto            actif : vrai ou faux
+     * @param authentication administrateur connecté (fourni par Spring Security)
+     * @return 200 et le compte ; 400 si actif manque ou si l'administrateur vise son propre compte ; 404 si l'id n'existe pas
+     */
+    @RoleRequis(Role.ADMIN)
+    @PatchMapping("/utilisateurs/{id}/actif")
+    ResponseEntity<UtilisateurAdminDto> changerActif(@PathVariable("id") Long id, @Valid @RequestBody ActifDto dto,
+                                                     Authentication authentication);
 }
