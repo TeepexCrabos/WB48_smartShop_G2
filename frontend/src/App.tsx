@@ -47,6 +47,13 @@ export default function App() {
     setWishlistIds(wishlistIds.filter((wishlistId) => wishlistId !== id));
   }
 
+  // Règle métier 4 : achat simulé terminé, les PC achetés sont retirés
+  // du panier ET de la liste de souhaits
+  function completePurchase(purchasedIds: number[]) {
+    setCartIds(cartIds.filter((id) => !purchasedIds.includes(id)));
+    setWishlistIds(wishlistIds.filter((id) => !purchasedIds.includes(id)));
+  }
+
   // Redirection vers la connexion, pour les pages réservées aux clients connectés.
   // « state » garde l'adresse demandée (ex. /panier/) : après la connexion,
   // le client y est renvoyé.
@@ -109,7 +116,16 @@ export default function App() {
               user ? <CartPage cartIds={cartIds} onRemoveFromCart={removeFromCart} /> : toLogin
             }
           />
-          <Route path="/panier/achat/" element={user ? <CheckoutPage /> : toLogin} />
+          <Route
+            path="/panier/achat/"
+            element={
+              user ? (
+                <CheckoutPage cartIds={cartIds} onPurchaseComplete={completePurchase} />
+              ) : (
+                toLogin
+              )
+            }
+          />
 
           <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
           <Route path="/inscription/" element={<SignupPage />} />

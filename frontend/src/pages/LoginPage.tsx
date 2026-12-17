@@ -79,7 +79,10 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
               type="email"
               className={emailError ? "field-input field-input-error" : "field-input"}
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setEmailError(""); // le client corrige : on efface le message
+              }}
               autoComplete="email"
               placeholder="lea.martin@mail.fr"
             />
@@ -92,7 +95,10 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
               type="password"
               className={passwordError ? "field-input field-input-error" : "field-input"}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setPasswordError(""); // le client corrige : on efface le message
+              }}
               autoComplete="current-password"
             />
             {passwordError && <span className="field-error">{passwordError}</span>}

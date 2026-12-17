@@ -154,6 +154,44 @@ button.button {
   font-size: 0.75rem;
 }
 
+/* ===== Champs de formulaire (connexion, achat, inscription) ===== */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field-input {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--color-night);
+}
+
+/* Contour cyan quand le champ est actif */
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+}
+
+/* Champ en erreur : contour rouge */
+.field-input-error {
+  border-color: #dc2626;
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 0.85rem;
+}
+
 /* ===== Header (menu) ===== */
 .header {
   background-color: var(--color-night);
