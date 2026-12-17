@@ -1,0 +1,431 @@
+/* ===== Police Inter (hébergée avec le site) ===== */
+/* Le fichier est dans public/fonts/ : le site ne dépend pas de Google Fonts
+   et s'affiche même sans accès à Internet (ex. pendant la démo).
+   C'est une police « variable » : un seul fichier contient toutes les graisses (100 à 900).
+   Partie « latin » de Google Fonts : lettres accentuées, œ, €, guillemets, apostrophe ’.
+   Licence : SIL Open Font License (public/fonts/OFL.txt). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap; /* texte affiché tout de suite avec une police de secours */
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
+/* ===== Charte graphique Smart Shop (variables CSS) ===== */
+/* Pour changer une couleur sur tout le site, il suffit de la modifier ici. */
+:root {
+  --color-night: #0f172a;        /* bleu nuit : header, textes principaux */
+  --color-night-light: #1e293b;  /* bleu nuit clair */
+  --color-cyan: #06b6d4;         /* cyan : accents, boutons principaux */
+  --color-white: #ffffff;
+  --color-bg: #f1f5f9;           /* fond gris clair */
+  --color-border: #e2e8f0;       /* bordures */
+  --color-text-muted: #475569;   /* texte secondaire sur fond clair */
+  --color-text-muted-dark: #94a3b8; /* texte secondaire sur fond sombre */
+
+  --font-main: "Inter", system-ui, sans-serif;
+  --radius: 12px;                /* arrondi des cartes */
+}
+
+/* ===== Base ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-main);
+  background-color: var(--color-white);
+  color: var(--color-night);
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+/* Zone centrée de 1280 px au plus (marges de 80 px sur un écran de 1440 px) */
+.container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+
+/* Pages provisoires (en attendant leur contenu) */
+.page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 48px 40px;
+}
+
+.text-cyan {
+  color: var(--color-cyan);
+}
+
+/* ===== Titres de section (accueil, Articles...) ===== */
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-subtitle {
+  margin-top: 8px;
+  color: var(--color-text-muted);
+}
+
+/* ===== Boutons ===== */
+.button {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Bouton principal : fond cyan */
+.button-primary {
+  background-color: var(--color-cyan);
+  color: var(--color-night);
+}
+
+.button-primary:hover {
+  filter: brightness(1.1);
+}
+
+/* Bouton secondaire : contour blanc (sur fond sombre) */
+.button-outline {
+  border-color: var(--color-text-muted-dark);
+  color: var(--color-white);
+}
+
+.button-outline:hover {
+  border-color: var(--color-white);
+}
+
+/* Bouton secondaire : fond blanc et bordure (sur fond clair), ex. « Retirer » */
+.button-secondary {
+  border-color: var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-night);
+}
+
+.button-secondary:hover {
+  border-color: var(--color-cyan);
+}
+
+/* Bouton principal désactivé (ex. « Déjà au panier ») : grisé */
+.button-primary:disabled {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  filter: none;
+  cursor: default;
+}
+
+/* Bouton secondaire désactivé (ex. « Retirer » hors ligne) : texte et bordure pâlis */
+.button-secondary:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted-dark);
+  cursor: default;
+}
+
+/* Les <button> n'héritent pas de la police de la page par défaut */
+button.button {
+  font-family: inherit;
+}
+
+.button-small {
+  padding: 8px 22px;
+  font-size: 0.95rem;
+}
+
+/* Lien avec une flèche cyan : « Voir la fiche → » */
+.link-arrow {
+  color: var(--color-night);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-arrow:hover {
+  text-decoration: underline;
+}
+
+.arrow {
+  color: var(--color-cyan);
+}
+
+/* Petite étiquette arrondie : « Tours PC pré-construites », « Offres limitées » */
+.pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border: 1px solid rgba(6, 182, 212, 0.4);
+  border-radius: 999px;
+  background-color: rgba(6, 182, 212, 0.1);
+  color: var(--color-cyan);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pill-small {
+  padding: 4px 12px;
+  font-size: 0.75rem;
+}
+
+/* ===== Champs de formulaire (connexion, achat, inscription) ===== */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field-input {
+  /* Prend toute la largeur disponible ; min-width: 0 annule la largeur minimale
+     qu'un <input> a par défaut (sinon deux champs côte à côte débordent) */
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--color-night);
+}
+
+/* Contour cyan quand le champ est actif */
+.field-input:focus {
+  outline: none;
+  border-color: var(--color-cyan);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
+}
+
+/* Champ en erreur : contour rouge */
+.field-input-error {
+  border-color: #dc2626;
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 0.85rem;
+}
+
+/* Erreur renvoyée par le back sous un formulaire (ex. « Identifiants invalides ») */
+.form-error {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background-color: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}
+
+/* ===== Échanges avec le back ===== */
+/* « Chargement… », ou erreur (serveur injoignable) */
+.api-message {
+  margin-top: 24px;
+  color: var(--color-text-muted);
+}
+
+.api-message-error {
+  padding: 12px 16px;
+  border-left: 4px solid #dc2626;
+  border-radius: 6px;
+  background-color: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Vraie photo d'un PC (quand le fichier existe) : remplit son cadre sans être déformée */
+.config-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Configuration incomplète (RG16) : pastille rouge sur l'image, et texte d'explication */
+.incomplete-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #dc2626;
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.incomplete-text {
+  margin-top: 8px;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+/* ===== Header (menu) ===== */
+.header {
+  background-color: var(--color-night);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+}
+
+/* Logo « Smart Shop » */
+.logo {
+  display: flex;
+  align-items: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--color-white);
+  text-decoration: none;
+}
+
+/* Symbole power à la place du « o » */
+.logo-power {
+  width: 0.8em;
+  height: 0.8em;
+  margin: 0.1em 0.04em 0;
+  fill: none;
+  stroke: var(--color-cyan);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+}
+
+.nav-link {
+  padding: 4px 0;
+  color: var(--color-text-muted-dark);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-bottom: 2px solid transparent; /* réserve la place du soulignement */
+}
+
+.nav-link:hover {
+  color: var(--color-white);
+}
+
+/* Onglet de la page en cours : souligné en cyan */
+.nav-link.active {
+  color: var(--color-white);
+  font-weight: 600;
+  border-bottom-color: var(--color-cyan);
+}
+
+/* Pastille du nombre d'articles au panier */
+.cart-count {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.3rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background-color: var(--color-cyan);
+  color: var(--color-night);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Client connecté : initiales dans un cercle, puis nom */
+.user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--color-cyan);
+  border-radius: 50%;
+  background-color: var(--color-night-light);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.user-name {
+  color: var(--color-white);
+  font-weight: 500;
+}
+
+/* Lien discret « Déconnexion » à droite du nom */
+.logout-button {
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted-dark);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  color: var(--color-white);
+  text-decoration: underline;
+}
+
+/* ===== Petits écrans =====
+   Deux paliers : jusqu'à 1000 px (tablette, fenêtre réduite) et jusqu'à 700 px (téléphone).
+   Chaque fichier CSS a les siens, à la fin, pour ses propres éléments. */
+@media (max-width: 1000px) {
+  /* Le menu passe à la ligne au lieu de sortir de l'écran */
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    height: auto;
+    min-height: 72px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .header-left {
+    flex-wrap: wrap;
+    gap: 12px 40px;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Marges des côtés réduites : plus de place pour le contenu */
+  .container {
+    padding: 0 20px;
+  }
+
+  .logo {
+    white-space: nowrap; /* « Smart Shop » toujours sur une seule ligne */
+  }
+
+  .nav {
+    gap: 8px 18px;
+  }
+}
