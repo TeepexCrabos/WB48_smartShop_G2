@@ -51,7 +51,7 @@ public class ControllerChat {
      * @param conversationId identifiant de la conversation
      * @return réponse HTTP 204
      */
-    @DeleteMapping("/{conversationId}")
+    @DeleteMapping({"/{conversationId}", "/{conversationId}/"})
     public ResponseEntity<Void> supprimerConversation(
         @PathVariable String conversationId) {
         serviceChat.supprimerConversation(conversationId);
