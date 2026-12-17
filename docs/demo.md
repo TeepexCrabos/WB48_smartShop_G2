@@ -99,6 +99,10 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
    Si le préchauffage a marché, le temps de chargement est proche de 0.
    **Objectif de la carte : première réponse du bot en moins de 30 secondes.**
    Noter ici le résultat : machine ........ , mémoire ........ , temps ........ s.
+   **Résultat du 17/12 avec la VM** (gemma3:4b, 12 fils, test `PropositionOllamaTest` lancé depuis le PC par le tunnel 11436) :
+   « jouer en 1440p avec 1 500 € », **5 fois sur 5 « Gamer 1440p »**, en **19 s** la 1re fois (modèle pas encore préchauffé
+   dans ce test) puis **7 s** les 4 suivantes. Objectif des 30 s tenu.
+   Pour relancer ce test dans IntelliJ : variables d'environnement `TEST_IA=true;SPRING_AI_OLLAMA_BASE_URL=http://localhost:11436`.
 
    **Premières mesures (17/12, PC de JOUAN : i3-9100 4 cœurs, 7,6 Go pour Docker, sans GPU utilisé)** :
    - chargement de qwen3:4b en mémoire : environ 15 s (3,9 Go avec `num_ctx` 8192) ;
@@ -182,8 +186,8 @@ docker compose up -d --wait postgres     # --wait : rend la main quand la base e
 docker compose --profile app up -d --build --no-deps backend frontend
 docker compose logs -f backend     # attendre « RAG : 25 morceaux chargés » et « Préchauffage d'Ollama terminé »
 ```
-- `--build` : reconstruit le back et le front après le dernier `git pull` (sans Internet : construire une fois avant,
-  comme dit en section 1). `--build` ne touche que les services nommés, donc pas Ollama.
+- `--build` : reconstruit le back et le front après le dernier `git pull`. **Sans Internet** : construire une fois avant
+  (avec Internet), puis lancer la même commande **sans `--build`**. `--build` ne touche que les services nommés, donc pas Ollama.
 - `--no-deps` : ne démarre pas `ollama` ni `ollama-init` sur le PC (ni l'attente de la base : d'où le `--wait`
   au-dessus). Sans lui, `ollama-init` télécharge les modèles sur le PC (3,6 Go) alors qu'ils ne servent pas : le 17/12, ce téléchargement a rempli le disque C: et bloqué Docker.
   Testé le 17/12 (back dans Docker, Ollama sur la VM) : préchauffage de gemma3:4b en 8 s, nomic en 1 s, RAG chargé en 16 s.
