@@ -95,6 +95,11 @@ services:
         condition: service_healthy
       ollama:
         condition: service_healthy
+      ollama-init:
+        # Le back attend que les modèles soient téléchargés (ollama-init terminé sans erreur).
+        # Sans cela, au premier lancement, le préchauffage demande qwen3:4b pendant son téléchargement
+        # et abandonne au bout de 5 minutes (constaté chez JOUAN le 17/12).
+        condition: service_completed_successfully
     environment:
       # Dans Docker, le back joint la base par le nom du service ("postgres") et le port interne 5432
       DB_URL: jdbc:postgresql://postgres:5432/smartshop
