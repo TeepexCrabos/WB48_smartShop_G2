@@ -38,3 +38,14 @@
 
 ### À tester
 - Profil « app » complet : impossible tant que le front n'a pas de `package.json`.
+
+## Lot 3 : préchauffage d'Ollama et plan de secours (17 décembre 2026)
+
+### Fait
+- `models/ia/PrechauffageOllama` : au démarrage, charge qwen3:4b et nomic-embed-text (keep_alive 2h, num_ctx 8192), dans un fil à part.
+- Préchauffage coupé pendant `mvn test` (`src/test/resources/config/application.yaml`, revue de la PR 9).
+- `docs/demo.md` : lancement, vérifications, comptes de démo, scénario en 7 étapes, plan de secours.
+
+### À faire
+- Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
+- Enregistrer la vidéo de secours du scénario complet.
