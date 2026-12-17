@@ -291,12 +291,13 @@ public class InitData implements CommandLineRunner {
         for (int i = 0; i < contenu.length; i++) {
             Commande commande = new Commande(clients.get(i % clients.size()));
             commande.setStatut(StatutCommande.VALIDEE);
-            // Commandes passées ces dernières semaines
-            commande.setDateValidation(LocalDate.now().minusDays(3L * (contenu.length - i)));
+            // Commandes passées entre 8 et 29 jours avant le démarrage : avant le début des promotions en cours
+            // (7 jours au plus), donc le prix payé sans remise est le bon (RG22)
+            commande.setDateValidation(LocalDate.now().minusDays(8 + 3L * (contenu.length - 1 - i)));
             for (int index : contenu[i]) {
                 commande.ajouterConfiguration(configurations.get(index));
             }
-            // Prix figé à la validation (RG22) : ici le prix catalogue, sans promotion (décision de JOUAN)
+            // Prix figé à la validation (RG22) : prix catalogue, aucune promotion n'était en cours à ces dates
             for (LigneCommande ligne : commande.getLignes()) {
                 ligne.setPrixUnitairePaye(prixService.prixTotal(ligne.getConfiguration()));
             }
