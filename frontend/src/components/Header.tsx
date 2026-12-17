@@ -47,6 +47,13 @@ export default function Header({ user, cartCount, onLogout }: HeaderProps) {
                 </NavLink>
               </>
             )}
+
+            {/* Admin : seulement pour un compte administrateur (rôle ADMIN renvoyé au login) */}
+            {user?.role === "ADMIN" && (
+              <NavLink to="/admin/" className={navClass}>
+                Admin
+              </NavLink>
+            )}
           </nav>
         </div>
 

@@ -31,3 +31,9 @@ export function discountLabel(config: ConfigResume) {
   if (config.promoPourcentage === null) return undefined;
   return `-${config.promoPourcentage}\u00A0%`;
 }
+
+// Date envoyée par le back (« 2026-12-17 ») affichée à la française : « 17/12/2026 »
+export function formatDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split("-");
+  return `${day}/${month}/${year}`;
+}

@@ -1,4 +1,4 @@
-import { startTransition } from "react";
+import { startTransition, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
 import { useLocalStorage } from "./data/useLocalStorage.ts";
@@ -14,6 +14,8 @@ import CartPage from "./pages/CartPage.tsx";
 import CheckoutPage from "./pages/CheckoutPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
+import AdminOrdersPage from "./pages/AdminOrdersPage.tsx";
+import AdminUsersPage from "./pages/AdminUsersPage.tsx";
 
 export default function App() {
   // Client connecté (avec son jeton), ou null si personne n'est connecté.
@@ -95,6 +97,14 @@ export default function App() {
   const location = useLocation();
   const toLogin = <Navigate to="/connexion/" replace state={{ from: location.pathname }} />;
 
+  // Écrans d'administration : connexion obligatoire, puis rôle ADMIN obligatoire.
+  // Un client connecté est renvoyé à l'accueil (le back refuserait de toute façon : 403).
+  function adminOnly(page: ReactNode) {
+    if (!user) return toLogin;
+    if (user.role !== "ADMIN") return <Navigate to="/" replace />;
+    return page;
+  }
+
   return (
     <>
       <Header user={user} cartCount={cartIds.length} onLogout={logout} />
@@ -163,6 +173,14 @@ export default function App() {
                 toLogin
               )
             }
+          />
+
+          {/* Réservées aux administrateurs */}
+          <Route path="/admin/" element={adminOnly(<Navigate to="/admin/commandes/" replace />)} />
+          <Route path="/admin/commandes/" element={adminOnly(<AdminOrdersPage />)} />
+          <Route
+            path="/admin/utilisateurs/"
+            element={adminOnly(<AdminUsersPage currentLogin={user?.login ?? ""} />)}
           />
 
           <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
