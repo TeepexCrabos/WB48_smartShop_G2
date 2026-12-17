@@ -43,6 +43,8 @@ class AdminTests {
     private Configuration complete;
     /** Configuration qui utilise aussi le processeur, mais déjà incomplète (son SSD est supprimé). */
     private Configuration dejaIncomplete;
+    /** Barrettes DDR4 : incompatibles avec la carte mère DDR5 et le processeur (règle R2). */
+    private Memoire memoireDdr4;
 
     @BeforeEach
     void creerDonnees() {
@@ -89,7 +91,12 @@ class AdminTests {
         Stockage ssd = stockage("SSD admin test");
         Stockage ssdSupprime = stockage("SSD supprimé admin test");
         ssdSupprime.setSupprime(true);
-        for (Piece p : new Piece[]{processeur, carteMere, memoire, alimentation, boitier, refroidissement, ssd, ssdSupprime}) {
+        memoireDdr4 = piece(new Memoire(), "RAM DDR4 admin test");
+        memoireDdr4.setTypeMemoire(TypeMemoire.DDR4);
+        memoireDdr4.setNbBarrettes(2);
+        memoireDdr4.setCapaciteTotaleGo(16);
+        memoireDdr4.setFrequenceMhz(3200);
+        for (Piece p : new Piece[]{processeur, carteMere, memoire, memoireDdr4, alimentation, boitier, refroidissement, ssd, ssdSupprime}) {
             em.persist(p);
         }
 
@@ -160,6 +167,42 @@ class AdminTests {
                 .andExpect(jsonPath("$.incomplete").value(true));
     }
 
+    @Test
+    void creerConfigCompatibleAcceptee() throws Exception {
+        // Mêmes pièces que la configuration « Complète », qui respecte R1 à R8
+        mvc.perform(post("/api/admin/configs").header("Authorization", "Bearer " + jeton("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpsConfig("Nouvelle config", complete.getMemoire().getId())))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(jsonPath("$.nom").value("Nouvelle config"));
+    }
+
+    @Test
+    void creerConfigIncompatibleRefuse400() throws Exception {
+        // Barrettes DDR4 sur une carte mère DDR5 : règle R2 non respectée
+        mvc.perform(post("/api/admin/configs").header("Authorization", "Bearer " + jeton("admin"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpsConfig("Config DDR4", memoireDdr4.getId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("Configuration incompatible")))
+                .andExpect(content().string(containsString("Le type de mémoire RAM n'est pas compatible avec la carte mère.")));
+    }
+
+    @Test
+    void modifierConfigIncompatibleNeChangeRien() throws Exception {
+        String admin = "Bearer " + jeton("admin");
+        mvc.perform(put("/api/admin/configs/" + complete.getId()).header("Authorization", admin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(corpsConfig("Complète modifiée", memoireDdr4.getId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("Configuration incompatible")));
+        // Refus : la configuration garde son nom et sa mémoire d'origine
+        em.clear();
+        mvc.perform(get("/api/admin/configs/" + complete.getId()).header("Authorization", admin))
+                .andExpect(jsonPath("$.nom").value("Complète"))
+                .andExpect(jsonPath("$.idMemoire").value(complete.getMemoire().getId()));
+    }
+
     // ---------------------------------------------------------------------------------------------
 
     /** Se connecte avec le compte de test du rôle (admin ou client) et renvoie le jeton. */
@@ -202,5 +245,16 @@ class AdminTests {
         c.setStockage(stockage);
         em.persist(c);
         return c;
+    }
+
+    /** Corps JSON d'une configuration avec les pièces de « Complète », sauf la mémoire choisie. */
+    private String corpsConfig(String nom, Long idMemoire) {
+        return """
+                {"nom": "%s", "usagePrincipal": "BUREAUTIQUE", "fraisMontage": 50,
+                 "idProcesseur": %d, "idCarteMere": %d, "idMemoire": %d, "idAlimentation": %d,
+                 "idBoitier": %d, "idRefroidissement": %d, "idStockage": %d}
+                """.formatted(nom, processeur.getId(), complete.getCarteMere().getId(), idMemoire,
+                complete.getAlimentation().getId(), complete.getBoitier().getId(),
+                complete.getRefroidissement().getId(), complete.getStockage().getId());
     }
 }

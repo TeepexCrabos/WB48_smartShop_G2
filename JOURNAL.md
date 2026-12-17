@@ -72,7 +72,7 @@
 - Vérifié sur PostgreSQL 16 : chaque route appelée avec les jetons admin, client et sans jeton ; `AdminTests` (6 tests MockMvc : 401, 403, 200, prix invalide → 400, PUT id inconnu → 404, suppression d'une pièce → config incomplète puis restaurée).
 
 ### À faire
-- Brancher le service de compatibilité R1 à R8 de MICUCCI (TODO dans `ServiceAdministrationImpl`).
+- ~~Brancher le service de compatibilité R1 à R8 de MICUCCI~~ : fait (voir plus bas).
 
 ## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
 
@@ -87,3 +87,9 @@
 
 ### À faire
 - Front : envoyer l'e-mail dans le champ `login` de `/api/auth/login`.
+
+## Lot 5 : règles R1 à R8 dans l'API d'administration (17 décembre 2026)
+
+### Fait
+- Création et modification d'une configuration par l'admin : `ServiceCompatibilite.verifier()` est appelé avant l'enregistrement. Si une règle n'est pas respectée : 400 « Configuration incompatible : » suivi de toutes les erreurs, et rien n'est enregistré.
+- `AdminTests` : 3 tests de plus (config compatible acceptée, config incompatible refusée, modification refusée sans rien changer). Suite complète : 60 tests, tous passent.

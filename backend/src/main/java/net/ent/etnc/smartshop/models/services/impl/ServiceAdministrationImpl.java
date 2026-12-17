@@ -7,6 +7,7 @@ import net.ent.etnc.smartshop.models.entities.*;
 import net.ent.etnc.smartshop.models.entities.references.StatutCommande;
 import net.ent.etnc.smartshop.models.repository.*;
 import net.ent.etnc.smartshop.models.services.ServiceAdministration;
+import net.ent.etnc.smartshop.models.services.ServiceCompatibilite;
 import net.ent.etnc.smartshop.models.services.ServiceConfiguration;
 import net.ent.etnc.smartshop.models.services.ServicePiece;
 import net.ent.etnc.smartshop.models.services.exception.ServiceException;
@@ -35,6 +36,7 @@ public class ServiceAdministrationImpl implements ServiceAdministration {
     private final UtilisateurRepository utilisateurRepository;
     private final ServicePiece servicePiece;
     private final ServiceConfiguration serviceConfiguration;
+    private final ServiceCompatibilite serviceCompatibilite;
     private final AdminDtoAssembler assembler;
 
     // ---------------------------------------------------------------------------------------------
@@ -173,10 +175,14 @@ public class ServiceAdministrationImpl implements ServiceAdministration {
         c.setRefroidissement(piece(dto.getIdRefroidissement(), Refroidissement.class, "un refroidissement"));
         c.setStockage(piece(dto.getIdStockage(), Stockage.class, "un stockage"));
 
-        // TODO MICUCCI (carte « service de compatibilité R1 à R8 ») : vérifier les règles ici, par exemple
-        //  List<String> erreurs = compatibiliteService.verifier(c);
-        //  if (!erreurs.isEmpty()) throw new ServiceException("Configuration incompatible : " + String.join(" ; ", erreurs));
-        //  Le front (KAMAL) affiche le message de la réponse 400 en rouge.
+        // Règles de compatibilité R1 à R8 (service de MICUCCI) : si une règle n'est pas respectée,
+        // on refuse avec une réponse 400 qui liste toutes les erreurs. Le front (KAMAL) affiche ce message en rouge.
+        // Comme la méthode est @Transactional, l'exception annule aussi les changements déjà recopiés
+        // dans une configuration existante (modification) : rien n'est enregistré.
+        List<String> erreurs = serviceCompatibilite.verifier(c);
+        if (!erreurs.isEmpty()) {
+            throw new ServiceException("Configuration incompatible : " + String.join(" ", erreurs));
+        }
     }
 
     /**
