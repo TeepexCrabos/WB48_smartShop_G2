@@ -1,3 +1,17 @@
+/* ===== Police Inter (hébergée avec le site) ===== */
+/* Le fichier est dans public/fonts/ : le site ne dépend pas de Google Fonts
+   et s'affiche même sans accès à Internet (ex. pendant la démo).
+   C'est une police « variable » : un seul fichier contient toutes les graisses (100 à 900).
+   Partie « latin » de Google Fonts : lettres accentuées, œ, €, guillemets, apostrophe ’.
+   Licence : SIL Open Font License (public/fonts/OFL.txt). */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap; /* texte affiché tout de suite avec une police de secours */
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+}
+
 /* ===== Charte graphique Smart Shop (variables CSS) ===== */
 /* Pour changer une couleur sur tout le site, il suffit de la modifier ici. */
 :root {
