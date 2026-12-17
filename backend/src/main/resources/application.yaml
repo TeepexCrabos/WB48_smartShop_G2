@@ -1,3 +1,6 @@
+# Configuration du back Smart Shop (abréviations ymldb et ymljwt du kit ETNC).
+# Écriture ${VARIABLE:valeur} : Spring lit la variable d'environnement,
+# et prend la valeur après les deux-points si la variable n'existe pas.
 spring:
   application:
     name: smartshop
@@ -7,30 +10,26 @@ spring:
     username: ${DB_USER:smartshop}
     password: ${DB_PASSWORD:smartshop}
     driver-class-name: org.postgresql.Driver
-
   jpa:
     hibernate:
+      # Attention : "create" efface et recrée les tables à CHAQUE démarrage (pratique en développement)
       ddl-auto: create
     show-sql: true
-
   ai:
     ollama:
-      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
-
-      chat:
-        options:
-          model: qwen3:4b
-          num-ctx: 8192
-          think: false
-
-      embedding:
-        options:
-          model: nomic-embed-text
+      # Adresse d'Ollama. 11435 : port du conteneur "ollama" de docker-compose.yml sur le PC.
+      # Dans Docker, docker-compose.yml la remplace par http://ollama:11434 (variable SPRING_AI_OLLAMA_BASE_URL).
+      # C'est la clé que Spring AI lira aussi au lot 3 : une seule adresse pour tout le back.
+      base-url: ${SPRING_AI_OLLAMA_BASE_URL:http://localhost:11435}
 
 app:
   jwt:
+    # Clé HMAC-SHA256 en Base64 (32 octets minimum). Cette valeur par défaut est publique (elle est dans le kit) :
+    # elle sert seulement en développement. Voir le profil "prod" en bas du fichier.
     secret: ${JWT_SECRET:PLJtrkputB/8No2K4ITgakPTWBq0cHZViOgmKYLBHzw=}
+    # Durée de validité d'un jeton (cours : 15m ; ex. 1h, 30m)
     expiration: 15m
+    # Pour le modèle Refresh Token ETNC (pas encore utilisé) : durée, et cookie Secure (true en HTTPS)
     refresh-expiration: 7d
     cookie-secure: false
   ia:
@@ -48,11 +47,13 @@ app:
       actif: ${PRECHAUFFAGE_IA:true}
 
 ---
+# Profil "prod" : activé par la variable SPRING_PROFILES_ACTIVE=prod.
+# Pas de valeur par défaut ici : sans JWT_SECRET, l'application refuse de démarrer,
+# au lieu de signer les jetons avec la clé publique du kit.
 spring:
   config:
     activate:
       on-profile: prod
-
 app:
   jwt:
     secret: ${JWT_SECRET}
