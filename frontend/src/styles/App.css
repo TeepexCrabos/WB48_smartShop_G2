@@ -48,6 +48,18 @@ h1, h2, h3, p {
   color: var(--color-cyan);
 }
 
+/* ===== Titres de section (accueil, Articles...) ===== */
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.section-subtitle {
+  margin-top: 8px;
+  color: var(--color-text-muted);
+}
+
 /* ===== Boutons ===== */
 .button {
   display: inline-block;

@@ -18,21 +18,49 @@ export default function App() {
   // { firstName: "Jean", lastName: "Dupont" }.
   const [user] = useState<User | null>(null);
 
-  // Nombre d'articles au panier : 0 tant que le panier n'existe pas.
-  const [cartCount] = useState(0);
+  // Panier et liste de souhaits : les identifiants des PC choisis.
+  // Gardés ici (dans App) car plusieurs pages et le header en ont besoin.
+  // Pour l'instant ils sont perdus au rechargement de la page
+  // (la sauvegarde dans le navigateur viendra avec la règle métier 5).
+  const [cartIds, setCartIds] = useState<number[]>([]);
+  const [wishlistIds, setWishlistIds] = useState<number[]>([]);
+
+  // Règle métier 2 : pas de doublon, on n'ajoute un PC que s'il n'y est pas déjà
+  function addToCart(id: number) {
+    if (!cartIds.includes(id)) {
+      setCartIds([...cartIds, id]);
+    }
+  }
+
+  function addToWishlist(id: number) {
+    if (!wishlistIds.includes(id)) {
+      setWishlistIds([...wishlistIds, id]);
+    }
+  }
 
   // Redirection vers la connexion, pour les pages réservées aux clients connectés
   const toLogin = <Navigate to="/connexion/" replace />;
 
   return (
     <>
-      <Header user={user} cartCount={cartCount} />
+      <Header user={user} cartCount={cartIds.length} />
 
       <main className="main">
         {/* Toutes les routes se terminent par « / » (règle du projet) */}
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route path="/articles/" element={<ArticlesPage />} />
+          <Route
+            path="/articles/"
+            element={
+              <ArticlesPage
+                user={user}
+                cartIds={cartIds}
+                wishlistIds={wishlistIds}
+                onAddToCart={addToCart}
+                onAddToWishlist={addToWishlist}
+              />
+            }
+          />
           <Route path="/articles/:id/" element={<ArticleDetailPage />} />
           <Route path="/chatbot/" element={<ChatbotPage />} />
 

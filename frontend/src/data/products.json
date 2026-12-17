@@ -7,5 +7,12 @@
   { "id": 6, "name": "Smart Tower Aero", "cpu": "Ryzen 7 7800X3D", "gpu": "RTX 4070", "ram": "32 Go", "storage": "SSD 2 To", "price": 1649, "rating": 4.7, "highlight": "Meilleure vente" },
   { "id": 7, "name": "Smart Tower Spark", "cpu": "Core i5-13400F", "gpu": "RTX 4060", "ram": "16 Go", "storage": "SSD 1 To", "price": 949, "rating": 4.6, "highlight": "Meilleure vente" },
   { "id": 8, "name": "Smart Tower Vortex", "cpu": "Ryzen 7 7700", "gpu": "RX 7800 XT", "ram": "32 Go", "storage": "SSD 1 To", "price": 1449, "rating": 4.8, "highlight": "Mieux noté" },
-  { "id": 9, "name": "Smart Tower Apex", "cpu": "Ryzen 9 7950X3D", "gpu": "RTX 4080 Super", "ram": "64 Go", "storage": "SSD 2 To", "price": 2899, "rating": 4.9, "highlight": "Mieux noté" }
+  { "id": 9, "name": "Smart Tower Apex", "cpu": "Ryzen 9 7950X3D", "gpu": "RTX 4080 Super", "ram": "64 Go", "storage": "SSD 2 To", "price": 2899, "rating": 4.9, "highlight": "Mieux noté" },
+  { "id": 10, "name": "Smart Tower Echo", "cpu": "Core i3-12100F", "gpu": "RX 6500 XT", "ram": "8 Go", "storage": "SSD 500 Go", "price": 599, "rating": 4.2 },
+  { "id": 11, "name": "Smart Tower Flux", "cpu": "Ryzen 5 5500", "gpu": "RTX 3050", "ram": "16 Go", "storage": "SSD 500 Go", "price": 699, "rating": 4.3 },
+  { "id": 12, "name": "Smart Tower Pixel", "cpu": "Core i5-14400F", "gpu": "RX 7600", "ram": "16 Go", "storage": "SSD 1 To", "price": 999, "rating": 4.5 },
+  { "id": 13, "name": "Smart Tower Nexus", "cpu": "Ryzen 7 5700X", "gpu": "RTX 4060 Ti", "ram": "32 Go", "storage": "SSD 1 To", "price": 1199, "rating": 4.6 },
+  { "id": 14, "name": "Smart Tower Blaze", "cpu": "Core i7-14700KF", "gpu": "RX 7900 GRE", "ram": "32 Go", "storage": "SSD 2 To", "price": 1599, "rating": 4.7 },
+  { "id": 15, "name": "Smart Tower Quantum", "cpu": "Ryzen 9 7900X", "gpu": "RTX 4070 Ti Super", "ram": "64 Go", "storage": "SSD 2 To", "price": 2299, "rating": 4.8 },
+  { "id": 16, "name": "Smart Tower Atlas", "cpu": "Core i9-14900K", "gpu": "RTX 4090", "ram": "64 Go", "storage": "SSD 4 To", "price": 3999, "rating": 4.9 }
 ]

@@ -117,3 +117,55 @@
   stroke-width: 3;
   stroke-linecap: round;
 }
+
+/* ----- Boutons panier et liste de souhaits (page Articles) ----- */
+/* Le corps de la carte prend toute la hauteur restante : ainsi les boutons
+   sont alignés en bas de toutes les cartes d'une même ligne. */
+.product-card-body {
+  flex: 1;
+}
+
+.product-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;   /* pousse les boutons en bas de la carte */
+  padding-top: 16px;
+}
+
+/* Le bouton panier prend toute la largeur restante */
+.product-actions-cart {
+  flex: 1;
+  font-family: inherit;
+}
+
+/* Bouton grisé : PC déjà au panier (règle métier 2) */
+.product-actions-cart:disabled {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  filter: none;
+  cursor: default;
+}
+
+/* Bouton cœur : liste de souhaits */
+.wishlist-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background-color: var(--color-white);
+  color: var(--color-night);
+  cursor: pointer;
+}
+
+.wishlist-button:hover:not(:disabled) {
+  border-color: var(--color-cyan);
+  color: var(--color-cyan);
+}
+
+/* Déjà dans la liste : cœur plein en cyan, bouton inactif */
+.wishlist-button:disabled {
+  color: var(--color-cyan);
+  cursor: default;
+}

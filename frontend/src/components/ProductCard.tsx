@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import TowerImage from "./TowerImage.tsx";
 import type { Product } from "../types/Product.ts";
@@ -16,9 +17,12 @@ interface ProductCardProps {
   product: Product;
   // Texte de la pastille en haut à gauche (ex. « -20 % » ou « Meilleure vente »)
   badge?: string;
+  // Contenu ajouté en bas de la carte (ex. les boutons panier et liste de souhaits
+  // sur la page Articles). Rien n'est ajouté s'il est absent, comme sur l'accueil.
+  children?: ReactNode;
 }
 
-export default function ProductCard({ product, badge }: ProductCardProps) {
+export default function ProductCard({ product, badge, children }: ProductCardProps) {
   return (
     <article className="product-card">
       <div className="product-card-image">
@@ -55,6 +59,8 @@ export default function ProductCard({ product, badge }: ProductCardProps) {
         <Link to={`/articles/${product.id}/`} className="link-arrow">
           Voir la fiche <span className="arrow">→</span>
         </Link>
+
+        {children}
       </div>
     </article>
   );
