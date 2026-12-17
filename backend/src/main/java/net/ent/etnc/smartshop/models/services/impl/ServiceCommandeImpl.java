@@ -1,4 +1,3 @@
-
 package net.ent.etnc.smartshop.models.services.impl;
 
 import lombok.RequiredArgsConstructor;

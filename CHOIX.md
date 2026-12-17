@@ -35,6 +35,15 @@ c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans
 | Catalogue de test écrit en Java dans `InitData`, et non lu dans `donnees/catalogue.json` | `init/InitData` | Le compilateur vérifie les noms de champs et les types ; pas de lecteur JSON à écrire. `catalogue.json` n'a jamais été poussé. Le calcul R7 de chaque config est en commentaire. |
 | Un seul DTO `PieceAdminDto` pour les 8 types de pièces | `dtos/admin`, `AdminDtoAssembler` | Un seul formulaire côté front, qui affiche les champs du type choisi. Les champs du type sont contrôlés par l'assembleur (400 avec un message clair). Le type ne change pas après la création (héritage JOINED). |
 
+## Lot 2 : liste de souhaits et historique des commandes
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| `ListeSouhait` et `ListeSouhaitId` écrits à la main | `models/entities` | Clé composée (client + configuration) du MLD : le modèle « Entite REST DTO ETNC » ne la gère pas. Elle empêche les doublons (RG17). |
+| Pas d'assembleur pour `CommandeDto` | `ServiceCommandeImpl` | Lecture seule et peu de champs : la conversion tient dans le service. |
+| 404 et 409 avec `ResponseStatusException` | `ServiceListeSouhaitImpl`, `ServiceCommandeImpl` | `ServiceException` répondrait 400, alors que la carte demande 409 pour une configuration incomplète. |
+| Liste triée par nom de configuration | `ListeSouhaitRepository` | Sans tri, l'ordre peut changer d'un appel à l'autre. Le MLD n'a pas de date d'ajout. |
+
 ## Lot 2 : sécurité et inscription
 
 Fichiers du kit modifiés, comme demandé par la carte Trello « Back : sécurité JWT, rôles CLIENT et ADMIN, inscription » :

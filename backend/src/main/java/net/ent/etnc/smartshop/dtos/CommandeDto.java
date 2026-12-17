@@ -1,4 +1,3 @@
-
 package net.ent.etnc.smartshop.dtos;
 
 import lombok.*;

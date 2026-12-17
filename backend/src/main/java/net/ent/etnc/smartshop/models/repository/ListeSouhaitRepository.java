@@ -1,4 +1,3 @@
-
 package net.ent.etnc.smartshop.models.repository;
 
 import net.ent.etnc.smartshop.models.entities.ListeSouhait;
@@ -13,11 +12,16 @@ import org.springframework.stereotype.Repository;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Accès aux listes de souhaits en base.
+ * JpaRepository, et non le BaseRepository du kit : la clé est un couple d'ids, et un souhait retiré est vraiment effacé.
+ */
 @Repository
 public interface ListeSouhaitRepository extends JpaRepository<ListeSouhait, ListeSouhaitId> {
 
     /**
-     * Récupère les souhaits d'un utilisateur avec les pièces des configurations.
+     * Récupère les souhaits d'un utilisateur avec les pièces des configurations, par ordre de nom :
+     * sans tri, PostgreSQL peut changer l'ordre d'un appel à l'autre. Les configurations supprimées sont écartées.
      * Cela permet de construire les ConfigResumeDto sans multiplier les requêtes.
      */
     @EntityGraph(attributePaths = {
@@ -30,7 +34,7 @@ public interface ListeSouhaitRepository extends JpaRepository<ListeSouhait, List
         "configuration.refroidissement",
         "configuration.stockage"
     })
-    List<ListeSouhait> findByUtilisateur_IdAndConfiguration_SupprimeFalse(
+    List<ListeSouhait> findByUtilisateur_IdAndConfiguration_SupprimeFalseOrderByConfiguration_NomAsc(
         Long idUtilisateur);
 
     /**

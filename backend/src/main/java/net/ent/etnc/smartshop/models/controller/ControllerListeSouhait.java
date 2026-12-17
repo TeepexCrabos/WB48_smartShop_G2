@@ -1,4 +1,3 @@
-
 package net.ent.etnc.smartshop.models.controller;
 
 import net.ent.etnc.smartshop.dtos.ConfigResumeDto;
@@ -33,7 +32,7 @@ public interface ControllerListeSouhait {
      * @param authentication utilisateur authentifié par le JWT
      * @return 200 si l'ajout est effectué ou si le souhait existe déjà
      */
-    @PostMapping("/{idConfiguration}")
+    @PostMapping({"/{idConfiguration}", "/{idConfiguration}/"})
     ResponseEntity<Void> ajouter(
         @PathVariable Long idConfiguration,
         Authentication authentication);
@@ -45,7 +44,7 @@ public interface ControllerListeSouhait {
      * @param authentication utilisateur authentifié par le JWT
      * @return 204 si la suppression est effectuée
      */
-    @DeleteMapping("/{idConfiguration}")
+    @DeleteMapping({"/{idConfiguration}", "/{idConfiguration}/"})
     ResponseEntity<Void> retirer(
         @PathVariable Long idConfiguration,
         Authentication authentication);

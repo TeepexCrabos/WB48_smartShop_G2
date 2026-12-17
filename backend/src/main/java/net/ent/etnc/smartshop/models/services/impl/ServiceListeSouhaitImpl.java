@@ -1,4 +1,3 @@
-
 package net.ent.etnc.smartshop.models.services.impl;
 
 import net.ent.etnc.smartshop.dtos.ConfigResumeDto;
@@ -63,7 +62,7 @@ public class ServiceListeSouhaitImpl implements ServiceListeSouhait {
         Utilisateur utilisateur = trouverUtilisateur(login);
 
         List<Configuration> configurations = listeSouhaitRepository
-            .findByUtilisateur_IdAndConfiguration_SupprimeFalse(utilisateur.getId())
+            .findByUtilisateur_IdAndConfiguration_SupprimeFalseOrderByConfiguration_NomAsc(utilisateur.getId())
             .stream()
             .map(ListeSouhait::getConfiguration)
             .toList();
