@@ -1,20 +1,25 @@
 import { useState } from "react";
 import FreeModeChat from "../components/FreeModeChat.tsx";
 import GuidedModeChat from "../components/GuidedModeChat.tsx";
-import type { Product } from "../data/Product.ts";
-import productsData from "../data/products.json";
+import ApiMessage from "../components/ApiMessage.tsx";
+import type { ConfigResume, Page } from "../data/types.ts";
+import { useApi } from "../data/useApi.ts";
 // Les PC proposés s'affichent en cartes : on charge leurs styles
 import "../styles/ProductCard.css";
 import "../styles/Chatbot.css";
 
-// Données de test en attendant le back
-const products: Product[] = productsData;
+// Tout le catalogue en une seule page (une dizaine de tours) : l'assistant choisit dedans
+const CATALOGUE_PATH = "/configs?page=0&size=100";
 
 // Assistant de conseil (route « /chatbot/ »), avec deux modes.
 // Réponses simulées en attendant l'IA du back : voir src/rules/recommend.ts.
 export default function ChatbotPage() {
   // Mode choisi : null tant que le client n'a pas choisi
   const [mode, setMode] = useState<"guided" | "free" | null>(null);
+
+  // Les tours du catalogue, lues dans le back : les seules que l'assistant peut proposer
+  const { data, error, loading } = useApi<Page<ConfigResume>>(CATALOGUE_PATH);
+  const catalogue = data?.content ?? [];
 
   return (
     <section className="chatbot">
@@ -30,7 +35,10 @@ export default function ChatbotPage() {
           sans intelligence artificielle pour l’instant.
         </p>
 
-        {mode === null ? (
+        {!data ? (
+          // Catalogue pas encore reçu, ou serveur injoignable : l'assistant ne peut rien proposer
+          <ApiMessage loading={loading} error={error} />
+        ) : mode === null ? (
           // Choix du mode : deux grandes cartes cliquables
           <div className="chatbot-modes">
             <button className="chatbot-mode" onClick={() => setMode("guided")}>
@@ -57,9 +65,9 @@ export default function ChatbotPage() {
               </button>
             </div>
             {mode === "guided" ? (
-              <GuidedModeChat products={products} />
+              <GuidedModeChat catalogue={catalogue} />
             ) : (
-              <FreeModeChat products={products} />
+              <FreeModeChat catalogue={catalogue} />
             )}
           </>
         )}

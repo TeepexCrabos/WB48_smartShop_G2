@@ -14,7 +14,8 @@ Ce fichier ne contient que ce qui concerne le front (`frontend/`). Pour tout le 
 - Dossiers de `src/` (LISEZMOI) : `components`, `data` (données, types, sauvegarde navigateur et, plus tard, appels à l'API), `rules` (règles : validation, affichage des prix, choix du ChatBot), `pages`, `styles`.
 - Styles : CSS simple avec variables pour la charte. Petits écrans : deux paliers, 1000 px et 700 px, en fin de chaque fichier CSS.
 - Prix : sans centimes s'ils sont entiers, sinon avec deux décimales (« 1 349 € », « 1 349,50 € »).
-- Sauvegarde dans le navigateur (`localStorage`) : panier et liste de souhaits sous une clé par e-mail du client (`smartshop.cart.<email>`), en attendant la base de données.
+- Données : toujours celles du back, par `api()` (`src/data/api.ts`), jamais de données inventées. Adresses en `/api/...` : proxy Vite en dev (`vite.config.ts`), nginx dans Docker. Types des réponses dans `src/data/types.ts` (noms des champs du back, en français).
+- Client connecté (avec son jeton JWT) dans `sessionStorage`. Panier et liste de souhaits dans `localStorage` sous une clé par e-mail (`smartshop.cart.<email>`), en attendant les routes du back.
 
 ## Identité visuelle
 - Logo : « Smart Shop » écrit en entier, le « o » de « Shop » remplacé par le symbole du bouton power, en cyan.
@@ -41,7 +42,7 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 ## Header (menu)
 - Toujours visibles : Accueil, Articles, ChatBot. Onglet actif souligné en cyan.
 - Liste de souhaits et Panier : visibles seulement si le client est connecté (Panier avec compteur d'articles).
-- Connexion : visible seulement si le client n'est pas connecté ; sinon, afficher son nom + prénom à la place.
+- Connexion : visible seulement si le client n'est pas connecté ; sinon, afficher son prénom (le back ne renvoie pas le nom) et « Déconnexion ».
 
 ## Pages
 **Accueil** (maquette validée) : header sombre ; hero centré avec l'accroche et deux boutons (« Voir les articles » en cyan, « Parler à l'assistant » en contour) ; section « Promotions saisonnières » (bandeau + 3 cartes avec ancien prix barré et pastille de réduction) ; section « Les meilleurs produits » : 6 produits présentés par groupes de 3 dans un carrousel à onglets façon « Promotions et évènements » de Steam (flèches + points de pagination). Ne pas afficher la notion de « rentabilité » aux clients.
@@ -72,5 +73,5 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 ## Points à confirmer avec le groupe
 - Achat simulé : page `/panier/achat/` (choix actuel) ou fenêtre ?
 - Achat impossible quand la base est injoignable ; mémoire hors connexion appliquée au panier et à la liste de souhaits.
-- Format des JSON échangés avec le back, comportement après création de compte.
+- Routes du back pour le panier, la liste de souhaits et les commandes (pas encore dans `develop`).
 - Questions du mode « Je cherche une config adaptée… » (Trello : 8 questions validées par le lead dev).

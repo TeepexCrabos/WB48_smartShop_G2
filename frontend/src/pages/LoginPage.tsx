@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import type { User } from "../data/User.ts";
-import testUser from "../data/testUser.json";
+import { ApiError } from "../data/api.ts";
+import { login } from "../data/auth.ts";
 import { EMAIL_FORMAT } from "../rules/validation.ts";
 import "../styles/Login.css";
 
@@ -11,8 +12,7 @@ interface LoginPageProps {
 }
 
 // Formulaire de connexion (route « /connexion/ »).
-// En attendant le back, la connexion est simulée : tout e-mail valide avec un mot de passe
-// non vide connecte le client de test (src/data/testUser.json).
+// Le back vérifie l'e-mail et le mot de passe (POST /api/auth/login) et renvoie un jeton.
 export default function LoginPage({ user, onLogin }: LoginPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -28,13 +28,17 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
   // Messages d'erreur à afficher sous les champs (vides = pas d'erreur)
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  // Message du back (ex. « Identifiants invalides ») ou serveur injoignable
+  const [formError, setFormError] = useState("");
+  // Vrai pendant l'envoi au back : le bouton est grisé pour éviter un double envoi
+  const [sending, setSending] = useState(false);
 
   // Déjà connecté : rien à faire ici, on renvoie vers la page demandée
   if (user) {
     return <Navigate to={from} replace />;
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Empêche le navigateur de recharger la page à l'envoi du formulaire
     event.preventDefault();
 
@@ -53,14 +57,19 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
     // Au moins une erreur : on reste sur le formulaire
     if (newEmailError || newPasswordError) return;
 
-    // Connexion simulée : à remplacer par l'appel au back (POST /api/auth/login)
-    // Le client de test prend l'e-mail saisi : chaque e-mail a son propre panier.
-    // En minuscules, pour que « Lea@Mail.fr » et « lea@mail.fr » soient le même compte.
-    onLogin({ ...testUser, email: email.trim().toLowerCase() });
-
-    // Retour à la page demandée ; « replace » évite de revenir sur la connexion
-    // avec le bouton « Précédent » du navigateur
-    navigate(from, { replace: true });
+    // Envoi au back ; « await » attend sa réponse avant de continuer
+    setFormError("");
+    setSending(true);
+    try {
+      const connectedUser = await login(email, password);
+      onLogin(connectedUser);
+      // Retour à la page demandée ; « replace » évite de revenir sur la connexion
+      // avec le bouton « Précédent » du navigateur
+      navigate(from, { replace: true });
+    } catch (error) {
+      setFormError(error instanceof ApiError ? error.message : "La connexion a échoué.");
+      setSending(false);
+    }
   }
 
   return (
@@ -82,6 +91,7 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
               onChange={(event) => {
                 setEmail(event.target.value);
                 setEmailError(""); // le client corrige : on efface le message
+                setFormError("");
               }}
               autoComplete="email"
               placeholder="lea.martin@mail.fr"
@@ -98,14 +108,22 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
               onChange={(event) => {
                 setPassword(event.target.value);
                 setPasswordError(""); // le client corrige : on efface le message
+                setFormError("");
               }}
               autoComplete="current-password"
             />
             {passwordError && <span className="field-error">{passwordError}</span>}
           </label>
 
-          <button type="submit" className="button button-primary login-button">
-            Se connecter
+          {/* Erreur renvoyée par le back */}
+          {formError && (
+            <p className="form-error" role="alert">
+              {formError}
+            </p>
+          )}
+
+          <button type="submit" className="button button-primary login-button" disabled={sending}>
+            {sending ? "Connexion…" : "Se connecter"}
           </button>
         </form>
 
@@ -117,10 +135,6 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
           </Link>
         </p>
 
-        {/* À retirer quand la vraie connexion sera branchée */}
-        <p className="login-demo">
-          Version de démonstration : tout e-mail valide avec un mot de passe vous connecte.
-        </p>
       </div>
     </section>
   );

@@ -50,16 +50,12 @@ export default function Header({ user, cartCount, onLogout }: HeaderProps) {
           </nav>
         </div>
 
-        {/* À droite : initiales, nom et déconnexion du client connecté, sinon bouton Connexion */}
+        {/* À droite : prénom et déconnexion du client connecté, sinon bouton Connexion */}
         {user ? (
           <div className="user">
-            <span className="user-avatar">
-              {user.firstName[0]}
-              {user.lastName[0]}
-            </span>
-            <span className="user-name">
-              {user.firstName} {user.lastName}
-            </span>
+            {/* Le back renvoie le prénom (pas le nom) : initiale dans le cercle, puis prénom */}
+            <span className="user-avatar">{user.prenom[0]}</span>
+            <span className="user-name">{user.prenom}</span>
             <button className="logout-button" onClick={onLogout}>
               Déconnexion
             </button>

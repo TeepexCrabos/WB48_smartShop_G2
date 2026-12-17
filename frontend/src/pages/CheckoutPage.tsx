@@ -1,12 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
-import type { Product } from "../data/Product.ts";
-import productsData from "../data/products.json";
+import ApiMessage from "../components/ApiMessage.tsx";
+import { currentPrice, type ConfigDetail } from "../data/types.ts";
+import { useConfigs } from "../data/useConfigs.ts";
 import { formatPrice } from "../rules/format.ts";
 import "../styles/Checkout.css";
-
-// Données de test en attendant le back
-const products: Product[] = productsData;
 
 // Noms des 3 étapes, affichés en haut de la page
 const STEPS = ["Récapitulatif", "Livraison et paiement", "Confirmation"];
@@ -45,16 +43,30 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
 
   // Gardés pour l'étape 3 : après l'achat, le panier est vide,
   // mais on veut encore afficher ce qui a été acheté
-  const [purchasedProducts, setPurchasedProducts] = useState<Product[]>([]);
+  const [purchasedProducts, setPurchasedProducts] = useState<ConfigDetail[]>([]);
   const [orderNumber, setOrderNumber] = useState("");
 
-  // Les PC du panier et le total
-  const cartProducts = products.filter((product) => cartIds.includes(product.id));
-  const total = cartProducts.reduce((sum, product) => sum + product.price, 0);
+  // Les PC du panier, lus dans le back (prix actuel), et le total
+  const { configs: cartProducts, error, loading } = useConfigs(cartIds);
+  const total = cartProducts.reduce((sum, config) => sum + currentPrice(config), 0);
 
-  // Panier vide avant la confirmation : rien à acheter, retour au panier
-  if (cartProducts.length === 0 && step !== 3) {
-    return <Navigate to="/panier/" replace />;
+  // Avant la confirmation (étapes 1 et 2) :
+  if (step !== 3) {
+    // on attend les PC du back (sinon le panier paraîtrait vide pendant le chargement)
+    if (loading || error) {
+      return (
+        <section className="checkout">
+          <div className="container checkout-container">
+            <h1 className="section-title">Achat</h1>
+            <ApiMessage loading={loading} error={error} />
+          </div>
+        </section>
+      );
+    }
+    // panier vide, ou configuration incomplète (RG21) : retour au panier
+    if (cartProducts.length === 0 || cartProducts.some((config) => config.incomplete)) {
+      return <Navigate to="/panier/" replace />;
+    }
   }
 
   // Étape 2 -> 3 : vérification de l'adresse, puis achat simulé
@@ -77,7 +89,7 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
     // puis App retire les PC du panier et de la liste de souhaits
     setPurchasedProducts(cartProducts);
     setOrderNumber("SS-" + Date.now().toString().slice(-6)); // numéro fictif
-    onPurchaseComplete(cartProducts.map((product) => product.id));
+    onPurchaseComplete(cartProducts.map((config) => config.id));
     setStep(3);
   }
 
@@ -116,10 +128,10 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
         {step === 1 && (
           <div className="checkout-card">
             <h2 className="checkout-card-title">Votre commande</h2>
-            {cartProducts.map((product) => (
-              <p key={product.id} className="checkout-line">
-                <span>{product.name}</span>
-                <span>{formatPrice(product.price)}</span>
+            {cartProducts.map((config) => (
+              <p key={config.id} className="checkout-line">
+                <span>{config.nom}</span>
+                <span>{formatPrice(currentPrice(config))}</span>
               </p>
             ))}
             <p className="checkout-total">
@@ -258,16 +270,16 @@ export default function CheckoutPage({ cartIds, onPurchaseComplete }: CheckoutPa
               Commande n° {orderNumber} · livraison à {city}
             </p>
 
-            {purchasedProducts.map((product) => (
-              <p key={product.id} className="checkout-line">
-                <span>{product.name}</span>
-                <span>{formatPrice(product.price)}</span>
+            {purchasedProducts.map((config) => (
+              <p key={config.id} className="checkout-line">
+                <span>{config.nom}</span>
+                <span>{formatPrice(currentPrice(config))}</span>
               </p>
             ))}
             <p className="checkout-total">
               <span>Total payé</span>
               <span>
-                {formatPrice(purchasedProducts.reduce((sum, product) => sum + product.price, 0))}
+                {formatPrice(purchasedProducts.reduce((sum, config) => sum + currentPrice(config), 0))}
               </span>
             </p>
 

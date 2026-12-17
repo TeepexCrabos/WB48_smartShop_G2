@@ -1,4 +1,4 @@
-import type { Product } from "../data/Product.ts";
+import type { ConfigResume } from "../data/types.ts";
 
 // Petites fonctions d'affichage utilisées par plusieurs composants
 // (cartes, accueil, fiche détaillée). Elles sont ici pour ne pas les recopier.
@@ -25,10 +25,9 @@ export function formatRating(rating: number) {
   return rating.toFixed(1).replace(".", ",");
 }
 
-// Pourcentage de réduction, arrondi : 999 € -> 799 € donne « -20 % »
-// Renvoie undefined si le PC n'est pas en promotion.
-export function discountLabel(product: Product) {
-  if (!product.oldPrice) return undefined;
-  const percent = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
-  return `-${percent}\u00A0%`;
+// Pastille de réduction, ex. « -20 % », d'après le pourcentage envoyé par le back.
+// Renvoie undefined si le PC n'a pas de promotion en cours.
+export function discountLabel(config: ConfigResume) {
+  if (config.promoPourcentage === null) return undefined;
+  return `-${config.promoPourcentage}\u00A0%`;
 }

@@ -1,4 +1,4 @@
-import type { Product } from "../data/Product.ts";
+import { currentPrice, type ConfigResume, type Usage as BackUsage } from "../data/types.ts";
 import type { ChatMessage } from "../data/ChatMessage.ts";
 import { formatPrice } from "./format.ts";
 
@@ -103,67 +103,97 @@ export function describeCriteria(criteria: Criteria): string[] {
 // ----------------------------------------------------------------------------
 // Choix des PC : chaque PC reçoit des points selon les critères,
 // puis on garde les 3 meilleurs (à égalité : le mieux noté).
+// Seules les informations envoyées par le back servent : usage principal, nom, prix, note.
 // ----------------------------------------------------------------------------
-function score(product: Product, criteria: Criteria): number {
-  const usage = product.usage.toLowerCase();
+
+// Usages du back qui conviennent à chaque usage demandé : 2 points pour le premier, 1 pour les suivants
+const MATCHING_USAGES: Record<Usage, BackUsage[]> = {
+  jeu: ["JEU", "STREAM"],
+  creation: ["CREATION", "STREAM", "POLYVALENT"],
+  bureautique: ["BUREAUTIQUE", "PETIT_PC", "POLYVALENT"],
+  polyvalent: ["POLYVALENT", "CREATION"],
+};
+
+function score(config: ConfigResume, criteria: Criteria): number {
   let points = 0;
-  if (criteria.resolution && usage.includes(criteria.resolution.toLowerCase())) points += 3;
-  if (criteria.usage === "jeu" && usage.startsWith("jeu")) points += 2;
-  if (criteria.usage === "creation" && (usage.includes("création") || usage.includes("polyvalent"))) points += 2;
-  if (criteria.usage === "polyvalent" && (usage.includes("polyvalent") || usage.includes("création"))) points += 2;
-  if (criteria.usage === "bureautique") {
-    if (usage.includes("bureautique")) points += 2;
-    points -= product.price / 1000; // pour la bureautique, les moins chers d'abord
+  // Définition de l'écran : le nom de la config l'indique souvent (ex. « Gamer 1440p »)
+  if (criteria.resolution && config.nom.toLowerCase().includes(criteria.resolution.toLowerCase())) {
+    points += 3;
   }
-  if (criteria.minBudget && product.price >= criteria.minBudget) points += 1;
+  if (criteria.usage) {
+    const position = MATCHING_USAGES[criteria.usage].indexOf(config.usagePrincipal);
+    if (position === 0) points += 2;
+    else if (position > 0) points += 1;
+    // Pour la bureautique, les moins chers d'abord
+    if (criteria.usage === "bureautique") points -= currentPrice(config) / 1000;
+  }
   return points;
 }
 
-function bestProducts(products: Product[], criteria: Criteria): Product[] {
-  return [...products]
-    .sort((a, b) => score(b, criteria) - score(a, criteria) || b.rating - a.rating)
+// Note d'un PC pour les classements (un PC non noté passe après les autres)
+const rating = (config: ConfigResume) => config.note ?? 0;
+
+function bestConfigs(configs: ConfigResume[], criteria: Criteria): ConfigResume[] {
+  // Usage demandé : on ne garde que les PC faits pour cet usage, s'il y en a
+  // (mieux vaut proposer 1 bon PC que 3 dont 2 hors sujet)
+  const { usage } = criteria;
+  const matching = usage
+    ? configs.filter((config) => MATCHING_USAGES[usage].includes(config.usagePrincipal))
+    : configs;
+  return [...(matching.length > 0 ? matching : configs)]
+    .sort((a, b) => score(b, criteria) - score(a, criteria) || rating(b) - rating(a))
     .slice(0, MAX_RESULTS);
 }
 
 // ----------------------------------------------------------------------------
 // Réponse de l'assistant : un texte et les PC proposés
 // ----------------------------------------------------------------------------
-export function buildAnswer(products: Product[], criteria: Criteria, ownConfig = false): ChatMessage {
+export function buildAnswer(catalogue: ConfigResume[], criteria: Criteria, ownConfig = false): ChatMessage {
   // Phrase ajoutée si le client a décrit son PC actuel (analyse prévue avec l'IA)
   const ownConfigNote = ownConfig
     ? "L’analyse de votre configuration actuelle (pistes d’amélioration, compatibilité) arrivera avec l’assistant IA. En attendant, voici des tours complètes de notre catalogue. "
     : "";
   const parts = describeCriteria(criteria);
 
+  // Une configuration incomplète (RG16) n'est jamais proposée
+  const configs = catalogue.filter((config) => !config.incomplete);
+  if (configs.length === 0) {
+    return { from: "assistant", text: "Aucune tour n’est disponible dans le catalogue pour le moment." };
+  }
+
   // Rien compris : on invite à préciser et on montre les mieux notés
   if (parts.length === 0) {
-    const topRated = [...products].sort((a, b) => b.rating - a.rating).slice(0, MAX_RESULTS);
+    const topRated = [...configs].sort((a, b) => rating(b) - rating(a)).slice(0, MAX_RESULTS);
     return {
       from: "assistant",
       text:
         ownConfigNote +
         "Je n’ai trouvé ni usage ni budget dans votre demande : précisez-les (voir « Pensez à préciser ») pour une sélection plus juste. En attendant, voici nos tours les mieux notées :",
-      products: topRated,
+      configs: topRated,
     };
   }
 
-  // Budget maximum : on écarte les PC trop chers
-  const { maxBudget } = criteria;
-  const inBudget = maxBudget ? products.filter((product) => product.price <= maxBudget) : products;
+  // Budget maximum : on écarte les PC trop chers (prix remisé s'il y a une promotion)
+  const { minBudget, maxBudget } = criteria;
+  const underMax = maxBudget ? configs.filter((config) => currentPrice(config) <= maxBudget) : configs;
+  // Budget minimum : on garde les PC qui l'atteignent, s'il y en a ;
+  // sinon on garde les PC sous le maximum (mieux vaut moins cher que rien)
+  const inRange = minBudget ? underMax.filter((config) => currentPrice(config) >= minBudget) : underMax;
+  const inBudget = inRange.length > 0 ? inRange : underMax;
 
   // Aucun PC dans le budget : on le dit et on montre les moins chers
   if (inBudget.length === 0) {
-    const cheapest = [...products].sort((a, b) => a.price - b.price).slice(0, MAX_RESULTS);
+    const cheapest = [...configs].sort((a, b) => currentPrice(a) - currentPrice(b)).slice(0, MAX_RESULTS);
     return {
       from: "assistant",
-      text: `${ownConfigNote}Aucune tour du catalogue ne rentre dans ce budget : la moins chère coûte ${formatPrice(cheapest[0].price)}. Voici les plus abordables :`,
-      products: cheapest,
+      text: `${ownConfigNote}Aucune tour du catalogue ne rentre dans ce budget : la moins chère coûte ${formatPrice(currentPrice(cheapest[0]))}. Voici les plus abordables :`,
+      configs: cheapest,
     };
   }
 
   return {
     from: "assistant",
     text: `${ownConfigNote}J’ai compris : ${parts.join(", ")}. Voici les tours de notre catalogue les plus adaptées :`,
-    products: bestProducts(inBudget, criteria),
+    configs: bestConfigs(inBudget, criteria),
   };
 }

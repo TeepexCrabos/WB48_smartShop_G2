@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import type { User } from "../data/User.ts";
+import { ApiError } from "../data/api.ts";
+import { login, register } from "../data/auth.ts";
 import { EMAIL_FORMAT, PASSWORD_MIN_LENGTH } from "../rules/validation.ts";
 // Même mise en page que la connexion : on réutilise ses styles
 import "../styles/Login.css";
@@ -20,8 +22,8 @@ interface SignupErrors {
 }
 
 // Formulaire de création de compte (route « /inscription/ »).
-// En attendant le back, la création est simulée : le compte n'est enregistré nulle part,
-// le client est simplement connecté avec le nom et le prénom saisis.
+// Le back crée le compte (POST /api/auth/register), puis le client est connecté
+// avec son e-mail et son mot de passe (POST /api/auth/login).
 export default function SignupPage({ user, onSignup }: SignupPageProps) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -35,13 +37,17 @@ export default function SignupPage({ user, onSignup }: SignupPageProps) {
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [errors, setErrors] = useState<SignupErrors>({});
+  // Message du back qui ne concerne pas un seul champ, ou serveur injoignable
+  const [formError, setFormError] = useState("");
+  // Vrai pendant l'envoi au back : le bouton est grisé pour éviter un double envoi
+  const [sending, setSending] = useState(false);
 
   // Déjà connecté : pas besoin de créer un compte
   if (user) {
     return <Navigate to={from} replace />;
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); // pas de rechargement de la page
 
     // Vérification des champs, avec des messages écrits pour le client
@@ -64,19 +70,33 @@ export default function SignupPage({ user, onSignup }: SignupPageProps) {
     // Au moins une erreur : on reste sur le formulaire
     if (Object.keys(newErrors).length > 0) return;
 
-    // Création simulée : à remplacer par l'appel au back.
-    // Le client est connecté tout de suite avec son nom et son prénom.
-    onSignup({
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      email: email.trim().toLowerCase(),
-    });
-    navigate(from, { replace: true });
+    // Envoi au back : création du compte, puis connexion
+    setFormError("");
+    setSending(true);
+    try {
+      await register({
+        nom: lastName.trim(),
+        prenom: firstName.trim(),
+        email: email.trim(),
+        motDePasse: password,
+      });
+      onSignup(await login(email, password));
+      navigate(from, { replace: true });
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        // 409 : un compte existe déjà avec cet e-mail ; le message va sous le champ
+        setErrors({ email: error.message });
+      } else {
+        setFormError(error instanceof ApiError ? error.message : "La création du compte a échoué.");
+      }
+      setSending(false);
+    }
   }
 
   // Dès que le client corrige un champ, on efface son message d'erreur
   function clearError(name: keyof SignupErrors) {
     setErrors({ ...errors, [name]: undefined });
+    setFormError("");
   }
 
   // Classe CSS d'un champ : contour rouge s'il a une erreur
@@ -175,8 +195,15 @@ export default function SignupPage({ user, onSignup }: SignupPageProps) {
             {errors.confirmation && <span className="field-error">{errors.confirmation}</span>}
           </label>
 
-          <button type="submit" className="button button-primary login-button">
-            Créer mon compte
+          {/* Erreur renvoyée par le back */}
+          {formError && (
+            <p className="form-error" role="alert">
+              {formError}
+            </p>
+          )}
+
+          <button type="submit" className="button button-primary login-button" disabled={sending}>
+            {sending ? "Création du compte…" : "Créer mon compte"}
           </button>
         </form>
 
@@ -188,11 +215,6 @@ export default function SignupPage({ user, onSignup }: SignupPageProps) {
           </Link>
         </p>
 
-        {/* À retirer quand la vraie création de compte sera branchée */}
-        <p className="login-demo">
-          Version de démonstration : le compte n’est enregistré nulle part, vous êtes simplement
-          connecté avec le nom saisi.
-        </p>
       </div>
     </section>
   );

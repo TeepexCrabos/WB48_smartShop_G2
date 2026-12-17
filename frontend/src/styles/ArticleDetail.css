@@ -180,12 +180,47 @@
   font-weight: 500;
 }
 
-.detail-table-name {
+/* En-tête du tableau : petits libellés gris */
+.detail-table thead th {
+  width: auto;
+  font-size: 0.8rem;
   font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.detail-table-name {
+  display: block;
+  font-weight: 600;
+}
+
+/* Marque sous le nom de la pièce */
+.detail-table-brand {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
 
 .detail-table-details {
   color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Colonne des prix : alignée à droite, sur une seule ligne */
+.detail-table .detail-table-price {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Dernière ligne : prix total, en gras sur fond gris */
+.detail-table-total th,
+.detail-table-total td {
+  border-top: 2px solid var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-night);
+  font-weight: 800;
 }
 
 /* ----- PC introuvable ----- */
@@ -205,9 +240,53 @@
     gap: 24px;
   }
 
+  /* Le tableau devient une liste : chaque pièce sur plusieurs lignes
+     (type, modèle, caractéristiques, prix) au lieu de 4 colonnes trop étroites */
+  .detail-table thead {
+    display: none; /* les titres de colonnes n'ont plus de sens */
+  }
+
+  .detail-table tbody,
+  .detail-table tfoot,
+  .detail-table tr,
   .detail-table th,
   .detail-table td {
-    padding: 12px;
+    display: block;
+    width: auto;
+  }
+
+  .detail-table tr {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .detail-table th,
+  .detail-table td {
+    padding: 2px 0;
+    border-bottom: none;
     overflow-wrap: anywhere; /* un nom de pièce très long passe à la ligne */
+  }
+
+  .detail-table .detail-table-price {
+    margin-top: 6px;
+    text-align: left;
+    font-weight: 600;
+  }
+
+  /* Prix total : libellé et montant sur la même ligne */
+  .detail-table-total {
+    display: flex;
+    justify-content: space-between;
+    border-top: 2px solid var(--color-border);
+    background-color: var(--color-bg);
+  }
+
+  .detail-table-total th,
+  .detail-table-total td {
+    border-top: none;
+  }
+
+  .detail-table-total .detail-table-price {
+    margin-top: 0;
   }
 }

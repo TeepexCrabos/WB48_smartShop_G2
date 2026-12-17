@@ -137,6 +137,38 @@
   background-color: var(--color-cyan);
 }
 
+/* ----- Onglets « Meilleures ventes » / « Mieux notées » ----- */
+.home-tabs {
+  display: flex;
+  gap: 28px;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.home-tab {
+  margin-bottom: -1px; /* le soulignement recouvre la bordure grise */
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.home-tab:hover {
+  color: var(--color-night);
+}
+
+/* Onglet choisi : souligné en cyan, comme le menu */
+.home-tab.active {
+  color: var(--color-night);
+  font-weight: 600;
+  border-bottom-color: var(--color-cyan);
+}
+
 /* ----- Petits écrans (voir App.css) ----- */
 @media (max-width: 1000px) {
   /* Bandeau sur toute la largeur, puis les cartes par 2 */

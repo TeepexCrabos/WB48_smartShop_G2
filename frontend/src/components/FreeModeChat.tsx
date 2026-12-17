@@ -1,11 +1,11 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import ChatMessages from "./ChatMessages.tsx";
 import type { ChatMessage } from "../data/ChatMessage.ts";
-import type { Product } from "../data/Product.ts";
+import type { ConfigResume } from "../data/types.ts";
 import { buildAnswer, mentionsOwnConfig, parseRequest } from "../rules/recommend.ts";
 
 interface FreeModeChatProps {
-  products: Product[];
+  catalogue: ConfigResume[]; // toutes les tours du catalogue, lues dans le back
 }
 
 // Premier message de l'assistant
@@ -15,7 +15,7 @@ const WELCOME: ChatMessage = {
 };
 
 // Mode « Je sais ce dont j'ai besoin » : le client écrit librement sa demande.
-export default function FreeModeChat({ products }: FreeModeChatProps) {
+export default function FreeModeChat({ catalogue }: FreeModeChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
   const [request, setRequest] = useState("");
 
@@ -24,7 +24,7 @@ export default function FreeModeChat({ products }: FreeModeChatProps) {
     if (text === "") return;
 
     // Réponse simulée : on lit la demande puis on choisit des PC du catalogue
-    const answer = buildAnswer(products, parseRequest(text), mentionsOwnConfig(text));
+    const answer = buildAnswer(catalogue, parseRequest(text), mentionsOwnConfig(text));
     setMessages([...messages, { from: "user", text }, answer]);
     setRequest(""); // on vide la zone de saisie
   }

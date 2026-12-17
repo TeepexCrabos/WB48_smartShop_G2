@@ -4,6 +4,7 @@ interface ProductActionsProps {
   isLoggedIn: boolean;
   inCart: boolean;      // le PC est-il déjà au panier ?
   inWishlist: boolean;  // le PC est-il déjà dans la liste de souhaits ?
+  incomplete: boolean;  // une pièce n'est plus disponible (RG16) : ni panier, ni liste
   onAddToCart: () => void;
   onAddToWishlist: () => void;
 }
@@ -14,6 +15,7 @@ export default function ProductActions({
   isLoggedIn,
   inCart,
   inWishlist,
+  incomplete,
   onAddToCart,
   onAddToWishlist,
 }: ProductActionsProps) {
@@ -43,24 +45,35 @@ export default function ProductActions({
     onAddToWishlist();
   }
 
+  // Texte d'aide du cœur (lu par les lecteurs d'écran, affiché au survol)
+  let wishlistLabel = "Ajouter à la liste de souhaits";
+  if (incomplete) wishlistLabel = "Indisponible : configuration incomplète";
+  else if (inWishlist) wishlistLabel = "Déjà dans la liste de souhaits";
+
+  // Texte du bouton panier selon la situation
+  let cartLabel = "Ajouter au panier";
+  if (incomplete) cartLabel = "Indisponible";
+  else if (inCart) cartLabel = "Déjà au panier";
+
   return (
     <div className="product-actions">
-      {/* Règle métier 2 : pas de doublon, le bouton est grisé si le PC est déjà au panier */}
+      {/* Règle métier 2 : pas de doublon, le bouton est grisé si le PC est déjà au panier.
+          Règle RG16 : grisé aussi si la configuration est incomplète. */}
       <button
         className="button button-primary button-small product-actions-cart"
         onClick={handleCartClick}
-        disabled={inCart}
+        disabled={inCart || incomplete}
       >
-        {inCart ? "Déjà au panier" : "Ajouter au panier"}
+        {cartLabel}
       </button>
 
       {/* Même règle pour la liste de souhaits : cœur plein et grisé si déjà dedans */}
       <button
         className="wishlist-button"
         onClick={handleWishlistClick}
-        disabled={inWishlist}
-        aria-label={inWishlist ? "Déjà dans la liste de souhaits" : "Ajouter à la liste de souhaits"}
-        title={inWishlist ? "Déjà dans la liste de souhaits" : "Ajouter à la liste de souhaits"}
+        disabled={inWishlist || incomplete}
+        aria-label={wishlistLabel}
+        title={wishlistLabel}
       >
         {/* Cœur dessiné en SVG : le caractère ♡ s'affiche trop petit avec la police Inter.
             Rempli (fill) quand le PC est déjà dans la liste, vide sinon. */}

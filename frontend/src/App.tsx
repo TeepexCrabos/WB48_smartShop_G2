@@ -2,6 +2,7 @@ import { startTransition } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
 import { useLocalStorage } from "./data/useLocalStorage.ts";
+import { USER_STORAGE_KEY } from "./data/api.ts";
 import type { User } from "./data/User.ts";
 import HomePage from "./pages/HomePage.tsx";
 import ArticlesPage from "./pages/ArticlesPage.tsx";
@@ -14,28 +15,28 @@ import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
 
 export default function App() {
-  // Règle métier 5 : ces valeurs sont sauvegardées dans le navigateur
-  // (useLocalStorage au lieu de useState). Elles survivent au rechargement de la page
-  // et à la fermeture du navigateur.
-
-  // Client connecté, ou null si personne n'est connecté.
-  // Rempli par les pages Connexion et Créer un compte (simulées en attendant le back).
-  const [savedUser, setUser] = useLocalStorage<User | null>("smartshop.user", null);
-  // Un client sauvegardé par une ancienne version du site n'a pas d'e-mail :
+  // Client connecté (avec son jeton), ou null si personne n'est connecté.
+  // Rempli par les pages Connexion et Créer un compte, avec la réponse du back.
+  // Gardé dans sessionStorage : il reste au rechargement de la page,
+  // et disparaît à la fermeture de l'onglet (le jeton du back expire de toute façon).
+  const [savedUser, setUser] = useLocalStorage<User | null>(USER_STORAGE_KEY, null, sessionStorage);
+  // Un client sauvegardé par une ancienne version du site n'a pas de jeton :
   // on le considère comme déconnecté (il lui suffit de se reconnecter).
-  const user = savedUser?.email ? savedUser : null;
+  const user = savedUser?.token ? savedUser : null;
+
+  // Règle métier 5 : panier et liste de souhaits sont sauvegardés dans le navigateur
+  // (localStorage) : ils survivent au rechargement de la page et à la fermeture du navigateur.
 
   // Panier et liste de souhaits : les identifiants des PC choisis.
   // Une clé par e-mail : chaque client retrouve les siens, et un autre compte
   // connecté dans le même navigateur ne les voit pas.
   // Plus tard, ces listes viendront de la base de données (API du back).
   // Personne de connecté : clé null, rien n'est lu ni écrit.
-  const [cartIds, setCartIds] = useLocalStorage<number[]>(
-    user ? `smartshop.cart.${user.email}` : null,
-    [],
-  );
+  // L'e-mail (login) est mis en minuscules : « Lea@Mail.fr » et « lea@mail.fr » sont le même client.
+  const email = user?.login.toLowerCase();
+  const [cartIds, setCartIds] = useLocalStorage<number[]>(email ? `smartshop.cart.${email}` : null, []);
   const [wishlistIds, setWishlistIds] = useLocalStorage<number[]>(
-    user ? `smartshop.wishlist.${user.email}` : null,
+    email ? `smartshop.wishlist.${email}` : null,
     [],
   );
 

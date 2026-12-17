@@ -1,25 +1,25 @@
 import { useState } from "react";
 import ProductCard from "./ProductCard.tsx";
-import type { Product } from "../data/Product.ts";
+import type { ConfigResume } from "../data/types.ts";
 
 // Nombre de produits visibles en même temps
 const PRODUCTS_PER_GROUP = 3;
 
 interface BestProductsCarouselProps {
-  products: Product[];
+  configs: ConfigResume[];
 }
 
 // Carrousel « Les meilleurs produits » : les produits défilent par groupes de 3,
 // avec des flèches et des points (un point par groupe).
-export default function BestProductsCarousel({ products }: BestProductsCarouselProps) {
+export default function BestProductsCarousel({ configs }: BestProductsCarouselProps) {
   // Numéro du groupe affiché (0 = le premier)
   const [group, setGroup] = useState(0);
 
-  const groupCount = Math.ceil(products.length / PRODUCTS_PER_GROUP);
+  const groupCount = Math.ceil(configs.length / PRODUCTS_PER_GROUP);
 
   // Les 3 produits du groupe en cours
   const start = group * PRODUCTS_PER_GROUP;
-  const visibleProducts = products.slice(start, start + PRODUCTS_PER_GROUP);
+  const visibleConfigs = configs.slice(start, start + PRODUCTS_PER_GROUP);
 
   // Après le dernier groupe on revient au premier, et inversement
   function showPrevious() {
@@ -38,8 +38,8 @@ export default function BestProductsCarousel({ products }: BestProductsCarouselP
         </button>
 
         <div className="carousel-cards">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} badge={product.highlight} />
+          {visibleConfigs.map((config) => (
+            <ProductCard key={config.id} config={config} />
           ))}
         </div>
 

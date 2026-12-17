@@ -1,11 +1,11 @@
 import { useState } from "react";
 import ChatMessages from "./ChatMessages.tsx";
 import type { ChatMessage } from "../data/ChatMessage.ts";
-import type { Product } from "../data/Product.ts";
+import type { ConfigResume } from "../data/types.ts";
 import { buildAnswer, describeCriteria, type Criteria } from "../rules/recommend.ts";
 
 interface GuidedModeChatProps {
-  products: Product[];
+  catalogue: ConfigResume[]; // toutes les tours du catalogue, lues dans le back
 }
 
 // Une question du mode guidé et ses réponses possibles.
@@ -71,7 +71,7 @@ const START: ChatMessage[] = [
 ];
 
 // Mode « Je cherche une config adaptée… » : questions à choix, puis propositions.
-export default function GuidedModeChat({ products }: GuidedModeChatProps) {
+export default function GuidedModeChat({ catalogue }: GuidedModeChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>(START);
   const [criteria, setCriteria] = useState<Criteria>({});
   const [answeredKeys, setAnsweredKeys] = useState<string[]>([]);
@@ -96,7 +96,7 @@ export default function GuidedModeChat({ products }: GuidedModeChatProps) {
         from: "assistant",
         text: `Voici votre demande : « Je cherche un PC pour : ${describeCriteria(newCriteria).join(", ")}. »`,
       });
-      newMessages.push(buildAnswer(products, newCriteria));
+      newMessages.push(buildAnswer(catalogue, newCriteria));
     }
 
     setCriteria(newCriteria);

@@ -1,11 +1,8 @@
 import { Link } from "react-router";
 import ProductRow from "../components/ProductRow.tsx";
-import type { Product } from "../data/Product.ts";
-import productsData from "../data/products.json";
+import ApiMessage from "../components/ApiMessage.tsx";
+import { useConfigs } from "../data/useConfigs.ts";
 import "../styles/Lists.css";
-
-// Données de test en attendant le back
-const products: Product[] = productsData;
 
 interface WishlistPageProps {
   cartIds: number[];
@@ -22,15 +19,18 @@ export default function WishlistPage({
   onAddToCart,
   onRemoveFromWishlist,
 }: WishlistPageProps) {
-  // Les PC de la liste : ceux du catalogue dont l'identifiant est dans la liste
-  const wishlistProducts = products.filter((product) => wishlistIds.includes(product.id));
+  // Les PC de la liste, lus dans le back (prix actuel, configuration incomplète)
+  const { configs: wishlistProducts, error, loading } = useConfigs(wishlistIds);
 
   return (
     <section className="list-page">
       <div className="container">
         <h1 className="section-title">Liste de souhaits</h1>
 
-        {wishlistProducts.length === 0 ? (
+        {wishlistProducts.length === 0 && (loading || error) ? (
+          // Chargement en cours, ou serveur injoignable
+          <ApiMessage loading={loading} error={error} />
+        ) : wishlistProducts.length === 0 ? (
           // Liste vide : un message et un lien vers le catalogue
           <div className="list-empty">
             <p>Votre liste de souhaits est vide.</p>
@@ -45,22 +45,27 @@ export default function WishlistPage({
             </p>
 
             <div className="list-items">
-              {wishlistProducts.map((product) => {
-                const inCart = cartIds.includes(product.id);
+              {wishlistProducts.map((config) => {
+                const inCart = cartIds.includes(config.id);
+                // Texte du bouton : RG16 (incomplète) passe avant la règle 2 (déjà au panier)
+                let cartLabel = "Ajouter au panier";
+                if (config.incomplete) cartLabel = "Indisponible";
+                else if (inCart) cartLabel = "Déjà au panier";
                 return (
-                  <ProductRow key={product.id} product={product}>
+                  <ProductRow key={config.id} config={config}>
                     {/* Règle métier 3 : l'ajout au panier ne retire pas le PC de la liste.
-                        Règle métier 2 : bouton grisé si le PC est déjà au panier. */}
+                        Règle métier 2 : bouton grisé si le PC est déjà au panier.
+                        Règle RG16 : grisé aussi si la configuration est incomplète. */}
                     <button
                       className="button button-primary button-small"
-                      onClick={() => onAddToCart(product.id)}
-                      disabled={inCart}
+                      onClick={() => onAddToCart(config.id)}
+                      disabled={inCart || config.incomplete}
                     >
-                      {inCart ? "Déjà au panier" : "Ajouter au panier"}
+                      {cartLabel}
                     </button>
                     <button
                       className="button button-secondary button-small"
-                      onClick={() => onRemoveFromWishlist(product.id)}
+                      onClick={() => onRemoveFromWishlist(config.id)}
                     >
                       Retirer
                     </button>

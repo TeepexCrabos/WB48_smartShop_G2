@@ -16,10 +16,10 @@ export default function ChatMessages({ messages }: ChatMessagesProps) {
           {message.from === "assistant" && <span className="chat-avatar">SS</span>}
           <div className="chat-content">
             <p className="chat-bubble">{message.text}</p>
-            {message.products && message.products.length > 0 && (
+            {message.configs && message.configs.length > 0 && (
               <div className="chat-products">
-                {message.products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {message.configs.map((config) => (
+                  <ProductCard key={config.id} config={config} />
                 ))}
               </div>
             )}
