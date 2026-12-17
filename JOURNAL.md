@@ -63,6 +63,7 @@
 
 ### À faire
 - Fait le 17/12 : Ollama sur la VM de l'école (13 à 17 jetons/s avec 12 fils), modèle de chat gemma3:4b (voir `docs/demo.md`, section 3 bis).
+- Fait le 17/12 : démo tout dans Docker avec la VM : tunnel SSH sur le port 11436 et `OLLAMA_URL=http://host.docker.internal:11436` avant `docker compose up` (revue de CRABOS sur la PR 20).
 - Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
 - Enregistrer la vidéo de secours du scénario complet.
 
