@@ -13,6 +13,7 @@ import ChatbotPage from "./pages/ChatbotPage.tsx";
 import WishlistPage from "./pages/WishlistPage.tsx";
 import CartPage from "./pages/CartPage.tsx";
 import CheckoutPage from "./pages/CheckoutPage.tsx";
+import OrdersPage from "./pages/OrdersPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
 import AdminPiecesPage from "./pages/AdminPiecesPage.tsx";
@@ -142,6 +143,7 @@ export default function App() {
               ) : toLogin
             }
           />
+          <Route path="/commandes/" element={user ? <OrdersPage /> : toLogin} />
           <Route
             path="/panier/achat/"
             element={

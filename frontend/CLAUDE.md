@@ -37,12 +37,13 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 | `/souhaits/` | Liste de souhaits |
 | `/panier/` | Panier |
 | `/panier/achat/` | Achat simulé |
+| `/commandes/` | Mes commandes (historique du client) |
 | `/connexion/` | Connexion |
 | `/inscription/` | Créer un compte |
 
 ## Header (menu)
 - Toujours visibles : Accueil, Articles, ChatBot. Onglet actif souligné en cyan.
-- Liste de souhaits et Panier : visibles seulement si le client est connecté (Panier avec compteur d'articles).
+- Liste de souhaits, Panier et Mes commandes : visibles seulement si le client est connecté (Panier avec compteur d'articles).
 - Connexion : visible seulement si le client n'est pas connecté ; sinon, afficher son prénom (le back ne renvoie pas le nom) et « Déconnexion ».
 
 ## Pages
@@ -61,6 +62,8 @@ Toutes les routes se terminent par « / » (définitions de routes, `Link` et `n
 **Panier** : cartes semi-détaillées (nom, prix, quelques infos), retrait d'un article, bouton « Acheter ».
 
 **Achat simulé** : procédure type Amazon / Steam (récapitulatif, paiement simulé, confirmation). Aucune transaction réelle.
+
+**Mes commandes** : commandes validées du client (numéro, date, PC et prix payés, total). Si un PC coûte plus cher aujourd'hui, l'écart est mis en valeur. Lien vers la fiche seulement si le PC est encore en vente, sinon « Plus en vente ».
 
 **Connexion** : formulaire de connexion avec un lien vers « Créer un compte » (nom, prénom, mail, mot de passe).
 
