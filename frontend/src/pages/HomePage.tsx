@@ -78,8 +78,8 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              {promotions.data.map((config) => (
-                <ProductCard key={config.id} config={config} />
+              {promotions.data.map((config, index) => (
+                <ProductCard key={config.id} config={config} index={index} />
               ))}
             </div>
           )}

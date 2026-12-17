@@ -1,11 +1,51 @@
 /* ===== Carte d'un PC (accueil, puis page Articles) ===== */
 .product-card {
+  position: relative; /* le lien « Voir la fiche » s'étend à toute la carte (voir plus bas) */
   display: flex;
   flex-direction: column;
   overflow: hidden; /* l'image suit l'arrondi de la carte */
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background-color: var(--color-white);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Survol : la carte se soulève, pour montrer qu'elle est cliquable */
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-cyan);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+/* ----- Toute la carte mène à la fiche ----- */
+/* Le lien « Voir la fiche » reste un vrai lien (clavier, clic molette, nouvel onglet).
+   Son pseudo-élément ::after recouvre toute la carte : un clic n'importe où l'ouvre. */
+.product-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Les boutons passent au-dessus de ce calque : un clic sur eux n'ouvre pas la fiche */
+.product-card button,
+.product-actions {
+  position: relative;
+  z-index: 2;
+}
+
+/* La flèche avance quand on survole n'importe quel endroit de la carte
+   (inline-block : un texte « en ligne » ne peut pas être déplacé par transform) */
+.product-card-link .arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.product-card:hover .product-card-link .arrow {
+  transform: translateX(4px);
 }
 
 /* Partie haute sombre avec l'image du PC */
@@ -49,17 +89,32 @@
   line-height: 1.6;
 }
 
+/* Note à gauche, prix à droite, alignés en bas. Si la carte est trop étroite,
+   le prix passe à la ligne au lieu de dépasser de la carte. */
 .product-card-footer {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: flex-end;
   justify-content: space-between;
   margin-top: 12px;
   margin-bottom: 12px;
 }
 
+/* nowrap : l'étoile et la note restent sur la même ligne */
 .product-card-rating {
   font-size: 0.9rem;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Prix barré au-dessus du prix actuel, alignés à droite */
+.product-card-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .star {
@@ -67,7 +122,6 @@
 }
 
 .product-card-old-price {
-  margin-right: 8px;
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }

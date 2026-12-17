@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 import ConfigImage from "./ConfigImage.tsx";
 import { currentPrice, USAGE_LABELS, type ConfigResume } from "../data/types.ts";
@@ -9,16 +9,20 @@ interface ProductRowProps {
   config: ConfigResume;
   // Boutons affichés à droite (différents selon la page : panier ou liste de souhaits)
   children?: ReactNode;
+  // Rang de la carte dans la liste : apparition l'une après l'autre (voir .card-appear dans App.css)
+  index?: number;
 }
 
 // Carte « semi-détaillée » en ligne : petite image, nom, quelques infos, prix et boutons.
 // Utilisée par les pages Panier et Liste de souhaits. Prix actuel envoyé par le back (RG20).
-export default function ProductRow({ config, children }: ProductRowProps) {
+// Toute la carte mène à la fiche détaillée (le lien du nom la couvre entièrement),
+// sauf ses boutons (voir ProductRow.css).
+export default function ProductRow({ config, children, index = 0 }: ProductRowProps) {
   return (
-    <article className="product-row">
-      <Link to={`/articles/${config.id}/`} className="product-row-image" aria-hidden="true" tabIndex={-1}>
+    <article className="product-row card-appear" style={{ "--card-index": index } as CSSProperties}>
+      <div className="product-row-image">
         <ConfigImage src={config.image} alt="" />
-      </Link>
+      </div>
 
       <div className="product-row-info">
         <Link to={`/articles/${config.id}/`} className="product-row-name">

@@ -70,8 +70,8 @@ export default function ArticlesPage({
         {data && (
           <>
             <div className="articles-grid">
-              {data.content.map((config) => (
-                <ProductCard key={config.id} config={config}>
+              {data.content.map((config, index) => (
+                <ProductCard key={config.id} config={config} index={index}>
                   <ProductActions
                     isLoggedIn={user !== null}
                     inCart={cartIds.includes(config.id)}

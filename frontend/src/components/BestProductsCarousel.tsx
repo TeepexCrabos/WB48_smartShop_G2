@@ -38,8 +38,9 @@ export default function BestProductsCarousel({ configs }: BestProductsCarouselPr
         </button>
 
         <div className="carousel-cards">
-          {visibleConfigs.map((config) => (
-            <ProductCard key={config.id} config={config} />
+          {/* Nouveau groupe : nouvelles cartes, qui apparaissent l'une après l'autre */}
+          {visibleConfigs.map((config, index) => (
+            <ProductCard key={config.id} config={config} index={index} />
           ))}
         </div>
 

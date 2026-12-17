@@ -43,14 +43,14 @@ export default function WishlistPage({ lists, cartIds }: WishlistPageProps) {
             {offline && <OfflineBanner />}
 
             <div className="list-items">
-              {wishlist.map((config) => {
+              {wishlist.map((config, index) => {
                 const inCart = cartIds.includes(config.id);
                 // Texte du bouton : RG16 (incomplète) passe avant la règle 2 (déjà au panier)
                 let cartLabel = "Ajouter au panier";
                 if (config.incomplete) cartLabel = "Indisponible";
                 else if (inCart) cartLabel = "Déjà au panier";
                 return (
-                  <ProductRow key={config.id} config={config}>
+                  <ProductRow key={config.id} config={config} index={index}>
                     {/* Règle métier 3 : l'ajout au panier ne retire pas le PC de la liste.
                         Règle métier 2 : bouton grisé si le PC est déjà au panier.
                         Règle RG16 : grisé aussi si la configuration est incomplète.

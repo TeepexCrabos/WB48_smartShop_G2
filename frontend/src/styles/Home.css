@@ -78,6 +78,11 @@
   margin-top: auto;
 }
 
+/* Cartes des promotions : même fond gris que la section « Les meilleurs produits » */
+.promo-grid .product-card {
+  background-color: var(--color-bg);
+}
+
 /* ----- Carrousel « Les meilleurs produits » ----- */
 .carousel {
   margin-top: 32px;
@@ -170,6 +175,18 @@
 }
 
 /* ----- Petits écrans (voir App.css) ----- */
+/* Écran moyen (ex. écran de PC à la verticale) : le bandeau passe au-dessus,
+   les 3 cartes gardent toute la largeur pour que les prix tiennent */
+@media (max-width: 1200px) {
+  .promo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .promo-banner {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1000px) {
   /* Bandeau sur toute la largeur, puis les cartes par 2 */
   .promo-grid {

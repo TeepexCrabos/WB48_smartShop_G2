@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router";
 import ConfigImage from "./ConfigImage.tsx";
 import { USAGE_LABELS, type ConfigResume } from "../data/types.ts";
@@ -10,15 +10,21 @@ interface ProductCardProps {
   // Contenu ajouté en bas de la carte (ex. les boutons panier et liste de souhaits
   // sur la page Articles). Rien n'est ajouté s'il est absent, comme sur l'accueil.
   children?: ReactNode;
+  // Rang de la carte dans sa liste (0, 1, 2...) : les cartes apparaissent l'une après
+  // l'autre, en fondu (voir .card-appear dans App.css)
+  index?: number;
 }
 
-// Miniature d'un PC : uniquement les informations envoyées par le back (ConfigResumeDto)
-export default function ProductCard({ config, children }: ProductCardProps) {
+// Miniature d'un PC : uniquement les informations envoyées par le back (ConfigResumeDto).
+// Toute la carte mène à la fiche détaillée (voir .product-card-link dans ProductCard.css),
+// sauf ses boutons (panier, liste de souhaits).
+export default function ProductCard({ config, children, index = 0 }: ProductCardProps) {
   // Pastille en haut à gauche : la réduction, si le PC est en promotion
   const badgeText = discountLabel(config);
 
   return (
-    <article className="product-card">
+    // --card-index : rang de la carte, lu par le CSS pour retarder son apparition
+    <article className="product-card card-appear" style={{ "--card-index": index } as CSSProperties}>
       <div className="product-card-image">
         {badgeText && <span className="product-card-badge">{badgeText}</span>}
         {/* Règle RG16 : une pièce n'est plus disponible */}
@@ -46,8 +52,9 @@ export default function ProductCard({ config, children }: ProductCardProps) {
             <span />
           )}
 
-          <span>
-            {/* Prix normal barré, seulement si une promotion est en cours */}
+          {/* Prix normal barré au-dessus, seulement si une promotion est en cours :
+              sur deux lignes, le prix tient même dans une carte étroite */}
+          <span className="product-card-prices">
             {config.prixRemise !== null && (
               <s className="product-card-old-price">{formatPrice(config.prixTotal)}</s>
             )}
@@ -57,7 +64,8 @@ export default function ProductCard({ config, children }: ProductCardProps) {
           </span>
         </div>
 
-        <Link to={`/articles/${config.id}/`} className="link-arrow">
+        {/* Ce lien couvre toute la carte (product-card-link) : un clic n'importe où ouvre la fiche */}
+        <Link to={`/articles/${config.id}/`} className="link-arrow product-card-link">
           Voir la fiche <span className="arrow">→</span>
         </Link>
 

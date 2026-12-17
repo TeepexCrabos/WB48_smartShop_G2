@@ -63,8 +63,8 @@ export default function CartPage({ lists }: CartPageProps) {
         {/* À gauche : les PC ; à droite : le récapitulatif */}
         <div className="cart-layout">
           <div className="list-items">
-            {cart.lignes.map((config) => (
-              <ProductRow key={config.id} config={config}>
+            {cart.lignes.map((config, index) => (
+              <ProductRow key={config.id} config={config} index={index}>
                 <button
                   className="button button-secondary button-small"
                   onClick={() => removeFromCart(config.id)}

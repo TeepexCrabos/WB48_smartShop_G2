@@ -24,8 +24,8 @@ export default function ChatMessages({ messages }: ChatMessagesProps) {
             <p className="chat-bubble">{message.text}</p>
             {message.configs && message.configs.length > 0 && (
               <div className="chat-products">
-                {message.configs.map((config) => (
-                  <ProductCard key={config.id} config={config} />
+                {message.configs.map((config, rank) => (
+                  <ProductCard key={config.id} config={config} index={rank} />
                 ))}
               </div>
             )}
