@@ -5,6 +5,9 @@ But : la démo ne doit pas tomber à l'eau si l'IA est lente ou si une machine l
 
 ## 1. Lancer l'application
 
+**Démo du 18/12 avec Ollama sur la VM de l'école : ne pas suivre cette section, suivre la section 3 bis**
+(base dans Docker, back dans IntelliJ, front avec `npm run dev`). La commande ci-dessous sert quand Ollama tourne sur le PC.
+
 Depuis la racine du projet, Docker Desktop démarré :
 
 ```bash
@@ -97,7 +100,7 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
    - lecture de la question : 30 jetons en 0,2 s ;
    - écriture de la réponse : **2,6 jetons/s**, soit 117 s pour 300 jetons avec `think: false` ;
    - avec la réflexion de qwen3 activée (par défaut), la réponse dépasse 5 minutes.
-   Machine trop lente pour la démo avec qwen3:4b. Piste : la VM disponible (mesure à faire), ou qwen3:1.7b.
+   Machine trop lente pour la démo avec qwen3:4b. **Décision du 17/12 : Ollama sur la VM avec gemma3:4b, voir la section 3 bis.**
 3. Si c'est trop lent : fermer les autres applications (navigateurs, IntelliJ si tout tourne dans Docker),
    brancher le PC sur secteur, et compter sur le streaming et l'indicateur « SmartShop réfléchit… » côté front.
 
@@ -112,10 +115,19 @@ Sans carte graphique, c'est la **longueur de la réponse** qui coûte cher, pas 
 ## 3 bis. Ollama sur la VM de l'école (démo du 18/12)
 
 Le site tourne sur le PC de démo ; seul Ollama tourne sur la VM (Debian 13, 16 vCPU, 11 Go, sans GPU),
-joint par un tunnel SSH. Le back ne change pas : il appelle toujours `localhost:11435`.
-**Ne jamais toucher au conteneur `wb48` (le jeu de la classe) ni lancer de `docker … prune`.**
+joint par un tunnel SSH. Le code du back ne change pas : lancé **dans IntelliJ**, il appelle `localhost:11435`, et le tunnel
+envoie ce port vers la VM.
+
+**⚠️ La VM ne marche pas avec `docker compose --profile app`.** Dans Docker, le back n'appelle pas `localhost:11435`
+mais `http://ollama:11434`, c'est-à-dire l'Ollama **du PC** (dans un conteneur, `localhost` désigne le conteneur lui-même).
+Et Compose voudrait relancer l'Ollama du PC sur le port 11435, déjà pris par le tunnel (« port is already allocated »).
+Avec la VM, on lance donc **seulement la base dans Docker**, le back dans IntelliJ et le front avec `npm run dev`
+(commandes plus bas, « Sur le PC de démo »).
+
+**Ne jamais toucher aux conteneurs de la classe déjà présents sur la VM ni lancer de `docker … prune`** :
+on ne manipule que `smartshop-ollama`, en le nommant.
 **Piège** : le conteneur Ollama du PC et celui de la VM s'appellent tous les deux `smartshop-ollama`. Avant chaque commande
-`docker`, regarder l'invite : `PS C:\…>` = PC, `user@debian13:~$` = VM (le 17/12, un `docker stop` tapé sur la VM l'a arrêtée).
+`docker`, regarder l'invite : `PS C:\…>` = PC, `…@…:~$` = VM (le 17/12, un `docker stop` tapé sur la VM l'a arrêtée).
 
 **Sur la VM**, le conteneur (déjà créé le 17/12, il redémarre tout seul) :
 ```bash
@@ -153,11 +165,22 @@ done
 
 **Sur le PC de démo** (ssh.exe est fourni avec Windows) :
 ```powershell
-docker stop smartshop-ollama                       # libère le port 11435 de l'Ollama local
-ssh -N -L 11435:127.0.0.1:11434 user@172.16.131.211 # laisser la fenêtre ouverte pendant la démo
-Invoke-RestMethod http://localhost:11435/api/tags  # dans une autre fenêtre : doit lister les modèles de la VM
+# Fenêtre 1 : arrêter l'Ollama du PC (libère le port 11435), puis lancer la base SEULE
+docker compose stop ollama
+docker compose up -d postgres      # pas "docker compose up -d" tout court : il relancerait l'Ollama du PC
+
+# Fenêtre 2 : le tunnel vers la VM (laisser la fenêtre ouverte pendant toute la démo)
+ssh -N -L 11435:127.0.0.1:11434 <utilisateur>@<ip-de-la-VM>
+
+# Fenêtre 1 : vérifier que le tunnel répond (doit lister gemma3:4b et nomic-embed-text)
+curl.exe --noproxy "*" http://localhost:11435/api/tags
 ```
-L'adresse de la VM est attribuée automatiquement : la vérifier le matin (`ip -4 addr` sur la VM).
+Puis lancer `SmartshopApplication` dans IntelliJ (le préchauffage charge gemma3:4b sur la VM),
+et `npm run dev` dans `frontend/` : le site est sur http://localhost:5173.
+- `<utilisateur>` et `<ip-de-la-VM>` : voir la note de l'équipe (le dépôt est public, on n'y écrit pas les accès de l'école).
+  L'adresse est attribuée automatiquement : la vérifier le matin (`ip -4 addr` sur la VM).
+- `--noproxy "*"` : le PC de l'école a une variable `http_proxy`, et sans cette option curl envoie même `localhost`
+  au proxy (erreur `SEC_E_INVALID_TOKEN`). Java ne lit pas cette variable : le back n'est pas concerné.
 
 **Après la démo, sur la VM** (supprimer seulement ce qu'on a créé) :
 ```bash
