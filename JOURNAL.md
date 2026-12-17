@@ -64,7 +64,7 @@
 ### À faire
 - Fait le 17/12 : Ollama sur la VM de l'école (13 à 17 jetons/s avec 12 fils), modèle de chat gemma3:4b (voir `docs/demo.md`, section 3 bis).
 - Fait le 17/12 : démo tout dans Docker avec la VM : tunnel SSH sur le port 11436 et `OLLAMA_URL=http://host.docker.internal:11436` avant `docker compose up` (revue de CRABOS sur la PR 20).
-- Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
+- Fait le 17/12 : première réponse du bot mesurée avec la VM : 19 s à froid, puis 7 s, « Gamer 1440p » 5 fois sur 5 (`PropositionOllamaTest`).
 - Enregistrer la vidéo de secours du scénario complet.
 
 ## Lot 3 : RAG (17 décembre 2026)
@@ -134,7 +134,7 @@
 - Toutes les routes acceptent le `/` final (il manquait sur `/api/admin`). Vérifié par `RoutesTests`.
 
 ### À faire
-- MICUCCI : écrire la conversation dans le bean `ChatMemory` depuis `/api/chat/`, avec le même `conversationId`. Sans cela, `/proposer/` répond toujours 400.
+- ~~MICUCCI : écrire la conversation dans le bean `ChatMemory` depuis `/api/chat/`~~ : fait (voir plus bas).
 - Si JOUAN change de modèle de chat : relancer `PropositionOllamaTest`.
 - Le premier chargement du modèle a pris 19 minutes sur un PC presque à court de mémoire : le charger avant la démo.
 
@@ -149,3 +149,30 @@
 
 ### À faire
 - Front : afficher « à retirer pour valider » sur une ligne `incomplete`. Son prix compte dans le total du panier, et elle bloque la validation.
+
+## Lot 3 : analyse d'une configuration décrite par le client (17 décembre 2026)
+
+### Fait
+- `POST /api/chat/analyser/` (public) : `{ conversationId }` → `{ problemes, manquantes, nonVerifiables, configurations, explication }`. 400 si la conversation est vide ou inconnue. Exemple : `backend/api-chat.http`.
+- Le modèle relève les pièces citées, Java les retrouve dans le catalogue, puis applique R1 à R8 (`verifierPartielle`). Dans le doute, la pièce est « non vérifiable ».
+- Corrections de la revue de la PR 25 : marque seule non vérifiable, chipset seul = socket seulement (R1), pas de relance du modèle pendant une analyse.
+- Messages de compatibilité : numéro de la règle devant, et sockets nommés dans R1 (visible aussi dans l'administration).
+- `AppelModele` : appel au modèle avec délai, partagé par la proposition et l'analyse.
+- Vérifié sur PostgreSQL 17, sans Ollama : suite complète, 149 tests passent (2 tests Ollama ignorés).
+
+### À faire
+- Relancer `PropositionOllamaTest` (JOUAN) : l'appel au modèle est passé dans `AppelModele`.
+- Essayer avec le vrai modèle sur la VM : « J'ai un Ryzen 7 7800X3D, une carte mère B760 et 16 Go de DDR5 ».
+- MOHR : encadré « Ce que j'ai vérifié » dans le chat.
+
+## Lot 3 : conversation du chatbot (17 décembre 2026)
+
+### Fait
+- `POST /api/chat/` (public) : `{ conversationId, mode, message }`, mode GUIDE ou LIBRE, réponse au fil de l'eau (`text/event-stream`). Exemple : `backend/api-chat.http`.
+- Même mémoire (`ChatMemory`, 20 messages) et même RAG pour les deux modes ; seul le prompt change (`guide.st`, `libre.st`).
+- Corrections de la revue de la PR 26 : repères de fin, message mémorisé avec sa réponse seulement, tailles limitées (100 et 2 000 caractères), tests `ChatTests` sans Ollama.
+
+### À faire
+- KAMAL ou MOHR : brancher la page ChatBot. Enlever `[RECHERCHE]` ou `[ANALYSE]` du texte, puis appeler `/proposer/` ou `/analyser/`.
+  Lecture du flux : enlever un seul espace après `data:` (pas de `trim()`), joindre par un retour à la ligne les lignes `data:` d'un même évènement. Si la route répond 500, afficher « Le conseiller est indisponible, réessayez dans un instant ».
+- Essayer avec le vrai modèle (repères, une question à la fois) et noter le temps de réponse moyen dans `CHOIX.md`.
