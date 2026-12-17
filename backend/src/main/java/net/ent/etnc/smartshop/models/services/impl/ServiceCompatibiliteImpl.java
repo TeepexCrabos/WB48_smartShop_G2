@@ -133,7 +133,9 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && !processeur.getSocket().equals(carteMere.getSocket())) {
 
             erreurs.add(
-                "Le socket du processeur n'est pas compatible avec celui de la carte mère."
+                "R1 : Le socket " + processeur.getSocket().getLibelle()
+                    + " du processeur ne correspond pas au socket " + carteMere.getSocket().getLibelle()
+                    + " de la carte mère."
             );
         }
     }
@@ -161,7 +163,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
 
             if (memoire.getTypeMemoire() != carteMere.getTypeMemoire()) {
                 erreurs.add(
-                    "Le type de mémoire RAM n'est pas compatible avec la carte mère."
+                    "R2 : Le type de mémoire RAM n'est pas compatible avec la carte mère."
                 );
             }
         }
@@ -176,7 +178,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
 
             if (!supporte) {
                 erreurs.add(
-                    "Le processeur ne prend pas en charge le type de mémoire RAM sélectionné."
+                    "R2 : Le processeur ne prend pas en charge le type de mémoire RAM sélectionné."
                 );
             }
         }
@@ -188,7 +190,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && memoire.getNbBarrettes() > carteMere.getNbSlotsRam()) {
 
             erreurs.add(
-                "Le nombre de barrettes RAM dépasse le nombre d'emplacements disponibles sur la carte mère."
+                "R3 : Le nombre de barrettes RAM dépasse le nombre d'emplacements disponibles sur la carte mère."
             );
         }
 
@@ -199,7 +201,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && memoire.getCapaciteTotaleGo() > carteMere.getRamMaxGo()) {
 
             erreurs.add(
-                "La capacité totale de mémoire RAM dépasse la capacité maximale supportée par la carte mère."
+                "R3 : La capacité totale de mémoire RAM dépasse la capacité maximale supportée par la carte mère."
             );
         }
     }
@@ -227,7 +229,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && formatCarteMere.ordinal() > formatMax.ordinal()) {
 
             erreurs.add(
-                "Le format de la carte mère est trop grand pour le boîtier."
+                "R4 : Le format de la carte mère est trop grand pour le boîtier."
             );
         }
     }
@@ -253,7 +255,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             > boitier.getLongueurGpuMaxMm()) {
 
             erreurs.add(
-                "La carte graphique est trop longue pour le boîtier."
+                "R5 : La carte graphique est trop longue pour le boîtier."
             );
         }
     }
@@ -276,7 +278,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && !processeur.isGraphiqueIntegre()) {
 
             erreurs.add(
-                "Aucune carte graphique dédiée n'est présente et le processeur ne possède pas de circuit graphique intégré."
+                "R6 : Aucune carte graphique dédiée n'est présente et le processeur ne possède pas de circuit graphique intégré."
             );
         }
     }
@@ -323,7 +325,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
 
         if (puissanceDisponible.compareTo(puissanceMinimum) < 0) {
             erreurs.add(
-                "La puissance de l'alimentation est insuffisante par rapport à la consommation estimée des composants."
+                "R7 : La puissance de l'alimentation est insuffisante par rapport à la consommation estimée des composants."
             );
         }
 
@@ -333,7 +335,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && alimentation.getPuissanceW() < gpu.getAlimRecommandeeW()) {
 
             erreurs.add(
-                "La puissance de l'alimentation est inférieure à celle recommandée pour la carte graphique."
+                "R7 : La puissance de l'alimentation est inférieure à celle recommandée pour la carte graphique."
             );
         }
     }
@@ -377,7 +379,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
             && !refroidissement.getSockets().contains(processeur.getSocket())) {
 
             erreurs.add(
-                "Le système de refroidissement n'est pas compatible avec le socket du processeur."
+                "R8 : Le système de refroidissement n'est pas compatible avec le socket du processeur."
             );
         }
 
@@ -400,7 +402,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
                 > boitier.getHauteurVentiradMaxMm()) {
 
                 erreurs.add(
-                    "La hauteur du ventirad dépasse la hauteur maximale acceptée par le boîtier."
+                    "R8 : La hauteur du ventirad dépasse la hauteur maximale acceptée par le boîtier."
                 );
             }
         }
@@ -414,7 +416,7 @@ public class ServiceCompatibiliteImpl implements ServiceCompatibilite {
                 > boitier.getRadiateurMaxMm()) {
 
                 erreurs.add(
-                    "La taille du radiateur dépasse celle acceptée par le boîtier."
+                    "R8 : La taille du radiateur dépasse celle acceptée par le boîtier."
                 );
             }
         }

@@ -64,7 +64,7 @@
 ### À faire
 - Fait le 17/12 : Ollama sur la VM de l'école (13 à 17 jetons/s avec 12 fils), modèle de chat gemma3:4b (voir `docs/demo.md`, section 3 bis).
 - Fait le 17/12 : démo tout dans Docker avec la VM : tunnel SSH sur le port 11436 et `OLLAMA_URL=http://host.docker.internal:11436` avant `docker compose up` (revue de CRABOS sur la PR 20).
-- Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
+- Fait le 17/12 : première réponse du bot mesurée avec la VM : 19 s à froid, puis 7 s, « Gamer 1440p » 5 fois sur 5 (`PropositionOllamaTest`).
 - Enregistrer la vidéo de secours du scénario complet.
 
 ## Lot 3 : RAG (17 décembre 2026)
@@ -92,6 +92,14 @@
 
 ### À faire
 - ~~Brancher le service de compatibilité R1 à R8 de MICUCCI~~ : fait (voir plus bas).
+
+## Lot 2 : liste de souhaits et historique des commandes (17 décembre 2026)
+
+### Fait
+- `GET /api/liste-souhaits/`, `POST` et `DELETE /api/liste-souhaits/{idConfiguration}/` : sans doublon, 409 si la configuration est incomplète, triée par nom. Une configuration supprimée par l'admin n'apparaît plus.
+- `GET /api/commandes/` : commandes validées du client, avec les prix payés.
+- `retirerConfigurations` : à appeler par la validation du panier (RG22).
+- `ListeSouhaitTests` : routes et sécurité (401 sans jeton, un client ne voit pas la liste d'un autre, l'admin passe).
 
 ## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
 
@@ -129,3 +137,30 @@
 - MICUCCI : écrire la conversation dans le bean `ChatMemory` depuis `/api/chat/`, avec le même `conversationId`. Sans cela, `/proposer/` répond toujours 400.
 - Si JOUAN change de modèle de chat : relancer `PropositionOllamaTest`.
 - Le premier chargement du modèle a pris 19 minutes sur un PC presque à court de mémoire : le charger avant la démo.
+
+## Lot 2 : panier et validation de commande (17 décembre 2026)
+
+### Fait
+- `GET /api/panier/`, `POST` et `DELETE /api/panier/{idConfiguration}/`, `POST /api/panier/valider/` (CLIENT et ADMIN, client lu dans le jeton). Exemples : `backend/api-panier.http`.
+- Validation en une seule transaction : prix figés, statut VALIDEE, date, configurations retirées de la liste de souhaits (`retirerConfigurations` de MICUCCI).
+- 409 avec un message : panier vide, configuration incomplète ou retirée du catalogue.
+- `PanierTests` : parcours complet, un seul panier, prix figé, annulation complète si une étape échoue, double clic sur Valider et sur Ajouter (revue de la PR 23).
+- Essai sur l'application lancée : les 7 requêtes de `backend/api-panier.http` répondent 200.
+
+### À faire
+- Front : afficher « à retirer pour valider » sur une ligne `incomplete`. Son prix compte dans le total du panier, et elle bloque la validation.
+
+## Lot 3 : analyse d'une configuration décrite par le client (17 décembre 2026)
+
+### Fait
+- `POST /api/chat/analyser/` (public) : `{ conversationId }` → `{ problemes, manquantes, nonVerifiables, configurations, explication }`. 400 si la conversation est vide ou inconnue. Exemple : `backend/api-chat.http`.
+- Le modèle relève les pièces citées, Java les retrouve dans le catalogue, puis applique R1 à R8 (`verifierPartielle`). Dans le doute, la pièce est « non vérifiable ».
+- Corrections de la revue de la PR 25 : marque seule non vérifiable, chipset seul = socket seulement (R1), pas de relance du modèle pendant une analyse.
+- Messages de compatibilité : numéro de la règle devant, et sockets nommés dans R1 (visible aussi dans l'administration).
+- `AppelModele` : appel au modèle avec délai, partagé par la proposition et l'analyse.
+- Vérifié sur PostgreSQL 17, sans Ollama : suite complète, 149 tests passent (2 tests Ollama ignorés).
+
+### À faire
+- Relancer `PropositionOllamaTest` (JOUAN) : l'appel au modèle est passé dans `AppelModele`.
+- Essayer avec le vrai modèle sur la VM : « J'ai un Ryzen 7 7800X3D, une carte mère B760 et 16 Go de DDR5 ».
+- MOHR : encadré « Ce que j'ai vérifié » dans le chat.

@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 /**
- * Corps de POST /api/chat/proposer/.
+ * Corps de POST /api/chat/proposer/ et de POST /api/chat/analyser/.
  */
 @Getter
 @Setter

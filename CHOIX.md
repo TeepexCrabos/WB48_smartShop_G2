@@ -37,6 +37,15 @@ c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans
 | Catalogue de test écrit en Java dans `InitData`, et non lu dans `donnees/catalogue.json` | `init/InitData` | Le compilateur vérifie les noms de champs et les types ; pas de lecteur JSON à écrire. `catalogue.json` n'a jamais été poussé. Le calcul R7 de chaque config est en commentaire. |
 | Un seul DTO `PieceAdminDto` pour les 8 types de pièces | `dtos/admin`, `AdminDtoAssembler` | Un seul formulaire côté front, qui affiche les champs du type choisi. Les champs du type sont contrôlés par l'assembleur (400 avec un message clair). Le type ne change pas après la création (héritage JOINED). |
 
+## Lot 2 : liste de souhaits et historique des commandes
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| `ListeSouhait` et `ListeSouhaitId` écrits à la main | `models/entities` | Clé composée (client + configuration) du MLD : le modèle « Entite REST DTO ETNC » ne la gère pas. Elle empêche les doublons (RG17). |
+| Pas d'assembleur pour `CommandeDto` | `ServiceCommandeImpl` | Lecture seule et peu de champs : la conversion tient dans le service. |
+| 404 et 409 avec `ResponseStatusException` | `ServiceListeSouhaitImpl`, `ServiceCommandeImpl` | `ServiceException` répondrait 400, alors que la carte demande 409 pour une configuration incomplète. |
+| Liste triée par nom de configuration | `ListeSouhaitRepository` | Sans tri, l'ordre peut changer d'un appel à l'autre. Le MLD n'a pas de date d'ajout. |
+
 ## Lot 2 : sécurité et inscription
 
 Fichiers du kit modifiés, comme demandé par la carte Trello « Back : sécurité JWT, rôles CLIENT et ADMIN, inscription » :
@@ -88,6 +97,29 @@ Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socl
 | Délai maximum de 2 minutes (`app.ia.proposition.delai-max`) | `ModeleProposition` | Sur un PC lent, le client attendrait sans fin. Au-delà, ou si Ollama est arrêté, le back propose lui-même une configuration, sans relancer le modèle. |
 | Controller dans `models/ia` | `ControllerProposition` | Tout le code de l'IA est dans ce paquet, à part du socle. |
 
+## Lot 3 : analyse d'une configuration décrite
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Le modèle recopie des noms, Java cherche et vérifie | `models/ia/ServiceAnalyse`, `RapprochementPieces` | Le modèle ne connaît pas notre catalogue. Une référence que le client n'a pas écrite est ignorée. |
+| Rapprochement plus strict que la carte | `RapprochementPieces` | « Un nom contient l'autre » et « 3 lettres d'écart » confondent RX 9070 et RX 9070 XT, ou RM750e et RM850e. Le numéro de modèle doit être identique (processeur, carte graphique), et une faute de frappe n'est acceptée que dans les lettres. |
+| Nom vague, marque seule ou plusieurs pièces possibles : « non vérifiable » | `RapprochementPieces` | « 16 Go de DDR5 » ou « une alim Seasonic » : choisir serait deviner, même si le catalogue n'a qu'une pièce de la marque (revue de la PR 25). |
+| Carte mère citée par son seul chipset (« B760 ») : seul le socket est retenu | `RapprochementPieces` (`parChipset`) | Le chipset donne le socket, donc R1 est sûre. Mais une B760 existe en DDR4 et en DDR5, et dans plusieurs formats : R2 à R4 ne sont pas vérifiées, et l'explication dit « socket seulement » (revue de la PR 25). |
+| Pas de relance du modèle pendant une analyse | `ServiceAnalyse`, `ServiceProposition` | Deux appels de 2 minutes au maximum, sous les 5 minutes de `docker/nginx.conf`. Avec la relance de `/proposer/`, le client pourrait recevoir une erreur 504. |
+| Carte graphique « manquante » seulement si le processeur n'a pas de graphique intégré | `ServiceAnalyse` | Elle est facultative (RG11, R6). |
+| Ollama en panne : réponse 200 qui dit que rien n'a été vérifié | `ServiceAnalyse` | Des listes vides seules feraient croire que tout est compatible. Le modèle n'est pas rappelé : le client n'attend pas deux fois le délai. |
+
 ## Routes avec un « / » final
 
 Toutes les routes acceptent l'adresse avec et sans `/` final, comme celles du kit (`{"/login", "/login/"}`). L'adresse à utiliser est celle avec `/`. `RoutesTests` échoue si une nouvelle route oublie la règle.
+
+## Lot 2 : panier et validation de commande
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Index unique partiel écrit dans l'entité, colonne entre parenthèses | `models/entities/Commande` | Un seul panier par client (RG18), garanti par la base. Les tables sont recréées à chaque démarrage : un script SQL à part serait perdu. Sans les parenthèses, Hibernate écrit une contrainte, que PostgreSQL refuse avec `where`. |
+| Verrou sur le panier pendant une modification | `models/repository/CommandeRepository` (`verrouillerPanier`) | Double clic ou deux onglets : la deuxième demande attend la première. Sans lui, une ligne sans prix pourrait entrer dans une commande en cours de validation. |
+| Panier créé par une requête SQL `insert ... on conflict do nothing` | `CommandeRepository` (`creerPanierSiAbsent`) | Au premier ajout, il n'y a pas encore de panier à verrouiller : sans cela, un double clic recevait un 409 incompréhensible (revue de la PR 23). |
+| Ajouter et retirer renvoient le panier à jour (200) | `ControllerPanier` | Le front affiche le nouveau total sans deuxième appel. |
+| Configuration retirée du catalogue : marquée `incomplete` dans le panier, validation refusée (409) | `ServicePanierImpl` | Cas non prévu par la carte : on ne vend pas ce qui n'est plus au catalogue. |
+| 404 et 409 avec `ResponseStatusException` | `ServicePanierImpl` | Comme la liste de souhaits de MICUCCI. `ServiceException` répondrait 400. |

@@ -5,8 +5,9 @@ But : la démo ne doit pas tomber à l'eau si l'IA est lente ou si une machine l
 
 ## 1. Lancer l'application
 
-**Démo du 18/12 avec Ollama sur la VM de l'école : ouvrir d'abord le tunnel et régler `OLLAMA_URL`
-(section 3 bis, « Sur le PC de démo »).** Sans ce réglage, la commande ci-dessous utilise l'Ollama du PC.
+**Démo du 18/12 avec Ollama sur la VM de l'école : NE PAS lancer la commande ci-dessous.** Suivre la section 3 bis,
+« Sur le PC de démo » (tunnel, `OLLAMA_URL`, puis lancement avec `--no-deps`, sans l'Ollama du PC).
+La commande ci-dessous démarre aussi l'Ollama du PC et télécharge ses modèles (3,6 Go).
 
 Depuis la racine du projet, Docker Desktop démarré :
 
@@ -57,6 +58,7 @@ Vérifier que les modèles sont bien en mémoire :
 ```bash
 docker exec smartshop-ollama ollama ps
 ```
+**Avec la VM (démo du 18/12)** : cette commande regarde l'Ollama du PC. Voir la section 3 bis (`/api/ps` sur le port 11436).
 
 La colonne `UNTIL` dit jusqu'à quand le modèle reste chargé, la colonne `PROCESSOR` dit s'il tourne sur CPU ou GPU.
 
@@ -82,6 +84,8 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
 
 1. **Mémoire** : 16 Go minimum. Dans Docker Desktop, Settings > Resources : donner au moins 8 Go à Docker.
    Pendant que le bot répond, `docker stats` montre la mémoire prise par `smartshop-ollama`.
+   **Avec la VM (démo du 18/12)** : lancer `docker stats smartshop-ollama` dans une session SSH sur la VM
+   (celui du PC reste au repos).
 2. **Temps de réponse** : une fois le back démarré et préchauffé, mesurer une vraie réponse, avec le même contexte
    que le chatbot (8192). Dans PowerShell :
 
@@ -90,10 +94,17 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
    $r = Invoke-RestMethod -Method Post -Uri http://localhost:11435/api/generate -ContentType 'application/json' -Body $corps
    "{0:N1} s au total, dont {1:N1} s de chargement du modèle" -f ($r.total_duration/1e9), ($r.load_duration/1e9)
    ```
+   **Avec la VM (démo du 18/12)** : port 11436 au lieu de 11435, voir la section 3 bis.
 
    Si le préchauffage a marché, le temps de chargement est proche de 0.
    **Objectif de la carte : première réponse du bot en moins de 30 secondes.**
-   Noter ici le résultat : machine ........ , mémoire ........ , temps ........ s.
+   Résultat : machine VM de l'école (gemma3:4b, 12 fils), temps 19 s à froid puis 7 s.
+   **Résultat du 17/12 avec la VM** (gemma3:4b, 12 fils, test `PropositionOllamaTest` lancé depuis le PC par le tunnel 11436) :
+   « jouer en 1440p avec 1 500 € », **5 fois sur 5 « Gamer 1440p »**, en **19 s** la 1re fois (modèle pas encore préchauffé
+   dans ce test) puis **7 s** les 4 suivantes. Objectif des 30 s tenu.
+   Pour relancer ce test dans IntelliJ : variables d'environnement `TEST_IA=true;SPRING_AI_OLLAMA_BASE_URL=http://localhost:11436`.
+   Avant : tunnel ouvert (section 3 bis, fenêtre 1) et `docker compose up -d --wait postgres`. Vérifier que le test affiche
+   5 fois « Proposition en … s » : s'il est gris (ignoré), Ollama n'a pas répondu, ce n'est pas un succès.
 
    **Premières mesures (17/12, PC de JOUAN : i3-9100 4 cœurs, 7,6 Go pour Docker, sans GPU utilisé)** :
    - chargement de qwen3:4b en mémoire : environ 15 s (3,9 Go avec `num_ctx` 8192) ;
@@ -171,16 +182,24 @@ ssh -N -L 11436:127.0.0.1:11434 <utilisateur>@<ip-de-la-VM>
 # Fenêtre 2, dans le dossier du projet : vérifier le tunnel (doit lister gemma3:4b et nomic-embed-text)
 curl.exe --noproxy "*" http://localhost:11436/api/tags
 
-# Fenêtre 2 : le back appellera la VM, puis tout démarre comme d'habitude
+# Fenêtre 2 : le back appellera la VM ; on démarre la base, puis le back et le front SANS l'Ollama du PC
 $env:OLLAMA_URL = "http://host.docker.internal:11436"
-docker compose --profile app up -d
-docker compose logs -f backend     # attendre « Préchauffage d'Ollama terminé »
+docker compose up -d --wait postgres     # --wait : rend la main quand la base est prête
+docker compose --profile app up -d --build --no-deps backend frontend
+docker compose logs -f backend     # attendre « RAG : 25 morceaux chargés » et « Préchauffage d'Ollama terminé »
 ```
+- `--build` : reconstruit le back et le front après le dernier `git pull`. **Sans Internet** : construire une fois avant
+  (avec Internet), puis lancer la même commande **sans `--build`**. `--build` ne touche que les services nommés, donc pas Ollama.
+- `--no-deps` : ne démarre pas `ollama` ni `ollama-init` sur le PC (ni l'attente de la base : d'où le `--wait`
+  au-dessus). Sans lui, `ollama-init` télécharge les modèles sur le PC (3,6 Go) alors qu'ils ne servent pas : le 17/12, ce téléchargement a rempli le disque C: et bloqué Docker.
+  Testé le 17/12 (back dans Docker, Ollama sur la VM) : préchauffage de gemma3:4b en 8 s, nomic en 1 s, RAG chargé en 16 s.
 - `$env:OLLAMA_URL` ne vaut que pour **cette fenêtre PowerShell** : relancer `up` depuis une autre fenêtre
   repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
-- **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (qui tourne toujours sur 11435) :
-  mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et lancer `ollama ps`
-  **sur la VM** : `docker exec -e OLLAMA_HOST=127.0.0.1:11434 smartshop-ollama ollama ps`.
+- **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (port 11435, s'il tourne) :
+  mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et
+  regarder les modèles chargés **sur la VM**, par le tunnel, depuis la fenêtre 2 du PC (sans `docker`, pour ne pas viser
+  le conteneur du PC qui porte le même nom) : `curl.exe --noproxy "*" http://localhost:11436/api/ps`
+  (liste les modèles chargés et leur `expires_at`, comme la colonne `UNTIL` d'`ollama ps`).
 - Le back lancé **dans IntelliJ** (pour développer) appelle `localhost:11435` par défaut : garder le tunnel 11436 et ajouter
   `SPRING_AI_OLLAMA_BASE_URL=http://localhost:11436` dans les variables d'environnement de la configuration de lancement.
 - `<utilisateur>` et `<ip-de-la-VM>` : voir la note de l'équipe (le dépôt est public, on n'y écrit pas les accès de l'école).
