@@ -38,3 +38,15 @@
 
 ### À tester
 - Profil « app » complet : impossible tant que le front n'a pas de `package.json`.
+
+## Lot 1 : données de test (17 décembre 2026)
+
+### Fait
+- `InitData` : 20 marques, 4 sockets, 42 pièces réelles, 8 configurations conformes R1 à R8 (au moins une par usage), 3 promotions dont une terminée.
+- Comptes `client@smartshop.fr` (sans commande) et `client1..5@smartshop.fr` (mot de passe `client`), 8 commandes validées pour « Meilleures ventes ».
+- `CommandeRepository` : à réutiliser pour le panier.
+- Vérifié sur PostgreSQL 16 : 10 tests, routes de la boutique, connexion des clients.
+
+### À faire
+- Comptes : passer au rôle CLIENT et aux champs nom, prénom, e-mail avec l'inscription.
+- Images des configurations à déposer dans `frontend/public/images/configurations/`.
