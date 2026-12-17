@@ -98,11 +98,13 @@ sont calculés au démarrage. Une promotion qui a commencé ou fini depuis serai
 
    Si le préchauffage a marché, le temps de chargement est proche de 0.
    **Objectif de la carte : première réponse du bot en moins de 30 secondes.**
-   Noter ici le résultat : machine ........ , mémoire ........ , temps ........ s.
+   Résultat : machine VM de l'école (gemma3:4b, 12 fils), temps 19 s à froid puis 7 s.
    **Résultat du 17/12 avec la VM** (gemma3:4b, 12 fils, test `PropositionOllamaTest` lancé depuis le PC par le tunnel 11436) :
    « jouer en 1440p avec 1 500 € », **5 fois sur 5 « Gamer 1440p »**, en **19 s** la 1re fois (modèle pas encore préchauffé
    dans ce test) puis **7 s** les 4 suivantes. Objectif des 30 s tenu.
    Pour relancer ce test dans IntelliJ : variables d'environnement `TEST_IA=true;SPRING_AI_OLLAMA_BASE_URL=http://localhost:11436`.
+   Avant : tunnel ouvert (section 3 bis, fenêtre 1) et `docker compose up -d --wait postgres`. Vérifier que le test affiche
+   5 fois « Proposition en … s » : s'il est gris (ignoré), Ollama n'a pas répondu, ce n'est pas un succès.
 
    **Premières mesures (17/12, PC de JOUAN : i3-9100 4 cœurs, 7,6 Go pour Docker, sans GPU utilisé)** :
    - chargement de qwen3:4b en mémoire : environ 15 s (3,9 Go avec `num_ctx` 8192) ;
