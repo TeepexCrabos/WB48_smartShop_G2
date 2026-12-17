@@ -10,6 +10,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <div className="container">
         <h1 className="section-title">Administration</h1>
         <nav className="admin-tabs">
+          <NavLink to="/admin/pieces/" className="admin-tab">
+            Pièces
+          </NavLink>
           <NavLink to="/admin/commandes/" className="admin-tab">
             Commandes
           </NavLink>

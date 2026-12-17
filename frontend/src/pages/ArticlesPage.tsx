@@ -37,7 +37,7 @@ export default function ArticlesPage({
 
   // Le back compte les pages à partir de 0 : la page 1 du site est la page 0 du back
   const { data, error, loading } = useApi<Page<ConfigResume>>(
-    `/configs?page=${page - 1}&size=${PRODUCTS_PER_PAGE}`,
+    `/configs/?page=${page - 1}&size=${PRODUCTS_PER_PAGE}`,
   );
 
   function changePage(newPage: number) {

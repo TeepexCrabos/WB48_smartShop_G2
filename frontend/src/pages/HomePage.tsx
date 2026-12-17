@@ -9,15 +9,15 @@ import "../styles/Home.css";
 
 // Onglets du carrousel « Les meilleurs produits » : chacun a sa route dans le back
 const TABS = [
-  { label: "Meilleures ventes", path: "/configs/meilleures-ventes?limite=6" },
-  { label: "Mieux notées", path: "/configs/mieux-notees?limite=6" },
+  { label: "Meilleures ventes", path: "/configs/meilleures-ventes/?limite=6" },
+  { label: "Mieux notées", path: "/configs/mieux-notees/?limite=6" },
 ];
 
 // Page d'accueil (route « / »), d'après la maquette Figma validée.
 // Les PC affichés viennent du back : promotions en cours, meilleures ventes, mieux notées.
 export default function HomePage() {
   // Promotions en cours aujourd'hui (3 au maximum sur l'accueil)
-  const promotions = useApi<ConfigResume[]>("/configs/promotions?limite=3");
+  const promotions = useApi<ConfigResume[]>("/configs/promotions/?limite=3");
 
   // Onglet choisi dans « Les meilleurs produits » (0 = Meilleures ventes)
   const [tab, setTab] = useState(0);

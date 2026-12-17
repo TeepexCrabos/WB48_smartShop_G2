@@ -62,7 +62,7 @@ export function useConfigs(ids: number[], cacheKey: string | null = null): Confi
     // Une demande par PC, envoyées en même temps ; Promise.all attend toutes les réponses
     Promise.all(
       idList.map((id) =>
-        api<ConfigDetail>(`/configs/${id}`).catch((error: unknown) => {
+        api<ConfigDetail>(`/configs/${id}/`).catch((error: unknown) => {
           // PC introuvable : on l'ignore ; toute autre erreur arrête le chargement
           if (error instanceof ApiError && error.status === 404) return null;
           throw error;

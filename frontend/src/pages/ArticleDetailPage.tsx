@@ -39,7 +39,7 @@ export default function ArticleDetailPage({
 }: ArticleDetailPageProps) {
   // useParams lit la partie « :id » de l'adresse, par exemple « 3 » dans /articles/3/
   const { id } = useParams();
-  const { data: config, error, loading } = useApi<ConfigDetail>(`/configs/${id}`);
+  const { data: config, error, loading } = useApi<ConfigDetail>(`/configs/${id}/`);
 
   // Identifiant inconnu (404) ou invalide (400, ex. /articles/abc/) : message au lieu d'une page vide
   if (error && (error.status === 404 || error.status === 400)) {

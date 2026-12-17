@@ -14,6 +14,8 @@ import CartPage from "./pages/CartPage.tsx";
 import CheckoutPage from "./pages/CheckoutPage.tsx";
 import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
+import AdminPiecesPage from "./pages/AdminPiecesPage.tsx";
+import AdminPieceFormPage from "./pages/AdminPieceFormPage.tsx";
 import AdminOrdersPage from "./pages/AdminOrdersPage.tsx";
 import AdminUsersPage from "./pages/AdminUsersPage.tsx";
 
@@ -176,7 +178,10 @@ export default function App() {
           />
 
           {/* Réservées aux administrateurs */}
-          <Route path="/admin/" element={adminOnly(<Navigate to="/admin/commandes/" replace />)} />
+          <Route path="/admin/" element={adminOnly(<Navigate to="/admin/pieces/" replace />)} />
+          <Route path="/admin/pieces/" element={adminOnly(<AdminPiecesPage />)} />
+          <Route path="/admin/pieces/nouvelle/" element={adminOnly(<AdminPieceFormPage />)} />
+          <Route path="/admin/pieces/:id/" element={adminOnly(<AdminPieceFormPage />)} />
           <Route path="/admin/commandes/" element={adminOnly(<AdminOrdersPage />)} />
           <Route
             path="/admin/utilisateurs/"

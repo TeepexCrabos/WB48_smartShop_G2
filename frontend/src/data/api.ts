@@ -72,7 +72,7 @@ let refreshing: Promise<string | null> | null = null;
 function refreshToken(): Promise<string | null> {
   if (refreshing === null) {
     refreshing = (async () => {
-      const response = await send("/auth/refresh", "POST", undefined, null);
+      const response = await send("/auth/refresh/", "POST", undefined, null);
       if (response === null || !response.ok) return null;
       const { token } = (await response.json()) as { token: string };
       try {
@@ -91,9 +91,9 @@ function refreshToken(): Promise<string | null> {
 }
 
 // Appelle le back et renvoie la réponse JSON.
-//   path    : adresse après « /api », ex. « /configs/3 »
+//   path    : adresse après « /api », ex. « /configs/3/ »
 //   options : méthode, corps... comme pour fetch ; « body » est un objet, transformé en JSON ici
-// Exemple : const config = await api<ConfigDetail>("/configs/3");
+// Exemple : const config = await api<ConfigDetail>("/configs/3/");
 export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown } = {},
