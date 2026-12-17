@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
+import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -123,5 +125,26 @@ public class SecurityConfig {
     @Bean
     PasswordEncoder passwordEncoder() {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /**
+     * Configure le gestionnaire d'expressions de sécurité pour prendre en compte
+     * la hiérarchie des rôles de l'application.
+     *
+     * <p>Permet notamment à un utilisateur possédant le rôle ADMIN de bénéficier
+     * des autorisations associées au rôle CLIENT, conformément à la hiérarchie
+     * définie dans la configuration de sécurité.</p>
+     *
+     * @param roleHierarchy hiérarchie des rôles définie dans l'application
+     * @return le gestionnaire d'expressions de sécurité configuré
+     *         avec la hiérarchie des rôles
+     */
+    @Bean
+    static MethodSecurityExpressionHandler methodSecurityExpressionHandler(
+        RoleHierarchy roleHierarchy) {
+        DefaultMethodSecurityExpressionHandler handler =
+            new DefaultMethodSecurityExpressionHandler();
+        handler.setRoleHierarchy(roleHierarchy);
+        return handler;
     }
 }
