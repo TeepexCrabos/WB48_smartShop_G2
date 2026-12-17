@@ -64,6 +64,10 @@ app:
       # Nombre de morceaux de texte envoyés au modèle de chat pour une question (classe models/ia/RechercheRag).
       # 6 (carte Trello : 6 à 8) : mieux vaut un morceau de trop qu'une configuration, et son prix, qui manque.
       nb-morceaux: 6
+    proposition:
+      # Temps d'attente maximum de la réponse du modèle (classe models/ia/ModeleProposition). Au-delà, le back propose
+      # lui-même la configuration la plus proche : le client n'attend pas sans fin sur un PC trop lent.
+      delai-max: ${PROPOSITION_DELAI_MAX:120s}
 
 ---
 # Profil "prod" : activé par la variable SPRING_PROFILES_ACTIVE=prod.

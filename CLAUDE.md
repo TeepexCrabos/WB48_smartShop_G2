@@ -24,6 +24,7 @@ Guide : `GUIDE.md` dans `kit-etnc.zip` (sections 0, 3.8, 3.11 et 3.12).
 - `ServiceException` seulement pour les règles métier (réponse 400). Les erreurs techniques remontent telles quelles.
 - Constructeur public pour une entité simple ; une fabrique seulement pour une construction complexe.
 - Suppression logique : un DELETE remplit `date_archive`, `PATCH /{id}/restore` restaure.
+- Routes : toujours avec le `/` final, en acceptant aussi l'adresse sans : `@GetMapping({"/pieces", "/pieces/"})`. Le front appelle l'adresse avec `/`. Vérifié par `RoutesTests`.
 - Droits : `@RoleRequis(Role.X)` (abréviation `rr`). Rôles : CLIENT < ADMIN (le VISITEUR du kit a été renommé CLIENT).
 - Données de départ : `init/InitData`.
 

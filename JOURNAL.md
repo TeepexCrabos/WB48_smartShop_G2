@@ -116,4 +116,16 @@
 - `api-admin.http` : exemple de config incompatible (R1, R2, R6) pour la démo.
 - `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
 
+## Lot 3 : proposition de configurations par l'IA (17 décembre 2026)
 
+### Fait
+- `POST /api/chat/proposer/` (public) : `{ conversationId }` → `{ configurations, explication }`, de 1 à 3 configurations. 400 si la conversation est vide ou inconnue. Exemple : `backend/api-chat.http`.
+- Garde-fou : configuration supprimée, incomplète ou incompatible jamais renvoyée ; une relance si aucun id n'est valable ; sinon la configuration la plus proche, en le disant. Ollama arrêté ou trop lent (2 minutes) : même choix de secours.
+- Scénario « jouer en 1440p avec 1 500 € » avec le vrai `qwen3:4b`, sans carte graphique : « Gamer 1440p » 5 fois sur 5, en 16 à 66 s (`PropositionOllamaTest`, lancé seulement avec `TEST_IA=true`).
+- Piège rencontré : le modèle se répétait dans l'explication jusqu'à couper le JSON (1 essai réussi sur 5). L'explication est limitée à 400 caractères dans le schéma envoyé à Ollama.
+- Toutes les routes acceptent le `/` final (il manquait sur `/api/admin`). Vérifié par `RoutesTests`.
+
+### À faire
+- MICUCCI : écrire la conversation dans le bean `ChatMemory` depuis `/api/chat/`, avec le même `conversationId`. Sans cela, `/proposer/` répond toujours 400.
+- Si JOUAN change de modèle de chat : relancer `PropositionOllamaTest`.
+- Le premier chargement du modèle a pris 19 minutes sur un PC presque à court de mémoire : le charger avant la démo.

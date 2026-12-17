@@ -76,4 +76,18 @@ Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socl
 | `RechercheRag.chercher(question)` au lieu du `QuestionAnswerAdvisor` | `models/ia/RechercheRag` | Point d'entrée pour le chatbot : renvoie les `app.ia.rag.nb-morceaux` (6, carte : 6 à 8) morceaux les plus proches, avec leurs métadonnées (`source`, `titre`, `idConfiguration`). Liste vide (et avertissement) si Ollama ne répond pas, pour éviter une erreur 500. Plus simple à expliquer et à tester qu'un advisor. |
 | Pas de document par pièce (écart à l'étape 2 de la carte) | `models/ia/ChargementRag` | Smart Shop ne vend pas de pièces seules, et chaque pièce utilisée est déjà décrite dans le texte de sa configuration (41 pièces sur 42 ; seul le disque WD Blue 2 To, dans aucune configuration, n'y est pas). |
 | Préfixes `search_document: ` / `search_query: ` ajoutés au calcul des vecteurs | `models/ia/EmbeddingNomic`, `models/ia/RagConfig` | nomic-embed-text a été entraîné avec ces préfixes. Sans eux (test du 17/12), la règle R7 passait derrière les conseils de jeu pour une question sur l'alimentation. Le texte envoyé au modèle de chat ne change pas. |
-| Adresse d'Ollama du back réglable par `OLLAMA_URL` dans le compose | `docker-compose.yml` (service `backend`) | Pour la démo, Ollama tourne sur la VM de l'école (le PC de démo est trop lent) et le back dans Docker l'appelle par le tunnel SSH (`http://host.docker.internal:11436`). Sans la variable, rien ne change : le back appelle l'Ollama du compose. Revue de CRABOS sur la PR 20 ; testé le 17/12. |
+
+## Lot 3 : proposition de configurations
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Le modèle choisit, Java vérifie | `models/ia/ServiceProposition` | Une configuration supprimée, incomplète ou incompatible (R1 à R8) n'est même pas montrée au modèle, et un id inventé est écarté. |
+| Conversation lue dans le bean `ChatMemory` de Spring AI | `ServiceProposition` | Il existe déjà (créé par Spring AI) : la route `/api/chat/` n'a qu'à y écrire avec le même `conversationId`. Déprécié en 2.1, mais c'est l'option B de la carte du lot 1. Si MICUCCI prend la Session API, une seule ligne à changer (`chatMemory.get`). |
+| Prix lus en base, et non dans le RAG | `ServiceProposition` | Le RAG est rempli une fois au démarrage. Il sert à mettre en premier les configurations les plus proches de la demande. |
+| `usage` et `budgetMax` ajoutés à `PropositionIa` | `PropositionIa` | Nécessaires pour trouver la configuration la plus proche si le choix du modèle ne vaut rien. |
+| Délai maximum de 2 minutes (`app.ia.proposition.delai-max`) | `ModeleProposition` | Sur un PC lent, le client attendrait sans fin. Au-delà, ou si Ollama est arrêté, le back propose lui-même une configuration, sans relancer le modèle. |
+| Controller dans `models/ia` | `ControllerProposition` | Tout le code de l'IA est dans ce paquet, à part du socle. |
+
+## Routes avec un « / » final
+
+Toutes les routes acceptent l'adresse avec et sans `/` final, comme celles du kit (`{"/login", "/login/"}`). L'adresse à utiliser est celle avec `/`. `RoutesTests` échoue si une nouvelle route oublie la règle.
