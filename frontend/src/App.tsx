@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import Header from "./components/Header.tsx";
 import type { User } from "./types/User.ts";
 import HomePage from "./pages/HomePage.tsx";
@@ -13,10 +13,10 @@ import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
 
 export default function App() {
-  // Connexion simulée en attendant le back : null = personne n'est connecté.
-  // Pour tester l'affichage « connecté », remplacer null par
-  // { firstName: "Jean", lastName: "Dupont" }.
-  const [user] = useState<User | null>(null);
+  // Client connecté, ou null si personne n'est connecté.
+  // Rempli par la page Connexion (connexion simulée en attendant le back).
+  // Il n'est pas encore sauvegardé : recharger la page déconnecte le client.
+  const [user, setUser] = useState<User | null>(null);
 
   // Panier et liste de souhaits : les identifiants des PC choisis.
   // Gardés ici (dans App) car plusieurs pages et le header en ont besoin.
@@ -38,8 +38,11 @@ export default function App() {
     }
   }
 
-  // Redirection vers la connexion, pour les pages réservées aux clients connectés
-  const toLogin = <Navigate to="/connexion/" replace />;
+  // Redirection vers la connexion, pour les pages réservées aux clients connectés.
+  // « state » garde l'adresse demandée (ex. /panier/) : après la connexion,
+  // le client y est renvoyé.
+  const location = useLocation();
+  const toLogin = <Navigate to="/connexion/" replace state={{ from: location.pathname }} />;
 
   return (
     <>
@@ -80,7 +83,7 @@ export default function App() {
           <Route path="/panier/" element={user ? <CartPage /> : toLogin} />
           <Route path="/panier/achat/" element={user ? <CheckoutPage /> : toLogin} />
 
-          <Route path="/connexion/" element={<LoginPage />} />
+          <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
           <Route path="/inscription/" element={<SignupPage />} />
         </Routes>
       </main>

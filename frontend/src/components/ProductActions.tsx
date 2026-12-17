@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 
 interface ProductActionsProps {
   isLoggedIn: boolean;
@@ -9,7 +9,7 @@ interface ProductActionsProps {
 }
 
 // Les deux options d'un PC : « Ajouter au panier » et « liste de souhaits ».
-// Utilisé sur la page Articles (et plus tard sur la fiche détaillée).
+// Utilisé sur la page Articles et sur la fiche détaillée.
 export default function ProductActions({
   isLoggedIn,
   inCart,
@@ -18,11 +18,18 @@ export default function ProductActions({
   onAddToWishlist,
 }: ProductActionsProps) {
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // Règle métier 1 : sans connexion, les boutons mènent à la page de connexion
+  // Règle métier 1 : sans connexion, les boutons mènent à la page de connexion.
+  // On transmet l'adresse actuelle (ex. « /articles/?page=2 ») dans « state » :
+  // après la connexion, le client reviendra sur cette page.
+  function goToLogin() {
+    navigate("/connexion/", { state: { from: location.pathname + location.search } });
+  }
+
   function handleCartClick() {
     if (!isLoggedIn) {
-      navigate("/connexion/");
+      goToLogin();
       return;
     }
     onAddToCart();
@@ -30,7 +37,7 @@ export default function ProductActions({
 
   function handleWishlistClick() {
     if (!isLoggedIn) {
-      navigate("/connexion/");
+      goToLogin();
       return;
     }
     onAddToWishlist();
