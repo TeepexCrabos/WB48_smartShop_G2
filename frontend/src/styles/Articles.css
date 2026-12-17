@@ -5,10 +5,10 @@
   min-height: calc(100vh - 72px); /* toute la hauteur sous le header */
 }
 
-/* Grille de 4 colonnes ; les lignes se remplissent avec 12 PC par page (4 × 3) */
+/* Grille de 3 colonnes : 6 PC par page sur 2 lignes (3 × 2) */
 .articles-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   margin-top: 32px;
 }
@@ -49,4 +49,17 @@
 .pagination-button:disabled {
   color: var(--color-text-muted-dark);
   cursor: default;
+}
+
+/* ----- Petits écrans (voir App.css) ----- */
+@media (max-width: 1000px) {
+  .articles-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .articles-grid {
+    grid-template-columns: 1fr;
+  }
 }

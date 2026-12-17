@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import type { User } from "../types/User.ts";
+import type { User } from "../data/User.ts";
 import testUser from "../data/testUser.json";
-import { EMAIL_FORMAT } from "../utils/validation.ts";
+import { EMAIL_FORMAT } from "../rules/validation.ts";
 import "../styles/Login.css";
 
 interface LoginPageProps {
@@ -54,7 +54,9 @@ export default function LoginPage({ user, onLogin }: LoginPageProps) {
     if (newEmailError || newPasswordError) return;
 
     // Connexion simulée : à remplacer par l'appel au back (POST /api/auth/login)
-    onLogin(testUser);
+    // Le client de test prend l'e-mail saisi : chaque e-mail a son propre panier.
+    // En minuscules, pour que « Lea@Mail.fr » et « lea@mail.fr » soient le même compte.
+    onLogin({ ...testUser, email: email.trim().toLowerCase() });
 
     // Retour à la page demandée ; « replace » évite de revenir sur la connexion
     // avec le bouton « Précédent » du navigateur

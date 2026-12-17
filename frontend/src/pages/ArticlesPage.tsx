@@ -2,16 +2,16 @@ import { useSearchParams } from "react-router";
 import ProductCard from "../components/ProductCard.tsx";
 import ProductActions from "../components/ProductActions.tsx";
 import Pagination from "../components/Pagination.tsx";
-import type { Product } from "../types/Product.ts";
-import type { User } from "../types/User.ts";
+import type { Product } from "../data/Product.ts";
+import type { User } from "../data/User.ts";
 import productsData from "../data/products.json";
 import "../styles/Articles.css";
 
 // Données de test en attendant le back
 const products: Product[] = productsData;
 
-// 12 PC par page : une grille de 4 colonnes sur 3 lignes
-const PRODUCTS_PER_PAGE = 12;
+// 6 PC par page, comme le back (GET /api/configs?taille=6) : une grille de 3 colonnes sur 2 lignes
+const PRODUCTS_PER_PAGE = 6;
 
 interface ArticlesPageProps {
   user: User | null;

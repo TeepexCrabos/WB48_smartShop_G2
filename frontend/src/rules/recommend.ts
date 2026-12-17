@@ -1,5 +1,5 @@
-import type { Product } from "../types/Product.ts";
-import type { ChatMessage } from "../types/ChatMessage.ts";
+import type { Product } from "../data/Product.ts";
+import type { ChatMessage } from "../data/ChatMessage.ts";
 import { formatPrice } from "./format.ts";
 
 // ============================================================================

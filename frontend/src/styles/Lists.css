@@ -75,3 +75,12 @@
   font-size: 0.8rem;
   text-align: center;
 }
+
+/* ----- Petits écrans (voir App.css) ----- */
+@media (max-width: 1000px) {
+  /* Le récapitulatif passe sous les PC */
+  .cart-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

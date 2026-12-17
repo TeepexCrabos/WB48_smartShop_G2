@@ -196,3 +196,18 @@
   gap: 24px;
   padding-top: 40px;
 }
+
+/* ----- Petits écrans (voir App.css) ----- */
+@media (max-width: 700px) {
+  /* L'image au-dessus des informations */
+  .detail-main {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .detail-table th,
+  .detail-table td {
+    padding: 12px;
+    overflow-wrap: anywhere; /* un nom de pièce très long passe à la ligne */
+  }
+}

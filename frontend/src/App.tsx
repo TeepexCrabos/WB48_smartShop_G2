@@ -1,8 +1,8 @@
 import { startTransition } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
-import { useLocalStorage } from "./hooks/useLocalStorage.ts";
-import type { User } from "./types/User.ts";
+import { useLocalStorage } from "./data/useLocalStorage.ts";
+import type { User } from "./data/User.ts";
 import HomePage from "./pages/HomePage.tsx";
 import ArticlesPage from "./pages/ArticlesPage.tsx";
 import ArticleDetailPage from "./pages/ArticleDetailPage.tsx";
@@ -14,33 +14,36 @@ import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
 
 export default function App() {
-  // Règle métier 5 : ces trois valeurs sont sauvegardées dans le navigateur
+  // Règle métier 5 : ces valeurs sont sauvegardées dans le navigateur
   // (useLocalStorage au lieu de useState). Elles survivent au rechargement de la page
   // et à la fermeture du navigateur.
 
   // Client connecté, ou null si personne n'est connecté.
-  // Rempli par la page Connexion (connexion simulée en attendant le back).
-  const [user, setUser] = useLocalStorage<User | null>("smartshop.user", null);
+  // Rempli par les pages Connexion et Créer un compte (simulées en attendant le back).
+  const [savedUser, setUser] = useLocalStorage<User | null>("smartshop.user", null);
+  // Un client sauvegardé par une ancienne version du site n'a pas d'e-mail :
+  // on le considère comme déconnecté (il lui suffit de se reconnecter).
+  const user = savedUser?.email ? savedUser : null;
 
   // Panier et liste de souhaits : les identifiants des PC choisis.
-  // Gardés ici (dans App) car plusieurs pages et le header en ont besoin.
-  const [cartIds, setCartIds] = useLocalStorage<number[]>("smartshop.cart", []);
-  const [wishlistIds, setWishlistIds] = useLocalStorage<number[]>("smartshop.wishlist", []);
+  // Une clé par e-mail : chaque client retrouve les siens, et un autre compte
+  // connecté dans le même navigateur ne les voit pas.
+  // Plus tard, ces listes viendront de la base de données (API du back).
+  // Personne de connecté : clé null, rien n'est lu ni écrit.
+  const [cartIds, setCartIds] = useLocalStorage<number[]>(
+    user ? `smartshop.cart.${user.email}` : null,
+    [],
+  );
+  const [wishlistIds, setWishlistIds] = useLocalStorage<number[]>(
+    user ? `smartshop.wishlist.${user.email}` : null,
+    [],
+  );
 
   const navigate = useNavigate();
 
-  // Création de compte (simulée) : le nouveau client est connecté avec un panier
-  // et une liste de souhaits vides (sinon il retrouverait ceux du client précédent
-  // sauvegardés dans ce navigateur).
-  function signup(newUser: User) {
-    setUser(newUser);
-    setCartIds([]);
-    setWishlistIds([]);
-  }
-
   // Déconnexion : on revient à l'accueil et on oublie le client.
-  // Le panier et la liste de souhaits restent sauvegardés : ils reviennent
-  // à la connexion suivante (comme s'ils étaient gardés par le site).
+  // Son panier et sa liste de souhaits restent sauvegardés sous son e-mail :
+  // ils reviennent à sa connexion suivante.
   function logout() {
     navigate("/");
     // react-router applique le changement de page dans une « transition » React
@@ -121,7 +124,7 @@ export default function App() {
 
           {/* Réservées aux clients connectés (règle métier 1) */}
           <Route
-            path="/liste-de-souhaits/"
+            path="/souhaits/"
             element={
               user ? (
                 <WishlistPage
@@ -153,7 +156,7 @@ export default function App() {
           />
 
           <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />
-          <Route path="/inscription/" element={<SignupPage user={user} onSignup={signup} />} />
+          <Route path="/inscription/" element={<SignupPage user={user} onSignup={setUser} />} />
         </Routes>
       </main>
     </>

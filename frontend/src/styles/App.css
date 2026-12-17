@@ -331,3 +331,43 @@ button.button {
   color: var(--color-white);
   text-decoration: underline;
 }
+
+/* ===== Petits écrans =====
+   Deux paliers : jusqu'à 1000 px (tablette, fenêtre réduite) et jusqu'à 700 px (téléphone).
+   Chaque fichier CSS a les siens, à la fin, pour ses propres éléments. */
+@media (max-width: 1000px) {
+  /* Le menu passe à la ligne au lieu de sortir de l'écran */
+  .header-inner {
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    height: auto;
+    min-height: 72px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .header-left {
+    flex-wrap: wrap;
+    gap: 12px 40px;
+  }
+
+  .nav {
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Marges des côtés réduites : plus de place pour le contenu */
+  .container {
+    padding: 0 20px;
+  }
+
+  .logo {
+    white-space: nowrap; /* « Smart Shop » toujours sur une seule ligne */
+  }
+
+  .nav {
+    gap: 8px 18px;
+  }
+}

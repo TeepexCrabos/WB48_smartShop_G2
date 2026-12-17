@@ -1,9 +1,9 @@
 import { Link } from "react-router";
 import ProductCard from "../components/ProductCard.tsx";
 import BestProductsCarousel from "../components/BestProductsCarousel.tsx";
-import type { Product } from "../types/Product.ts";
+import type { Product } from "../data/Product.ts";
 import productsData from "../data/products.json";
-import { discountLabel } from "../utils/format.ts";
+import { discountLabel } from "../rules/format.ts";
 import "../styles/Home.css";
 
 // Données de test en attendant le back

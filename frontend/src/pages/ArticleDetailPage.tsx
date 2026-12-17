@@ -1,10 +1,10 @@
 import { Link, useParams } from "react-router";
 import TowerImage from "../components/TowerImage.tsx";
 import ProductActions from "../components/ProductActions.tsx";
-import type { Product } from "../types/Product.ts";
-import type { User } from "../types/User.ts";
+import type { Product } from "../data/Product.ts";
+import type { User } from "../data/User.ts";
 import productsData from "../data/products.json";
-import { discountLabel, formatPrice, formatRating } from "../utils/format.ts";
+import { discountLabel, formatPrice, formatRating } from "../rules/format.ts";
 // La pastille, l'étoile et les boutons ont leurs styles dans ProductCard.css
 import "../styles/ProductCard.css";
 import "../styles/ArticleDetail.css";

@@ -173,3 +173,17 @@
   margin-bottom: 8px;
   color: var(--color-text-muted);
 }
+
+/* ----- Petits écrans (voir App.css) ----- */
+@media (max-width: 700px) {
+  /* Les 3 étapes les unes sous les autres */
+  .checkout-steps {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Un champ par ligne */
+  .checkout-fields {
+    grid-template-columns: 1fr;
+  }
+}

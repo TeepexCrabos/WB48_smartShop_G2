@@ -1,6 +1,6 @@
 import { useState } from "react";
 import ProductCard from "./ProductCard.tsx";
-import type { Product } from "../types/Product.ts";
+import type { Product } from "../data/Product.ts";
 
 // Nombre de produits visibles en même temps
 const PRODUCTS_PER_GROUP = 3;

@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import ProductRow from "../components/ProductRow.tsx";
-import type { Product } from "../types/Product.ts";
+import type { Product } from "../data/Product.ts";
 import productsData from "../data/products.json";
 import "../styles/Lists.css";
 
@@ -14,7 +14,7 @@ interface WishlistPageProps {
   onRemoveFromWishlist: (id: number) => void;
 }
 
-// Liste de souhaits du client connecté (route « /liste-de-souhaits/ »).
+// Liste de souhaits du client connecté (route « /souhaits/ »).
 // La route n'est ouverte qu'aux clients connectés (voir App.tsx).
 export default function WishlistPage({
   cartIds,

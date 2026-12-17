@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import TowerImage from "./TowerImage.tsx";
-import type { Product } from "../types/Product.ts";
-import { formatPrice } from "../utils/format.ts";
+import type { Product } from "../data/Product.ts";
+import { formatPrice } from "../rules/format.ts";
 import "../styles/ProductRow.css";
 
 interface ProductRowProps {

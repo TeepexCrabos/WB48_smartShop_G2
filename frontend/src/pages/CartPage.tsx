@@ -1,8 +1,8 @@
 import { Link } from "react-router";
 import ProductRow from "../components/ProductRow.tsx";
-import type { Product } from "../types/Product.ts";
+import type { Product } from "../data/Product.ts";
 import productsData from "../data/products.json";
-import { formatPrice } from "../utils/format.ts";
+import { formatPrice } from "../rules/format.ts";
 import "../styles/Lists.css";
 
 // Données de test en attendant le back

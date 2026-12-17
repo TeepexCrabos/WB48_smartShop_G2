@@ -67,3 +67,24 @@
 .product-row-actions .button-primary {
   min-width: 172px;
 }
+
+/* ----- Petits écrans (voir App.css) ----- */
+@media (max-width: 700px) {
+  /* Image et nom sur la 1re ligne ; prix puis boutons en dessous, sur toute la largeur */
+  .product-row {
+    grid-template-columns: 72px 1fr;
+  }
+
+  .product-row-price,
+  .product-row-actions {
+    grid-column: 1 / -1;
+  }
+
+  .product-row-actions {
+    flex-wrap: wrap;
+  }
+
+  .product-row-actions .button-primary {
+    min-width: 0;
+  }
+}

@@ -3,4 +3,5 @@
 export interface User {
   firstName: string;
   lastName: string;
+  email: string; // unique (RG1) : sert aussi de clé pour son panier et sa liste de souhaits
 }

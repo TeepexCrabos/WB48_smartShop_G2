@@ -1,8 +1,8 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import ChatMessages from "./ChatMessages.tsx";
-import type { ChatMessage } from "../types/ChatMessage.ts";
-import type { Product } from "../types/Product.ts";
-import { buildAnswer, mentionsOwnConfig, parseRequest } from "../utils/recommend.ts";
+import type { ChatMessage } from "../data/ChatMessage.ts";
+import type { Product } from "../data/Product.ts";
+import { buildAnswer, mentionsOwnConfig, parseRequest } from "../rules/recommend.ts";
 
 interface FreeModeChatProps {
   products: Product[];

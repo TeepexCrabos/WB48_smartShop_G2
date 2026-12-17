@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate } from "react-router";
-import type { Product } from "../types/Product.ts";
+import type { Product } from "../data/Product.ts";
 import productsData from "../data/products.json";
-import { formatPrice } from "../utils/format.ts";
+import { formatPrice } from "../rules/format.ts";
 import "../styles/Checkout.css";
 
 // Données de test en attendant le back

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import FreeModeChat from "../components/FreeModeChat.tsx";
 import GuidedModeChat from "../components/GuidedModeChat.tsx";
-import type { Product } from "../types/Product.ts";
+import type { Product } from "../data/Product.ts";
 import productsData from "../data/products.json";
 // Les PC proposés s'affichent en cartes : on charge leurs styles
 import "../styles/ProductCard.css";
@@ -11,7 +11,7 @@ import "../styles/Chatbot.css";
 const products: Product[] = productsData;
 
 // Assistant de conseil (route « /chatbot/ »), avec deux modes.
-// Réponses simulées en attendant l'IA du back : voir src/utils/recommend.ts.
+// Réponses simulées en attendant l'IA du back : voir src/rules/recommend.ts.
 export default function ChatbotPage() {
   // Mode choisi : null tant que le client n'a pas choisi
   const [mode, setMode] = useState<"guided" | "free" | null>(null);

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
-import type { User } from "../types/User.ts";
-import { EMAIL_FORMAT, PASSWORD_MIN_LENGTH } from "../utils/validation.ts";
+import type { User } from "../data/User.ts";
+import { EMAIL_FORMAT, PASSWORD_MIN_LENGTH } from "../rules/validation.ts";
 // Même mise en page que la connexion : on réutilise ses styles
 import "../styles/Login.css";
 
@@ -66,7 +66,11 @@ export default function SignupPage({ user, onSignup }: SignupPageProps) {
 
     // Création simulée : à remplacer par l'appel au back.
     // Le client est connecté tout de suite avec son nom et son prénom.
-    onSignup({ firstName: firstName.trim(), lastName: lastName.trim() });
+    onSignup({
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim().toLowerCase(),
+    });
     navigate(from, { replace: true });
   }
 

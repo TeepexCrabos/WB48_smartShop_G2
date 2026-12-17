@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router";
 import Logo from "./Logo.tsx";
-import type { User } from "../types/User.ts";
+import type { User } from "../data/User.ts";
 
 interface HeaderProps {
   // null quand personne n'est connecté
@@ -39,7 +39,7 @@ export default function Header({ user, cartCount, onLogout }: HeaderProps) {
             {/* Liste de souhaits et Panier : seulement si le client est connecté */}
             {user && (
               <>
-                <NavLink to="/liste-de-souhaits/" className={navClass}>
+                <NavLink to="/souhaits/" className={navClass}>
                   Liste de souhaits
                 </NavLink>
                 <NavLink to="/panier/" className={navClass}>

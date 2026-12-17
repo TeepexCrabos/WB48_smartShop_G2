@@ -1,5 +1,5 @@
 import ProductCard from "./ProductCard.tsx";
-import type { ChatMessage } from "../types/ChatMessage.ts";
+import type { ChatMessage } from "../data/ChatMessage.ts";
 
 interface ChatMessagesProps {
   messages: ChatMessage[];

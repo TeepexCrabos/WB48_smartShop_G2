@@ -236,3 +236,32 @@
 .chat-tips strong {
   color: var(--color-night);
 }
+
+/* ----- Petits écrans (voir App.css) ----- */
+@media (max-width: 1000px) {
+  /* « Pensez à préciser » passe sous la conversation */
+  .chat-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .chatbot-modes {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-panel {
+    padding: 16px;
+  }
+
+  /* Un PC proposé par ligne */
+  .chat-products {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-form-buttons {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
