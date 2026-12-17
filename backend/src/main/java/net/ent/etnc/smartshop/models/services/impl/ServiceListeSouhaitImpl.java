@@ -63,7 +63,7 @@ public class ServiceListeSouhaitImpl implements ServiceListeSouhait {
         Utilisateur utilisateur = trouverUtilisateur(login);
 
         List<Configuration> configurations = listeSouhaitRepository
-            .findByUtilisateur_Id(utilisateur.getId())
+            .findByUtilisateur_IdAndConfiguration_SupprimeFalse(utilisateur.getId())
             .stream()
             .map(ListeSouhait::getConfiguration)
             .toList();

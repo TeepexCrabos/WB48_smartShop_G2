@@ -30,7 +30,8 @@ public interface ListeSouhaitRepository extends JpaRepository<ListeSouhait, List
         "configuration.refroidissement",
         "configuration.stockage"
     })
-    List<ListeSouhait> findByUtilisateur_Id(Long idUtilisateur);
+    List<ListeSouhait> findByUtilisateur_IdAndConfiguration_SupprimeFalse(
+        Long idUtilisateur);
 
     /**
      * Vérifie si une configuration est déjà dans la liste d'un utilisateur.
