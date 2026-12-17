@@ -2,8 +2,16 @@
 # Routes publiques : pas de jeton.
 @base = http://localhost:8080/api
 
+### Message au chatbot : réponse envoyée au fil de l'eau (200, text/event-stream), mode GUIDE ou LIBRE
+# À lancer en premier : /proposer/ et /analyser/ relisent cette conversation.
+# Fin de réponse : [RECHERCHE] = appeler /proposer/, [ANALYSE] = appeler /analyser/ (repères à ne pas afficher).
+POST {{base}}/chat/
+Content-Type: application/json
+
+{"conversationId": "demo-1", "mode": "LIBRE", "message": "PC pour jouer en 1440p, 1 500 euros, petit boîtier"}
+
 ### Proposition de configurations, une fois le besoin décrit dans la conversation (200, ou 400 si elle est inconnue)
-# Le conversationId est celui envoyé à POST /api/chat/ (carte de MICUCCI) : sans cette route, la réponse est toujours 400.
+# Le conversationId est celui envoyé à POST /api/chat/ : sans message envoyé avant, la réponse est 400.
 POST {{base}}/chat/proposer/
 Content-Type: application/json
 
