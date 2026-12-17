@@ -12,6 +12,8 @@
 | CORS | `config/CorsConfig.java` | Le navigateur bloque le front (port 5173) si le back ne l'autorise pas. Fichier à part : Spring Security le trouve seul. |
 | Routes publiques GET `/api/configs/**` | `config/SecurityConfig.java` (au TODO) | Un client regarde la boutique sans compte. GET seulement : créer, modifier ou supprimer demande un jeton. |
 | Préchauffage d'Ollama au démarrage | `models/ia/PrechauffageOllama.java`, `application.yaml` (`spring.ai.ollama.base-url`, `app.ia`) | Le premier appel à Ollama charge le modèle (jusqu'à une minute sans GPU). Le back le fait lui-même au démarrage, dans un fil à part, avec un `keep_alive` de 2 h. Appel HTTP direct (`RestClient`) : marche sans Spring AI. Une panne d'Ollama donne un avertissement, pas une erreur. |
+| gemma3:4b au lieu de qwen3:4b | `application.yaml` (`app.ia.modele-chat`), `docker-compose.yml` | Banc d'essai du 17/12 sur la VM : qwen3:4b raisonne toujours (en anglais) malgré `think: false` ; gemma3:4b donne les réponses les plus justes en bon français, à 13 jetons/s. Il ne gère pas les « tools » d'Ollama. |
+| Le back attend ollama-init | `docker-compose.yml` (`depends_on`, `service_completed_successfully`) | Sans cela, au premier lancement, le préchauffage demande le modèle pendant son téléchargement et abandonne au bout de 5 minutes. ollama-init ne télécharge que les modèles absents (`ollama show`, sinon `ollama pull`) : il réussit aussi hors ligne, donc le back démarre sans Internet. |
 
 ## Génération du socle
 Les 34 fichiers ont été produits à partir des modèles de `kit-etnc.zip` avec Velocity (le moteur de modèles d'IntelliJ),
@@ -34,6 +36,15 @@ c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans
 | Usages : JEU, STREAM, CREATION, BUREAUTIQUE, PETIT_PC, POLYVALENT | `UsagePrincipal` | Public visé du cahier des charges (section 4). Un seul usage JEU, comme dans le filtre `usage=JEU` de la carte. |
 | Catalogue de test écrit en Java dans `InitData`, et non lu dans `donnees/catalogue.json` | `init/InitData` | Le compilateur vérifie les noms de champs et les types ; pas de lecteur JSON à écrire. `catalogue.json` n'a jamais été poussé. Le calcul R7 de chaque config est en commentaire. |
 | Un seul DTO `PieceAdminDto` pour les 8 types de pièces | `dtos/admin`, `AdminDtoAssembler` | Un seul formulaire côté front, qui affiche les champs du type choisi. Les champs du type sont contrôlés par l'assembleur (400 avec un message clair). Le type ne change pas après la création (héritage JOINED). |
+
+## Lot 2 : liste de souhaits et historique des commandes
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| `ListeSouhait` et `ListeSouhaitId` écrits à la main | `models/entities` | Clé composée (client + configuration) du MLD : le modèle « Entite REST DTO ETNC » ne la gère pas. Elle empêche les doublons (RG17). |
+| Pas d'assembleur pour `CommandeDto` | `ServiceCommandeImpl` | Lecture seule et peu de champs : la conversion tient dans le service. |
+| 404 et 409 avec `ResponseStatusException` | `ServiceListeSouhaitImpl`, `ServiceCommandeImpl` | `ServiceException` répondrait 400, alors que la carte demande 409 pour une configuration incomplète. |
+| Liste triée par nom de configuration | `ListeSouhaitRepository` | Sans tri, l'ordre peut changer d'un appel à l'autre. Le MLD n'a pas de date d'ajout. |
 
 ## Lot 2 : sécurité et inscription
 
@@ -74,3 +85,29 @@ Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socl
 | `RechercheRag.chercher(question)` au lieu du `QuestionAnswerAdvisor` | `models/ia/RechercheRag` | Point d'entrée pour le chatbot : renvoie les `app.ia.rag.nb-morceaux` (6, carte : 6 à 8) morceaux les plus proches, avec leurs métadonnées (`source`, `titre`, `idConfiguration`). Liste vide (et avertissement) si Ollama ne répond pas, pour éviter une erreur 500. Plus simple à expliquer et à tester qu'un advisor. |
 | Pas de document par pièce (écart à l'étape 2 de la carte) | `models/ia/ChargementRag` | Smart Shop ne vend pas de pièces seules, et chaque pièce utilisée est déjà décrite dans le texte de sa configuration (41 pièces sur 42 ; seul le disque WD Blue 2 To, dans aucune configuration, n'y est pas). |
 | Préfixes `search_document: ` / `search_query: ` ajoutés au calcul des vecteurs | `models/ia/EmbeddingNomic`, `models/ia/RagConfig` | nomic-embed-text a été entraîné avec ces préfixes. Sans eux (test du 17/12), la règle R7 passait derrière les conseils de jeu pour une question sur l'alimentation. Le texte envoyé au modèle de chat ne change pas. |
+
+## Lot 3 : proposition de configurations
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Le modèle choisit, Java vérifie | `models/ia/ServiceProposition` | Une configuration supprimée, incomplète ou incompatible (R1 à R8) n'est même pas montrée au modèle, et un id inventé est écarté. |
+| Conversation lue dans le bean `ChatMemory` de Spring AI | `ServiceProposition` | Il existe déjà (créé par Spring AI) : la route `/api/chat/` n'a qu'à y écrire avec le même `conversationId`. Déprécié en 2.1, mais c'est l'option B de la carte du lot 1. Si MICUCCI prend la Session API, une seule ligne à changer (`chatMemory.get`). |
+| Prix lus en base, et non dans le RAG | `ServiceProposition` | Le RAG est rempli une fois au démarrage. Il sert à mettre en premier les configurations les plus proches de la demande. |
+| `usage` et `budgetMax` ajoutés à `PropositionIa` | `PropositionIa` | Nécessaires pour trouver la configuration la plus proche si le choix du modèle ne vaut rien. |
+| Délai maximum de 2 minutes (`app.ia.proposition.delai-max`) | `ModeleProposition` | Sur un PC lent, le client attendrait sans fin. Au-delà, ou si Ollama est arrêté, le back propose lui-même une configuration, sans relancer le modèle. |
+| Controller dans `models/ia` | `ControllerProposition` | Tout le code de l'IA est dans ce paquet, à part du socle. |
+
+## Routes avec un « / » final
+
+Toutes les routes acceptent l'adresse avec et sans `/` final, comme celles du kit (`{"/login", "/login/"}`). L'adresse à utiliser est celle avec `/`. `RoutesTests` échoue si une nouvelle route oublie la règle.
+
+## Lot 2 : panier et validation de commande
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Index unique partiel écrit dans l'entité, colonne entre parenthèses | `models/entities/Commande` | Un seul panier par client (RG18), garanti par la base. Les tables sont recréées à chaque démarrage : un script SQL à part serait perdu. Sans les parenthèses, Hibernate écrit une contrainte, que PostgreSQL refuse avec `where`. |
+| Verrou sur le panier pendant une modification | `models/repository/CommandeRepository` (`verrouillerPanier`) | Double clic ou deux onglets : la deuxième demande attend la première. Sans lui, une ligne sans prix pourrait entrer dans une commande en cours de validation. |
+| Panier créé par une requête SQL `insert ... on conflict do nothing` | `CommandeRepository` (`creerPanierSiAbsent`) | Au premier ajout, il n'y a pas encore de panier à verrouiller : sans cela, un double clic recevait un 409 incompréhensible (revue de la PR 23). |
+| Ajouter et retirer renvoient le panier à jour (200) | `ControllerPanier` | Le front affiche le nouveau total sans deuxième appel. |
+| Configuration retirée du catalogue : marquée `incomplete` dans le panier, validation refusée (409) | `ServicePanierImpl` | Cas non prévu par la carte : on ne vend pas ce qui n'est plus au catalogue. |
+| 404 et 409 avec `ResponseStatusException` | `ServicePanierImpl` | Comme la liste de souhaits de MICUCCI. `ServiceException` répondrait 400. |

@@ -3,22 +3,22 @@
 @base = http://localhost:8080/api/configs
 
 ### Boutique : 6 configurations par page
-GET {{base}}?page=0&size=6
+GET {{base}}/?page=0&size=6
 
 ### Boutique filtrée : usages JEU, STREAM, CREATION, BUREAUTIQUE, PETIT_PC, POLYVALENT
-GET {{base}}?usage=JEU&budgetMax=1500
+GET {{base}}/?usage=JEU&budgetMax=1500
 
 ### Fiche complète
-GET {{base}}/1
+GET {{base}}/1/
 
 ### Fiche inconnue : 404
-GET {{base}}/999999
+GET {{base}}/999999/
 
 ### Accueil : promotions en cours
-GET {{base}}/promotions?limite=6
+GET {{base}}/promotions/?limite=6
 
 ### Accueil : meilleures ventes
-GET {{base}}/meilleures-ventes?limite=6
+GET {{base}}/meilleures-ventes/?limite=6
 
 ### Accueil : mieux notées
-GET {{base}}/mieux-notees?limite=6
+GET {{base}}/mieux-notees/?limite=6

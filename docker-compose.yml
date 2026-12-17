@@ -74,9 +74,11 @@ services:
     environment:
       # Ce conteneur ne fait pas tourner de serveur : il envoie ses commandes au service "ollama"
       OLLAMA_HOST: http://ollama:11434
-    # qwen3:4b = modèle de chat ; nomic-embed-text = modèle d'embeddings pour le RAG.
-    # Si les modèles sont déjà dans le volume, "pull" vérifie seulement et finit vite.
-    entrypoint: ["/bin/sh", "-c", "ollama pull qwen3:4b && ollama pull nomic-embed-text"]
+    # gemma3:4b = modèle de chat ; nomic-embed-text = modèle d'embeddings pour le RAG.
+    # "show" vérifie si le modèle est déjà dans le volume (sans Internet) ; "pull" seulement s'il manque.
+    # Ainsi ollama-init réussit même hors ligne, et le back (qui l'attend) démarre le jour de la démo
+    # sans réseau. "pull" seul contacterait le registre à chaque lancement, et échouerait sans Internet.
+    entrypoint: ["/bin/sh", "-c", "(ollama show gemma3:4b >/dev/null 2>&1 || ollama pull gemma3:4b) && (ollama show nomic-embed-text >/dev/null 2>&1 || ollama pull nomic-embed-text) && echo \"Modèles prêts\""]
     restart: "no"
 
   # ---------------------------------------------------------------------------
@@ -97,7 +99,7 @@ services:
         condition: service_healthy
       ollama-init:
         # Le back attend que les modèles soient téléchargés (ollama-init terminé sans erreur).
-        # Sans cela, au premier lancement, le préchauffage demande qwen3:4b pendant son téléchargement
+        # Sans cela, au premier lancement, le préchauffage demande le modèle de chat pendant son téléchargement
         # et abandonne au bout de 5 minutes (constaté chez JOUAN le 17/12).
         condition: service_completed_successfully
     environment:
@@ -105,8 +107,13 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/smartshop
       DB_USER: ${DB_USER:-smartshop}
       DB_PASSWORD: ${DB_PASSWORD:-smartshop}
-      # Adresse d'Ollama pour Spring AI (servira au lot 3)
-      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
+      # Adresse d'Ollama pour Spring AI. Par défaut : le conteneur Ollama de ce compose.
+      # Démo avec Ollama sur la VM de l'école (docs/demo.md, section 3 bis) : avant "up", taper
+      #   $env:OLLAMA_URL="http://host.docker.internal:11436"   (le tunnel SSH ouvert sur le port 11436 du PC)
+      SPRING_AI_OLLAMA_BASE_URL: ${OLLAMA_URL:-http://ollama:11434}
+    extra_hosts:
+      # "host.docker.internal" = le PC vu depuis le conteneur (Docker Desktop le fournit déjà ; utile sous Linux)
+      - "host.docker.internal:host-gateway"
     ports:
       # Attention : si le back tourne aussi dans IntelliJ, le port 8080 est déjà pris. Arrêter l'un des deux.
       - "127.0.0.1:8080:8080"

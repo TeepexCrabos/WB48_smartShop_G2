@@ -58,8 +58,12 @@
 - `models/ia/PrechauffageOllama` : au démarrage, charge qwen3:4b et nomic-embed-text (keep_alive 2h, num_ctx 8192), dans un fil à part.
 - Préchauffage coupé pendant `mvn test` (`src/test/resources/config/application.yaml`, revue de la PR 9).
 - `docs/demo.md` : lancement, vérifications, comptes de démo, scénario en 7 étapes, plan de secours.
+- Docker : le back attend la fin d'ollama-init, qui ne télécharge que les modèles absents (démarre aussi hors ligne).
+- Mesures sur le PC de JOUAN (i3-9100) : chargement en 15 s, mais 2,6 jetons/s, soit environ 2 min pour 300 jetons (détails dans `docs/demo.md`).
 
 ### À faire
+- Fait le 17/12 : Ollama sur la VM de l'école (13 à 17 jetons/s avec 12 fils), modèle de chat gemma3:4b (voir `docs/demo.md`, section 3 bis).
+- Fait le 17/12 : démo tout dans Docker avec la VM : tunnel SSH sur le port 11436 et `OLLAMA_URL=http://host.docker.internal:11436` avant `docker compose up` (revue de CRABOS sur la PR 20).
 - Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
 - Enregistrer la vidéo de secours du scénario complet.
 
@@ -89,6 +93,14 @@
 ### À faire
 - ~~Brancher le service de compatibilité R1 à R8 de MICUCCI~~ : fait (voir plus bas).
 
+## Lot 2 : liste de souhaits et historique des commandes (17 décembre 2026)
+
+### Fait
+- `GET /api/liste-souhaits/`, `POST` et `DELETE /api/liste-souhaits/{idConfiguration}/` : sans doublon, 409 si la configuration est incomplète, triée par nom. Une configuration supprimée par l'admin n'apparaît plus.
+- `GET /api/commandes/` : commandes validées du client, avec les prix payés.
+- `retirerConfigurations` : à appeler par la validation du panier (RG22).
+- `ListeSouhaitTests` : routes et sécurité (401 sans jeton, un client ne voit pas la liste d'un autre, l'admin passe).
+
 ## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
 
 ### Fait
@@ -112,4 +124,28 @@
 - `api-admin.http` : exemple de config incompatible (R1, R2, R6) pour la démo.
 - `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
 
+## Lot 3 : proposition de configurations par l'IA (17 décembre 2026)
 
+### Fait
+- `POST /api/chat/proposer/` (public) : `{ conversationId }` → `{ configurations, explication }`, de 1 à 3 configurations. 400 si la conversation est vide ou inconnue. Exemple : `backend/api-chat.http`.
+- Garde-fou : configuration supprimée, incomplète ou incompatible jamais renvoyée ; une relance si aucun id n'est valable ; sinon la configuration la plus proche, en le disant. Ollama arrêté ou trop lent (2 minutes) : même choix de secours.
+- Scénario « jouer en 1440p avec 1 500 € » avec le vrai `qwen3:4b`, sans carte graphique : « Gamer 1440p » 5 fois sur 5, en 16 à 66 s (`PropositionOllamaTest`, lancé seulement avec `TEST_IA=true`).
+- Piège rencontré : le modèle se répétait dans l'explication jusqu'à couper le JSON (1 essai réussi sur 5). L'explication est limitée à 400 caractères dans le schéma envoyé à Ollama.
+- Toutes les routes acceptent le `/` final (il manquait sur `/api/admin`). Vérifié par `RoutesTests`.
+
+### À faire
+- MICUCCI : écrire la conversation dans le bean `ChatMemory` depuis `/api/chat/`, avec le même `conversationId`. Sans cela, `/proposer/` répond toujours 400.
+- Si JOUAN change de modèle de chat : relancer `PropositionOllamaTest`.
+- Le premier chargement du modèle a pris 19 minutes sur un PC presque à court de mémoire : le charger avant la démo.
+
+## Lot 2 : panier et validation de commande (17 décembre 2026)
+
+### Fait
+- `GET /api/panier/`, `POST` et `DELETE /api/panier/{idConfiguration}/`, `POST /api/panier/valider/` (CLIENT et ADMIN, client lu dans le jeton). Exemples : `backend/api-panier.http`.
+- Validation en une seule transaction : prix figés, statut VALIDEE, date, configurations retirées de la liste de souhaits (`retirerConfigurations` de MICUCCI).
+- 409 avec un message : panier vide, configuration incomplète ou retirée du catalogue.
+- `PanierTests` : parcours complet, un seul panier, prix figé, annulation complète si une étape échoue, double clic sur Valider et sur Ajouter (revue de la PR 23).
+- Essai sur l'application lancée : les 7 requêtes de `backend/api-panier.http` répondent 200.
+
+### À faire
+- Front : afficher « à retirer pour valider » sur une ligne `incomplete`. Son prix compte dans le total du panier, et elle bloque la validation.

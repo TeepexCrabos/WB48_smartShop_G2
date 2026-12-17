@@ -3,7 +3,7 @@
 @base = http://localhost:8080/api
 
 ### Connexion admin (le jeton est gardé dans {{jeton}})
-POST {{base}}/auth/login
+POST {{base}}/auth/login/
 Content-Type: application/json
 
 {"login": "admin@smartshop.fr", "motDePasse": "admin"}
@@ -11,19 +11,19 @@ Content-Type: application/json
 > {% client.global.set("jeton", response.body.token); %}
 
 ### Listes déroulantes : marques et sockets
-GET {{base}}/admin/marques
+GET {{base}}/admin/marques/
 Authorization: Bearer {{jeton}}
 
 ###
-GET {{base}}/admin/sockets
+GET {{base}}/admin/sockets/
 Authorization: Bearer {{jeton}}
 
 ### Toutes les pièces (supprimées comprises)
-GET {{base}}/admin/pieces
+GET {{base}}/admin/pieces/
 Authorization: Bearer {{jeton}}
 
 ### Ajouter une carte graphique (champs du type CARTE_GRAPHIQUE)
-POST {{base}}/admin/pieces
+POST {{base}}/admin/pieces/
 Authorization: Bearer {{jeton}}
 Content-Type: application/json
 
@@ -31,26 +31,26 @@ Content-Type: application/json
  "longueurMm": 303, "tdpW": 300, "alimRecommandeeW": 750, "vramGo": 16}
 
 ### Erreur attendue (400) : un champ du type manque
-POST {{base}}/admin/pieces
+POST {{base}}/admin/pieces/
 Authorization: Bearer {{jeton}}
 Content-Type: application/json
 
 {"type": "CARTE_GRAPHIQUE", "nom": "Sans longueur", "prix": 100, "idMarque": 4, "tdpW": 300, "alimRecommandeeW": 750, "vramGo": 16}
 
 ### Supprimer une pièce : la réponse donne le nombre de configurations devenues incomplètes
-DELETE {{base}}/admin/pieces/43
+DELETE {{base}}/admin/pieces/43/
 Authorization: Bearer {{jeton}}
 
 ### Restaurer la pièce
-PATCH {{base}}/admin/pieces/43/restore
+PATCH {{base}}/admin/pieces/43/restore/
 Authorization: Bearer {{jeton}}
 
 ### Toutes les configurations (prix calculé, incomplète, supprimée)
-GET {{base}}/admin/configs
+GET {{base}}/admin/configs/
 Authorization: Bearer {{jeton}}
 
 ### Créer une configuration (ids des pièces : voir GET /admin/pieces)
-POST {{base}}/admin/configs
+POST {{base}}/admin/configs/
 Authorization: Bearer {{jeton}}
 Content-Type: application/json
 
@@ -59,7 +59,7 @@ Content-Type: application/json
  "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
 
 ### Erreur attendue (400) : une pièce du mauvais type (un stockage à la place du processeur)
-POST {{base}}/admin/configs
+POST {{base}}/admin/configs/
 Authorization: Bearer {{jeton}}
 Content-Type: application/json
 
@@ -68,7 +68,7 @@ Content-Type: application/json
  "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
 
 ### Erreur attendue (400) : config incompatible, règles R1 à R8 (processeur LGA1700 sur carte mère AM5, RAM DDR4, pas de carte graphique)
-POST {{base}}/admin/configs
+POST {{base}}/admin/configs/
 Authorization: Bearer {{jeton}}
 Content-Type: application/json
 
@@ -77,15 +77,15 @@ Content-Type: application/json
  "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
 
 ### Commandes validées
-GET {{base}}/admin/commandes
+GET {{base}}/admin/commandes/
 Authorization: Bearer {{jeton}}
 
 ### Utilisateurs (sans mot de passe)
-GET {{base}}/admin/utilisateurs
+GET {{base}}/admin/utilisateurs/
 Authorization: Bearer {{jeton}}
 
 ### Désactiver un compte (remplacer 3 par l'id voulu ; true pour le réactiver)
-PATCH {{base}}/admin/utilisateurs/3/actif
+PATCH {{base}}/admin/utilisateurs/3/actif/
 Authorization: Bearer {{jeton}}
 Content-Type: application/json
 

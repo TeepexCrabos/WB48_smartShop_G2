@@ -1,0 +1,10 @@
+# Chatbot : ouvrir ce fichier dans IntelliJ et cliquer sur la flèche verte devant chaque requête.
+# Routes publiques : pas de jeton.
+@base = http://localhost:8080/api
+
+### Proposition de configurations, une fois le besoin décrit dans la conversation (200, ou 400 si elle est inconnue)
+# Le conversationId est celui envoyé à POST /api/chat/ (carte de MICUCCI) : sans cette route, la réponse est toujours 400.
+POST {{base}}/chat/proposer/
+Content-Type: application/json
+
+{"conversationId": "demo-1"}

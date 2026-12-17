@@ -7,4 +7,4 @@ Le fichier `docker-compose.yml` est à la racine du projet.
   Le back tourne dans IntelliJ, le front avec `npm run dev`.
 - Pour la démo (toute l'application) : `docker compose --profile app up -d --build`.
   Le back et le front sont dans le profil « app » : sans `--profile app`, ils ne démarrent pas.
-- Vérifier les modèles : `docker exec smartshop-ollama ollama list` (qwen3:4b et nomic-embed-text).
+- Vérifier les modèles : `docker exec smartshop-ollama ollama list` (gemma3:4b et nomic-embed-text).
