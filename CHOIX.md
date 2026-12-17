@@ -32,3 +32,4 @@ c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans
 | `promoPourcentage` vide hors promotion en cours | `ConfigurationDtoAssembler` | Le front n'affiche pas une remise passée ou future par erreur. |
 | `Commande` et `LigneCommande` au minimum | `models/entities` | `nbVentes` en a besoin. Les règles et l'index unique du panier viendront avec la carte du panier. `date_creation` du MLD est la colonne `date_create` du socle. |
 | Usages : JEU, STREAM, CREATION, BUREAUTIQUE, PETIT_PC, POLYVALENT | `UsagePrincipal` | Public visé du cahier des charges (section 4). Un seul usage JEU, comme dans le filtre `usage=JEU` de la carte. |
+| Catalogue de test écrit en Java dans `InitData`, et non lu dans `donnees/catalogue.json` | `init/InitData` | Le compilateur vérifie les noms de champs et les types ; pas de lecteur JSON à écrire. `catalogue.json` n'a jamais été poussé. Le calcul R7 de chaque config est en commentaire. |
