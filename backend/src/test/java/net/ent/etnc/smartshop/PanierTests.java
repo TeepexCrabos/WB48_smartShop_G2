@@ -13,6 +13,7 @@ import net.ent.etnc.smartshop.models.services.ServiceListeSouhait;
 import net.ent.etnc.smartshop.models.services.ServiceUtilisateur;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,7 +31,10 @@ import org.springframework.web.context.WebApplicationContext;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -213,16 +217,16 @@ class PanierTests {
     @Test
     void doubleClicSurValiderNeFaitQuUneCommande() throws Exception {
         ajouter(gamer);
-        List<CompletableFuture<Integer>> clics = Stream.generate(() -> CompletableFuture.supplyAsync(() -> {
-            try {
-                return valider().andReturn().getResponse().getStatus();
-            } catch (Exception e) {
-                throw new IllegalStateException(e);
-            }
-        })).limit(2).toList();
-
-        assertThat(clics.stream().map(CompletableFuture::join)).containsExactlyInAnyOrder(200, 409);
+        assertThat(cliquerEnMemeTemps(2, this::valider)).containsExactlyInAnyOrder(200, 409);
         assertThat(compter("commande where id_utilisateur = ")).isEqualTo(1);
+    }
+
+    /** Sans panier au départ : aucun clic ne doit recevoir d'erreur (revue de la PR 23). */
+    @RepeatedTest(3)
+    void premiersAjoutsEnMemeTempsSansErreur() throws Exception {
+        assertThat(cliquerEnMemeTemps(4, () -> ajouter(gamer))).containsOnly(200);
+        assertThat(compter("commande where id_utilisateur = ")).isEqualTo(1);
+        appeler(HttpMethod.GET, "/api/panier/").andExpect(jsonPath("$.lignes", hasSize(1)));
     }
 
     @Test
@@ -247,6 +251,21 @@ class PanierTests {
     }
 
     // ---------------------------------------------------------------------------------------------
+
+    /** Envoie la même demande plusieurs fois en parallèle et renvoie les statuts HTTP reçus. */
+    private List<Integer> cliquerEnMemeTemps(int nbClics, Callable<ResultActions> demande) {
+        // un fil par clic : sinon, sur un PC avec peu de cœurs, les clics passeraient l'un après l'autre
+        try (ExecutorService fils = Executors.newFixedThreadPool(nbClics)) {
+            List<CompletableFuture<Integer>> clics = Stream.generate(() -> CompletableFuture.supplyAsync(() -> {
+                try {
+                    return demande.call().andReturn().getResponse().getStatus();
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+            }, fils)).limit(nbClics).toList();
+            return clics.stream().map(CompletableFuture::join).toList();
+        }
+    }
 
     private ResultActions appeler(HttpMethod methode, String adresse) throws Exception {
         return mvc.perform(request(methode, adresse).header("Authorization", "Bearer " + jeton));

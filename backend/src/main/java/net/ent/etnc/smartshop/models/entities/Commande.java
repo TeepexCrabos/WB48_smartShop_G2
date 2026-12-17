@@ -61,7 +61,7 @@ public class Commande extends AbstractPersistableWithIdSetter<Long> {
     }
 
     /**
-     * @return lignes, en lecture seule (modifier avec ajouterConfiguration)
+     * @return lignes, en lecture seule (modifier avec ajouterConfiguration et retirerConfiguration)
      */
     public List<LigneCommande> getLignes() {
         return Collections.unmodifiableList(lignes);

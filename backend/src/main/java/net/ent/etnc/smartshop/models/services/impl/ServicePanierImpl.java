@@ -61,7 +61,11 @@ public class ServicePanierImpl implements ServicePanier {
         refuserSiIndisponible(configuration);
 
         if (panier == null) {
-            panier = commandeRepository.save(new Commande(utilisateur));
+            commandeRepository.creerPanierSiAbsent(utilisateur.getId());
+            // Absent malgré tout : validé entre-temps par une autre demande du même client
+            panier = commandeRepository.verrouillerPanier(utilisateur.getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Votre panier vient d'être validé : recommencez l'ajout"));
         }
         // Pas de save ici : la ligne est enregistrée à la fin de la transaction (cascade sur Commande.lignes)
         panier.ajouterConfiguration(configuration);

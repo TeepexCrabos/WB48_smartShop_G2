@@ -6,6 +6,7 @@ import net.ent.etnc.smartshop.models.entities.references.StatutCommande;
 import net.ent.etnc.smartshop.models.repository.commons.BaseRepository;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -68,4 +69,20 @@ public interface CommandeRepository extends BaseRepository<Commande> {
               and c.statut = net.ent.etnc.smartshop.models.entities.references.StatutCommande.PANIER
             """)
     Optional<Commande> verrouillerPanier(@Param("idUtilisateur") Long idUtilisateur);
+
+    /**
+     * Crée le panier d'un client ; sans effet s'il en a déjà un (RG18).
+     * Au tout premier ajout, il n'y a encore rien à verrouiller : deux clics en même temps créeraient chacun un panier.
+     * « on conflict do nothing » fait attendre le deuxième, qui retrouve ensuite le panier du premier, sans erreur.
+     * Requête SQL (native) : cette écriture de PostgreSQL n'existe pas en JPQL.
+     *
+     * @param idUtilisateur id du client connecté
+     */
+    @Modifying
+    @Query(nativeQuery = true, value = """
+            insert into commande (id_utilisateur, statut, date_create, last_update, version)
+            values (:idUtilisateur, 'PANIER', current_date, current_date, 0)
+            on conflict (id_utilisateur) where statut = 'PANIER' do nothing
+            """)
+    void creerPanierSiAbsent(@Param("idUtilisateur") Long idUtilisateur);
 }

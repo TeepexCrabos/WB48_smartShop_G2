@@ -144,7 +144,8 @@
 - `GET /api/panier/`, `POST` et `DELETE /api/panier/{idConfiguration}/`, `POST /api/panier/valider/` (CLIENT et ADMIN, client lu dans le jeton). Exemples : `backend/api-panier.http`.
 - Validation en une seule transaction : prix figés, statut VALIDEE, date, configurations retirées de la liste de souhaits (`retirerConfigurations` de MICUCCI).
 - 409 avec un message : panier vide, configuration incomplète ou retirée du catalogue.
-- `PanierTests` (10 tests) : parcours complet, un seul panier, prix figé, annulation complète si une étape échoue, double clic sur Valider.
+- `PanierTests` : parcours complet, un seul panier, prix figé, annulation complète si une étape échoue, double clic sur Valider et sur Ajouter (revue de la PR 23).
+- Essai sur l'application lancée : les 7 requêtes de `backend/api-panier.http` répondent 200.
 
 ### À faire
-- Cette branche contient celle de MICUCCI (liste de souhaits et historique) : fusionner la sienne d'abord.
+- Front : afficher « à retirer pour valider » sur une ligne `incomplete`. Son prix compte dans le total du panier, et elle bloque la validation.
