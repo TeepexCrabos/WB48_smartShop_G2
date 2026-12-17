@@ -78,7 +78,7 @@ services:
     # "show" vérifie si le modèle est déjà dans le volume (sans Internet) ; "pull" seulement s'il manque.
     # Ainsi ollama-init réussit même hors ligne, et le back (qui l'attend) démarre le jour de la démo
     # sans réseau. "pull" seul contacterait le registre à chaque lancement, et échouerait sans Internet.
-    entrypoint: ["/bin/sh", "-c", "(ollama show qwen3:4b >/dev/null 2>&1 || ollama pull qwen3:4b) && (ollama show nomic-embed-text >/dev/null 2>&1 || ollama pull nomic-embed-text)"]
+    entrypoint: ["/bin/sh", "-c", "(ollama show qwen3:4b >/dev/null 2>&1 || ollama pull qwen3:4b) && (ollama show nomic-embed-text >/dev/null 2>&1 || ollama pull nomic-embed-text) && echo \"Modèles prêts\""]
     restart: "no"
 
   # ---------------------------------------------------------------------------
