@@ -2,7 +2,7 @@
 // Mêmes noms de champs que les DTO du back (dossier dtos/admin), en français.
 // Référence : fiche « Actions de l'administrateur » de l'équipe
 
-import type { TypePiece } from "./types.ts";
+import type { TypePiece, Usage } from "./types.ts";
 
 // Une ligne d'une commande : le PC acheté et le prix payé ce jour-là
 export interface LigneCommande {
@@ -58,4 +58,32 @@ export interface PieceAdmin {
 export interface SuppressionPiece {
   idPiece: number;
   nbConfigurationsIncompletes: number; // configurations qui deviennent incomplètes (RG16)
+}
+
+// Configuration vue par l'admin (GET /api/admin/configs/), supprimées comprises.
+// Le prix n'est jamais saisi : le back calcule prixTotal (pièces + frais de montage).
+// Attention : le back n'envoie pas les champs vides. Une configuration sans note n'a
+// pas de champ « note » du tout (undefined), d'où les « ? » ci-dessous.
+export interface ConfigAdmin {
+  id: number;
+  nom: string;
+  description?: string | null;
+  usagePrincipal: Usage;
+  image?: string | null;
+  fraisMontage: number;
+  note?: number | null;             // 0 à 5, une décimale
+  promoPourcentage?: number | null; // promotion : les trois champs, ou aucun
+  promoDebut?: string | null;       // date AAAA-MM-JJ
+  promoFin?: string | null;
+  idProcesseur: number;
+  idCarteMere: number;
+  idMemoire: number;
+  idCarteGraphique?: number | null; // facultative si le processeur a une partie graphique
+  idAlimentation: number;
+  idBoitier: number;
+  idRefroidissement: number;
+  idStockage: number;
+  prixTotal: number;
+  incomplete: boolean; // une de ses pièces est supprimée (RG16)
+  supprime: boolean;   // suppression logique : peut être restaurée
 }

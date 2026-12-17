@@ -121,6 +121,18 @@
   color: #b91c1c;
 }
 
+.admin-badge-warn {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+/* Plusieurs pastilles dans une cellule (ex. Supprimée et Incomplète) */
+.admin-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
 /* Deux lignes dans une cellule : nom en gras, marque en dessous */
 .admin-cell-main {
   display: block;
@@ -197,7 +209,8 @@
 
 /* Listes déroulantes et champs de l'administration */
 .admin select,
-.admin-field input {
+.admin-field input,
+.admin-field textarea {
   width: 100%;
   min-width: 0;
   padding: 10px 12px;
@@ -214,7 +227,8 @@
 }
 
 .admin select:focus,
-.admin-field input:focus {
+.admin-field input:focus,
+.admin-field textarea:focus {
   outline: none;
   border-color: var(--color-cyan);
   box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.2);
@@ -278,6 +292,26 @@
 .admin-field-wide,
 .admin-fieldset {
   grid-column: 1 / -1;
+}
+
+.admin-field textarea {
+  resize: vertical;
+}
+
+/* Trois colonnes (promotion : réduction, début, fin) */
+.admin-grid-3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* Prix calculé sous la liste des pièces */
+.admin-estimate {
+  margin-top: 16px;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.admin-estimate strong {
+  color: var(--color-night);
 }
 
 .admin-fieldset {
@@ -368,7 +402,8 @@
 }
 
 @media (max-width: 700px) {
-  .admin-grid {
+  .admin-grid,
+  .admin-grid-3 {
     grid-template-columns: 1fr;
   }
 

@@ -16,6 +16,8 @@ import LoginPage from "./pages/LoginPage.tsx";
 import SignupPage from "./pages/SignupPage.tsx";
 import AdminPiecesPage from "./pages/AdminPiecesPage.tsx";
 import AdminPieceFormPage from "./pages/AdminPieceFormPage.tsx";
+import AdminConfigsPage from "./pages/AdminConfigsPage.tsx";
+import AdminConfigFormPage from "./pages/AdminConfigFormPage.tsx";
 import AdminOrdersPage from "./pages/AdminOrdersPage.tsx";
 import AdminUsersPage from "./pages/AdminUsersPage.tsx";
 
@@ -182,6 +184,9 @@ export default function App() {
           <Route path="/admin/pieces/" element={adminOnly(<AdminPiecesPage />)} />
           <Route path="/admin/pieces/nouvelle/" element={adminOnly(<AdminPieceFormPage />)} />
           <Route path="/admin/pieces/:id/" element={adminOnly(<AdminPieceFormPage />)} />
+          <Route path="/admin/configs/" element={adminOnly(<AdminConfigsPage />)} />
+          <Route path="/admin/configs/nouvelle/" element={adminOnly(<AdminConfigFormPage />)} />
+          <Route path="/admin/configs/:id/" element={adminOnly(<AdminConfigFormPage />)} />
           <Route path="/admin/commandes/" element={adminOnly(<AdminOrdersPage />)} />
           <Route
             path="/admin/utilisateurs/"

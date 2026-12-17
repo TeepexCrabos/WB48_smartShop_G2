@@ -13,6 +13,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <NavLink to="/admin/pieces/" className="admin-tab">
             Pièces
           </NavLink>
+          <NavLink to="/admin/configs/" className="admin-tab">
+            Configurations
+          </NavLink>
           <NavLink to="/admin/commandes/" className="admin-tab">
             Commandes
           </NavLink>
