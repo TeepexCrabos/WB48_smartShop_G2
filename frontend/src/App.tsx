@@ -38,6 +38,15 @@ export default function App() {
     }
   }
 
+  // Retrait : on garde tous les identifiants sauf celui du PC retiré
+  function removeFromCart(id: number) {
+    setCartIds(cartIds.filter((cartId) => cartId !== id));
+  }
+
+  function removeFromWishlist(id: number) {
+    setWishlistIds(wishlistIds.filter((wishlistId) => wishlistId !== id));
+  }
+
   // Redirection vers la connexion, pour les pages réservées aux clients connectés.
   // « state » garde l'adresse demandée (ex. /panier/) : après la connexion,
   // le client y est renvoyé.
@@ -79,8 +88,27 @@ export default function App() {
           <Route path="/chatbot/" element={<ChatbotPage />} />
 
           {/* Réservées aux clients connectés (règle métier 1) */}
-          <Route path="/liste-de-souhaits/" element={user ? <WishlistPage /> : toLogin} />
-          <Route path="/panier/" element={user ? <CartPage /> : toLogin} />
+          <Route
+            path="/liste-de-souhaits/"
+            element={
+              user ? (
+                <WishlistPage
+                  cartIds={cartIds}
+                  wishlistIds={wishlistIds}
+                  onAddToCart={addToCart}
+                  onRemoveFromWishlist={removeFromWishlist}
+                />
+              ) : (
+                toLogin
+              )
+            }
+          />
+          <Route
+            path="/panier/"
+            element={
+              user ? <CartPage cartIds={cartIds} onRemoveFromCart={removeFromCart} /> : toLogin
+            }
+          />
           <Route path="/panier/achat/" element={user ? <CheckoutPage /> : toLogin} />
 
           <Route path="/connexion/" element={<LoginPage user={user} onLogin={setUser} />} />

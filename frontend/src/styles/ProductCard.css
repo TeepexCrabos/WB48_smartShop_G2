@@ -132,18 +132,10 @@
   padding-top: 16px;
 }
 
-/* Le bouton panier prend toute la largeur restante */
+/* Le bouton panier prend toute la largeur restante
+   (grisé « Déjà au panier » : style .button-primary:disabled dans App.css) */
 .product-actions-cart {
   flex: 1;
-  font-family: inherit;
-}
-
-/* Bouton grisé : PC déjà au panier (règle métier 2) */
-.product-actions-cart:disabled {
-  background-color: var(--color-border);
-  color: var(--color-text-muted);
-  filter: none;
-  cursor: default;
 }
 
 /* Bouton cœur : liste de souhaits */

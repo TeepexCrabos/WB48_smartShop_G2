@@ -92,6 +92,30 @@ h1, h2, h3, p {
   border-color: var(--color-white);
 }
 
+/* Bouton secondaire : fond blanc et bordure (sur fond clair), ex. « Retirer » */
+.button-secondary {
+  border-color: var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-night);
+}
+
+.button-secondary:hover {
+  border-color: var(--color-cyan);
+}
+
+/* Bouton principal désactivé (ex. « Déjà au panier ») : grisé */
+.button-primary:disabled {
+  background-color: var(--color-border);
+  color: var(--color-text-muted);
+  filter: none;
+  cursor: default;
+}
+
+/* Les <button> n'héritent pas de la police de la page par défaut */
+button.button {
+  font-family: inherit;
+}
+
 .button-small {
   padding: 8px 22px;
   font-size: 0.95rem;
