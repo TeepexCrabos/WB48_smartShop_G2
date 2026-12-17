@@ -74,3 +74,15 @@
 ### À faire
 - Brancher le service de compatibilité R1 à R8 de MICUCCI (TODO dans `ServiceAdministrationImpl`).
 - `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
+
+## Lot 3 : RAG (17 décembre 2026)
+
+### Fait
+- Spring AI 2.1.0 ajouté (starter Ollama + SimpleVectorStore).
+- `models/ia/ChargementRag` : au démarrage, 17 morceaux de règles (un par section `##`) + 8 configurations écrites en texte = 25 morceaux, vectorisés avec nomic-embed-text.
+- `models/ia/RechercheRag.chercher(question)` : les 4 morceaux les plus proches, pour le chatbot.
+- Tests : `ChargementRagTests` (découpage et textes des configurations, sans Ollama) ; `RechercheRagOllamaTest` (12 questions, vrai Ollama, ignoré si Ollama ne répond pas).
+
+### À faire
+- Lancer `RechercheRagOllamaTest` avec Ollama (docker compose up -d) et noter le résultat.
+- Le chatbot (CRABOS, MICUCCI) : appeler `RechercheRag.chercher` et coller les textes dans le prompt.

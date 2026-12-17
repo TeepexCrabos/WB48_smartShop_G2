@@ -34,3 +34,16 @@ c'est celui du zip qui a été pris (401 si personne n'est connecté, comme dans
 | Usages : JEU, STREAM, CREATION, BUREAUTIQUE, PETIT_PC, POLYVALENT | `UsagePrincipal` | Public visé du cahier des charges (section 4). Un seul usage JEU, comme dans le filtre `usage=JEU` de la carte. |
 | Catalogue de test écrit en Java dans `InitData`, et non lu dans `donnees/catalogue.json` | `init/InitData` | Le compilateur vérifie les noms de champs et les types ; pas de lecteur JSON à écrire. `catalogue.json` n'a jamais été poussé. Le calcul R7 de chaque config est en commentaire. |
 | Un seul DTO `PieceAdminDto` pour les 8 types de pièces | `dtos/admin`, `AdminDtoAssembler` | Un seul formulaire côté front, qui affiche les champs du type choisi. Les champs du type sont contrôlés par l'assembleur (400 avec un message clair). Le type ne change pas après la création (héritage JOINED). |
+
+## Lot 3 : RAG du chatbot
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Spring AI 2.1.0 (BOM) avec `spring-ai-starter-model-ollama` et `spring-ai-vector-store` | `backend/pom.xml` | Spring AI 2.1.0 est construit pour Spring Boot 4.2.0 (validé par MICUCCI). La BOM fixe la version de toutes les dépendances Spring AI à un seul endroit. |
+| Modèles de Spring AI repris de `app.ia` | `application.yaml` (`spring.ai.ollama.chat`, `spring.ai.ollama.embedding`) | Un seul endroit pour changer de modèle ou de `num-ctx` : le préchauffage et Spring AI restent d'accord. |
+| `SimpleVectorStore` (vecteurs en mémoire), rempli à chaque démarrage | `models/ia/RagConfig`, `models/ia/ChargementRag` | Quelques dizaines de morceaux : pas besoin de pgvector. Limite : une modification de l'admin (prix, configuration) n'arrive dans le RAG qu'au redémarrage. |
+| Chargement à l'événement `ApplicationReadyEvent` | `models/ia/ChargementRag` | Envoyé après tous les `CommandLineRunner` : le catalogue de `InitData` est déjà en base, sans toucher à `InitData`. |
+| Un morceau par section `##` de `regles-compatibilite.md`, sans l'en-tête ; un morceau par configuration complète | `models/ia/ChargementRag` | Le RAG n'envoie que quelques morceaux : chacun doit se comprendre seul. Une configuration incomplète (RG16) n'est pas chargée, le bot ne doit pas la conseiller. |
+| `regles-compatibilite.md` copié dans le .jar par le pom.xml (dossier `rag/`), au lieu d'une copie dans `src/main/resources` | `backend/pom.xml`, `docker/backend.Dockerfile` | Un seul fichier à tenir à jour (`donnees/`). Le Dockerfile copie aussi `donnees/regles-compatibilite.md`. |
+| Ollama absent au démarrage : avertissement, pas d'erreur | `models/ia/ChargementRag` | La boutique doit démarrer même sans IA. Coupé pendant `mvn test` (`app.ia.rag.actif: false`). |
+| `RechercheRag.chercher(question)` | `models/ia/RechercheRag` | Point d'entrée pour le chatbot : renvoie les `app.ia.rag.nb-morceaux` (4) morceaux les plus proches, avec leurs métadonnées (`source`, `titre`, `idConfiguration`). |
