@@ -92,6 +92,8 @@ Le modèle « Refresh Token ETNC » (7 fichiers) a été généré comme le socl
 |---|---|---|
 | Le modèle choisit, Java vérifie | `models/ia/ServiceProposition` | Une configuration supprimée, incomplète ou incompatible (R1 à R8) n'est même pas montrée au modèle, et un id inventé est écarté. |
 | Conversation lue dans le bean `ChatMemory` de Spring AI | `ServiceProposition` | Il existe déjà (créé par Spring AI) : la route `/api/chat/` n'a qu'à y écrire avec le même `conversationId`. Déprécié en 2.1, mais c'est l'option B de la carte du lot 1. Si MICUCCI prend la Session API, une seule ligne à changer (`chatMemory.get`). |
+| Repères `[RECHERCHE]` et `[ANALYSE]` à la fin d'une réponse du chatbot | `guide.st`, `libre.st`, `ServiceChat` | Le modèle ne dit jamais deux fois la même phrase : le front a besoin d'un texte fixe pour savoir quand appeler `/proposer/` ou `/analyser/` (revue de la PR 26). |
+| Question et réponse mémorisées ensemble, à la fin du flux | `ServiceChat` | Si Ollama tombe en panne, la conversation ne garde pas une question sans réponse (revue de la PR 26). |
 | Prix lus en base, et non dans le RAG | `ServiceProposition` | Le RAG est rempli une fois au démarrage. Il sert à mettre en premier les configurations les plus proches de la demande. |
 | `usage` et `budgetMax` ajoutés à `PropositionIa` | `PropositionIa` | Nécessaires pour trouver la configuration la plus proche si le choix du modèle ne vaut rien. |
 | Délai maximum de 2 minutes (`app.ia.proposition.delai-max`) | `ModeleProposition` | Sur un PC lent, le client attendrait sans fin. Au-delà, ou si Ollama est arrêté, le back propose lui-même une configuration, sans relancer le modèle. |

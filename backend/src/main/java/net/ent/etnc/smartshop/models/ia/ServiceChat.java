@@ -13,6 +13,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -27,6 +28,12 @@ import java.util.stream.Collectors;
 public class ServiceChat {
 
     private static final int LONGUEUR_MAX = 300;
+
+    /**
+     * Repères écrits par le modèle à la fin de sa réponse (prompts guide.st et libre.st). Le front les enlève du texte affiché,
+     * puis appelle /api/chat/proposer/ ([RECHERCHE]) ou /api/chat/analyser/ ([ANALYSE]).
+     */
+    private static final String REPERES = "\\s*\\[(RECHERCHE|ANALYSE)]";
 
     private final ChatClient chatClient;
     private final ChatMemory chatMemory;
@@ -73,13 +80,13 @@ public class ServiceChat {
             ? promptGuide
             : promptLibre;
 
-        // 3. Ajout du message client dans la mémoire commune.
-        chatMemory.add(conversationId, new UserMessage(demande.getMessage()));
+        // 3. Historique de la mémoire commune, suivi du message courant.
+        // Ce message n'est pas encore mémorisé : si Ollama tombe en panne, il resterait sans réponse dans la conversation.
+        UserMessage messageClient = new UserMessage(demande.getMessage());
+        List<Message> historique = new ArrayList<>(chatMemory.get(conversationId));
+        historique.add(messageClient);
 
-        // 4. Récupération de l'historique, message courant compris.
-        List<Message> historique = chatMemory.get(conversationId);
-
-        // 5. Préparation de la réponse progressive.
+        // 4. Préparation de la réponse progressive.
         StringBuilder reponseComplete = new StringBuilder();
 
         return chatClient.prompt()
@@ -94,9 +101,10 @@ public class ServiceChat {
             .content()
             .doOnNext(reponseComplete::append)
             .doOnComplete(() -> {
-                // La réponse n'est mémorisée que si le flux se termine normalement.
-                chatMemory.add(conversationId,
-                    new AssistantMessage(reponseComplete.toString()));
+                // La question et la réponse sont mémorisées ensemble, seulement si le flux se termine normalement.
+                // Les repères ne servent qu'au front : on ne les garde pas.
+                String reponse = reponseComplete.toString().replaceAll(REPERES, "");
+                chatMemory.add(conversationId, List.of(messageClient, new AssistantMessage(reponse)));
 
                 log.info("Chat terminé : conversation={}, mode={}, caractères={}",
                     conversationId,
