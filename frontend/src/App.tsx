@@ -40,6 +40,9 @@ export default function App() {
     email ? `smartshop.wishlist.${email}` : null,
     [],
   );
+  // Copie des fiches des PC (nom, prix, image...) : sert à afficher le panier et la liste
+  // de souhaits quand le serveur ne répond pas (règle 5, mémoire hors connexion)
+  const cacheKey = email ? `smartshop.cache.${email}` : null;
 
   const navigate = useNavigate();
 
@@ -134,6 +137,7 @@ export default function App() {
                 <WishlistPage
                   cartIds={cartIds}
                   wishlistIds={wishlistIds}
+                  cacheKey={cacheKey}
                   onAddToCart={addToCart}
                   onRemoveFromWishlist={removeFromWishlist}
                 />
@@ -145,7 +149,9 @@ export default function App() {
           <Route
             path="/panier/"
             element={
-              user ? <CartPage cartIds={cartIds} onRemoveFromCart={removeFromCart} /> : toLogin
+              user ? (
+                <CartPage cartIds={cartIds} cacheKey={cacheKey} onRemoveFromCart={removeFromCart} />
+              ) : toLogin
             }
           />
           <Route

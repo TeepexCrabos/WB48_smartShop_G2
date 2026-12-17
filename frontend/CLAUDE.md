@@ -15,7 +15,7 @@ Ce fichier ne contient que ce qui concerne le front (`frontend/`). Pour tout le 
 - Styles : CSS simple avec variables pour la charte. Petits écrans : deux paliers, 1000 px et 700 px, en fin de chaque fichier CSS.
 - Prix : sans centimes s'ils sont entiers, sinon avec deux décimales (« 1 349 € », « 1 349,50 € »).
 - Données : toujours celles du back, par `api()` (`src/data/api.ts`), jamais de données inventées. Adresses en `/api/...` : proxy Vite en dev (`vite.config.ts`), nginx dans Docker. Types des réponses dans `src/data/types.ts` (noms des champs du back, en français).
-- Client connecté (avec son jeton JWT) dans `sessionStorage`. Panier et liste de souhaits dans `localStorage` sous une clé par e-mail (`smartshop.cart.<email>`), en attendant les routes du back.
+- Client connecté (avec son jeton JWT) dans `sessionStorage`. Panier et liste de souhaits dans `localStorage` sous une clé par e-mail (`smartshop.cart.<email>`), en attendant les routes du back. Copie des dernières fiches reçues (`smartshop.cache.<email>`) pour l'affichage hors ligne (règle 5).
 
 ## Identité visuelle
 - Logo : « Smart Shop » écrit en entier, le « o » de « Shop » remplacé par le symbole du bouton power, en cyan.

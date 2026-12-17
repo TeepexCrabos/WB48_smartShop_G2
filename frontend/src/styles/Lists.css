@@ -14,6 +14,17 @@
 }
 
 /* Liste vide : message et lien vers les articles */
+/* Hors ligne (règle 5) : la dernière liste enregistrée, en lecture seule */
+.offline-banner {
+  margin: 16px 0 24px;
+  padding: 12px 16px;
+  border-left: 4px solid #d97706;
+  border-radius: 6px;
+  background-color: #fffbeb;
+  color: #92400e;
+  font-size: 0.9rem;
+}
+
 .list-empty {
   display: flex;
   flex-direction: column;

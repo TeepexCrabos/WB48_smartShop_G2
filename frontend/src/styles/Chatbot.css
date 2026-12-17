@@ -120,9 +120,16 @@
   height: 36px;
   border-radius: 50%;
   background-color: var(--color-night);
-  color: var(--color-cyan);
-  font-size: 0.75rem;
-  font-weight: 800;
+}
+
+/* Symbole power du logo, en cyan */
+.chat-avatar-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--color-cyan);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 .chat-content {

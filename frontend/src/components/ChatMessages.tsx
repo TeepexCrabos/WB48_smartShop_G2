@@ -1,3 +1,4 @@
+import PowerIcon from "./PowerIcon.tsx";
 import ProductCard from "./ProductCard.tsx";
 import type { ChatMessage } from "../data/ChatMessage.ts";
 
@@ -13,7 +14,12 @@ export default function ChatMessages({ messages }: ChatMessagesProps) {
       {messages.map((message, index) => (
         // L'index sert de clé : les messages ne sont jamais réordonnés ni supprimés un par un
         <div key={index} className={`chat-message chat-message-${message.from}`}>
-          {message.from === "assistant" && <span className="chat-avatar">SS</span>}
+          {/* Avatar de l'assistant : le symbole power du logo */}
+          {message.from === "assistant" && (
+            <span className="chat-avatar" title="Assistant Smart Shop">
+              <PowerIcon className="chat-avatar-icon" />
+            </span>
+          )}
           <div className="chat-content">
             <p className="chat-bubble">{message.text}</p>
             {message.configs && message.configs.length > 0 && (

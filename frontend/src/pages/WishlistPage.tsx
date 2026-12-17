@@ -1,12 +1,14 @@
 import { Link } from "react-router";
 import ProductRow from "../components/ProductRow.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
+import OfflineBanner from "../components/OfflineBanner.tsx";
 import { useConfigs } from "../data/useConfigs.ts";
 import "../styles/Lists.css";
 
 interface WishlistPageProps {
   cartIds: number[];
   wishlistIds: number[];
+  cacheKey: string | null; // copie des fiches dans le navigateur, pour l'affichage hors ligne
   onAddToCart: (id: number) => void;
   onRemoveFromWishlist: (id: number) => void;
 }
@@ -16,11 +18,13 @@ interface WishlistPageProps {
 export default function WishlistPage({
   cartIds,
   wishlistIds,
+  cacheKey,
   onAddToCart,
   onRemoveFromWishlist,
 }: WishlistPageProps) {
-  // Les PC de la liste, lus dans le back (prix actuel, configuration incomplète)
-  const { configs: wishlistProducts, error, loading } = useConfigs(wishlistIds);
+  // Les PC de la liste, lus dans le back (prix actuel, configuration incomplète).
+  // offline : le back ne répond pas, on affiche la dernière copie (lecture seule)
+  const { configs: wishlistProducts, error, loading, offline } = useConfigs(wishlistIds, cacheKey);
 
   return (
     <section className="list-page">
@@ -43,6 +47,7 @@ export default function WishlistPage({
             <p className="section-subtitle">
               {wishlistProducts.length} PC dans votre liste
             </p>
+            {offline && <OfflineBanner />}
 
             <div className="list-items">
               {wishlistProducts.map((config) => {
@@ -59,13 +64,14 @@ export default function WishlistPage({
                     <button
                       className="button button-primary button-small"
                       onClick={() => onAddToCart(config.id)}
-                      disabled={inCart || config.incomplete}
+                      disabled={offline || inCart || config.incomplete}
                     >
                       {cartLabel}
                     </button>
                     <button
                       className="button button-secondary button-small"
                       onClick={() => onRemoveFromWishlist(config.id)}
+                      disabled={offline}
                     >
                       Retirer
                     </button>

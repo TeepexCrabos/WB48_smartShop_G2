@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import ProductRow from "../components/ProductRow.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
+import OfflineBanner from "../components/OfflineBanner.tsx";
 import { currentPrice } from "../data/types.ts";
 import { useConfigs } from "../data/useConfigs.ts";
 import { formatPrice } from "../rules/format.ts";
@@ -8,14 +9,16 @@ import "../styles/Lists.css";
 
 interface CartPageProps {
   cartIds: number[];
+  cacheKey: string | null; // copie des fiches dans le navigateur, pour l'affichage hors ligne
   onRemoveFromCart: (id: number) => void;
 }
 
 // Panier du client connecté (route « /panier/ »).
 // La route n'est ouverte qu'aux clients connectés (voir App.tsx).
-export default function CartPage({ cartIds, onRemoveFromCart }: CartPageProps) {
-  // Les PC du panier, lus dans le back (prix actuel, promotion, configuration incomplète)
-  const { configs: cartProducts, error, loading } = useConfigs(cartIds);
+export default function CartPage({ cartIds, cacheKey, onRemoveFromCart }: CartPageProps) {
+  // Les PC du panier, lus dans le back (prix actuel, promotion, configuration incomplète).
+  // offline : le back ne répond pas, on affiche la dernière copie (lecture seule)
+  const { configs: cartProducts, error, loading, offline } = useConfigs(cartIds, cacheKey);
 
   // Total : somme des prix actuels (RG20 ; un PC est au plus une fois dans le panier, sans quantité)
   const total = cartProducts.reduce((sum, config) => sum + currentPrice(config), 0);
@@ -58,6 +61,7 @@ export default function CartPage({ cartIds, onRemoveFromCart }: CartPageProps) {
         <p className="section-subtitle">
           {cartProducts.length} PC dans votre panier
         </p>
+        {offline && <OfflineBanner />}
 
         {/* À gauche : les PC ; à droite : le récapitulatif */}
         <div className="cart-layout">
@@ -67,6 +71,7 @@ export default function CartPage({ cartIds, onRemoveFromCart }: CartPageProps) {
                 <button
                   className="button button-secondary button-small"
                   onClick={() => onRemoveFromCart(config.id)}
+                  disabled={offline}
                 >
                   Retirer
                 </button>
@@ -87,7 +92,15 @@ export default function CartPage({ cartIds, onRemoveFromCart }: CartPageProps) {
               <span>Total</span>
               <span>{formatPrice(total)}</span>
             </p>
-            {hasIncomplete ? (
+            {offline ? (
+              // Hors ligne : pas d'achat, le serveur doit confirmer les prix
+              <>
+                <button className="button button-primary cart-summary-button" disabled>
+                  Acheter
+                </button>
+                <p className="incomplete-text">L'achat reprendra dès le retour du serveur.</p>
+              </>
+            ) : hasIncomplete ? (
               <>
                 <button className="button button-primary cart-summary-button" disabled>
                   Acheter

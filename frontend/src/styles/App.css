@@ -125,6 +125,14 @@ h1, h2, h3, p {
   cursor: default;
 }
 
+/* Bouton secondaire désactivé (ex. « Retirer » hors ligne) : texte et bordure pâlis */
+.button-secondary:disabled {
+  border-color: var(--color-border);
+  background-color: var(--color-bg);
+  color: var(--color-text-muted-dark);
+  cursor: default;
+}
+
 /* Les <button> n'héritent pas de la police de la page par défaut */
 button.button {
   font-family: inherit;
