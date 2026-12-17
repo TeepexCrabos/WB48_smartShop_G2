@@ -63,6 +63,21 @@
 - Sur la machine de démo : mesurer la première réponse du bot (objectif : moins de 30 s).
 - Enregistrer la vidéo de secours du scénario complet.
 
+## Lot 3 : RAG (17 décembre 2026)
+
+### Fait
+- Spring AI 2.1.0 ajouté (starter Ollama + SimpleVectorStore).
+- `models/ia/ChargementRag` : au démarrage, 17 morceaux de règles (un par section `##`) + 8 configurations écrites en texte = 25 morceaux, vectorisés avec nomic-embed-text.
+- `models/ia/RechercheRag.chercher(question)` : les 6 morceaux les plus proches, pour le chatbot (liste vide si Ollama ne répond pas).
+- `models/ia/EmbeddingNomic` : préfixes `search_document:` / `search_query:` de nomic-embed-text (R7 passée de 4e à 1re).
+- Section « pièce inconnue » de `regles-compatibilite.md` réécrite comme une question de client (elle n'était pas trouvée).
+- Tests : `ChargementRagTests` (découpage et textes des configurations, sans Ollama) ; `RechercheRagOllamaTest` (questions réelles, vrai Ollama, ignoré si Ollama ne répond pas) : 12/12 sur le PC de JOUAN avec 4 morceaux, le 17/12.
+- Docker (`--profile app`) : « RAG : 25 morceaux chargés en 54648 ms » (premier chargement de nomic-embed-text, pendant le préchauffage).
+
+### À faire
+- Relancer `RechercheRagOllamaTest` avec 6 morceaux et la question « 1440p → Gamer 1440p » (revue de la PR 13).
+- Le chatbot (CRABOS, MICUCCI) : appeler `RechercheRag.chercher` et coller les textes dans le prompt.
+
 ## Lot 5 : API d'administration (17 décembre 2026)
 
 ### Fait
@@ -72,7 +87,7 @@
 - Vérifié sur PostgreSQL 16 : chaque route appelée avec les jetons admin, client et sans jeton ; `AdminTests` (6 tests MockMvc : 401, 403, 200, prix invalide → 400, PUT id inconnu → 404, suppression d'une pièce → config incomplète puis restaurée).
 
 ### À faire
-- Brancher le service de compatibilité R1 à R8 de MICUCCI (TODO dans `ServiceAdministrationImpl`).
+- ~~Brancher le service de compatibilité R1 à R8 de MICUCCI~~ : fait (voir plus bas).
 
 ## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
 
@@ -88,19 +103,13 @@
 ### À faire
 - Front : envoyer l'e-mail dans le champ `login` de `/api/auth/login`.
 
-- `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
 
-## Lot 3 : RAG (17 décembre 2026)
+## Lot 5 : règles R1 à R8 dans l'API d'administration (17 décembre 2026)
 
 ### Fait
-- Spring AI 2.1.0 ajouté (starter Ollama + SimpleVectorStore).
-- `models/ia/ChargementRag` : au démarrage, 17 morceaux de règles (un par section `##`) + 8 configurations écrites en texte = 25 morceaux, vectorisés avec nomic-embed-text.
-- `models/ia/RechercheRag.chercher(question)` : les 6 morceaux les plus proches, pour le chatbot (liste vide si Ollama ne répond pas).
-- `models/ia/EmbeddingNomic` : préfixes `search_document:` / `search_query:` de nomic-embed-text (R7 passée de 4e à 1re).
-- Section « pièce inconnue » de `regles-compatibilite.md` réécrite comme une question de client (elle n'était pas trouvée).
-- Tests : `ChargementRagTests` (découpage et textes des configurations, sans Ollama) ; `RechercheRagOllamaTest` (questions réelles, vrai Ollama, ignoré si Ollama ne répond pas) : 12/12 sur le PC de JOUAN avec 4 morceaux, le 17/12.
-- Docker (`--profile app`) : « RAG : 25 morceaux chargés en 54648 ms » (premier chargement de nomic-embed-text, pendant le préchauffage).
+- Création et modification d'une configuration par l'admin : `ServiceCompatibilite.verifier()` est appelé avant l'enregistrement. Si une règle n'est pas respectée : 400 « Configuration incompatible : » suivi de toutes les erreurs, et rien n'est enregistré.
+- `AdminTests` : 3 tests de plus (config compatible acceptée, config incompatible refusée, modification refusée). `AdminAnnulationTests` (sans `@Transactional`) vérifie en base qu'une modification refusée ne change rien. Suite complète : 61 tests, tous passent.
+- `api-admin.http` : exemple de config incompatible (R1, R2, R6) pour la démo.
+- `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
 
-### À faire
-- Relancer `RechercheRagOllamaTest` avec 6 morceaux et la question « 1440p → Gamer 1440p » (revue de la PR 13).
-- Le chatbot (CRABOS, MICUCCI) : appeler `RechercheRag.chercher` et coller les textes dans le prompt.
+

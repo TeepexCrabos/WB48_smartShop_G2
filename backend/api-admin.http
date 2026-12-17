@@ -67,6 +67,15 @@ Content-Type: application/json
  "idProcesseur": 39, "idCarteMere": 8, "idMemoire": 15, "idAlimentation": 24,
  "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
 
+### Erreur attendue (400) : config incompatible, règles R1 à R8 (processeur LGA1700 sur carte mère AM5, RAM DDR4, pas de carte graphique)
+POST {{base}}/admin/configs
+Authorization: Bearer {{jeton}}
+Content-Type: application/json
+
+{"nom": "Incompatible", "usagePrincipal": "JEU", "fraisMontage": 79,
+ "idProcesseur": 5, "idCarteMere": 8, "idMemoire": 12, "idAlimentation": 24,
+ "idBoitier": 29, "idRefroidissement": 33, "idStockage": 39}
+
 ### Commandes validées
 GET {{base}}/admin/commandes
 Authorization: Bearer {{jeton}}
