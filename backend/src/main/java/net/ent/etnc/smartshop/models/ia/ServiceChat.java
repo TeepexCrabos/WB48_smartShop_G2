@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,6 +42,12 @@ public class ServiceChat {
     private final RechercheRag rechercheRag;
     private final Resource promptGuide;
     private final Resource promptLibre;
+
+    /**
+     * Modes utilisés pour chaque échange, dans l'ordre chronologique.
+     * Un mode correspond à une paire de messages utilisateur/assistant.
+     */
+    private final ConcurrentMap<String, List<ModeChat>> modesConversations = new ConcurrentHashMap<>();
 
     public ServiceChat(
         ChatClient.Builder builder,
@@ -106,10 +114,78 @@ public class ServiceChat {
                 String reponse = reponseComplete.toString().replaceAll(REPERES, "");
                 chatMemory.add(conversationId, List.of(messageClient, new AssistantMessage(reponse)));
 
+                modesConversations.compute(conversationId, (id, modes) -> {
+                    List<ModeChat> nouveauxModes = modes == null
+                        ? new ArrayList<>()
+                        : new ArrayList<>(modes);
+
+                    nouveauxModes.add(demande.getMode());
+
+                    // On aligne les modes sur les messages encore présents en mémoire.
+                    int nombreEchanges = chatMemory.get(conversationId).size() / 2;
+
+                    while (nouveauxModes.size() > nombreEchanges) {
+                        nouveauxModes.remove(0);
+                    }
+
+                    return nouveauxModes;
+                });
+
                 log.info("Chat terminé : conversation={}, mode={}, caractères={}",
                     conversationId,
                     demande.getMode(),
                     reponseComplete.length());
             });
+    }
+
+    /**
+     * Récupère l'historique d'une conversation.
+     *
+     * Seuls les messages utilisateur et assistant sont exposés.
+     * Les prompts système et les documents RAG ne sont pas inclus.
+     *
+     * @param conversationId identifiant de la conversation
+     * @return historique chronologique de la conversation
+     */
+    public List<MessageHistoriqueDto> historique(String conversationId) {
+
+        List<Message> messages = chatMemory.get(conversationId);
+
+        if (messages.isEmpty()) {
+            return List.of();
+        }
+
+        List<ModeChat> modes = modesConversations.getOrDefault(
+            conversationId,
+            List.of()
+        );
+
+        List<MessageHistoriqueDto> historique = new ArrayList<>();
+
+        for (int i = 0; i < messages.size(); i++) {
+            Message message = messages.get(i);
+
+            String role;
+            if (message instanceof UserMessage) {
+                role = "utilisateur";
+            } else if (message instanceof AssistantMessage) {
+                role = "assistant";
+            } else {
+                continue;
+            }
+
+            int indexMode = i / 2;
+            ModeChat mode = indexMode < modes.size()
+                ? modes.get(indexMode)
+                : null;
+
+            historique.add(new MessageHistoriqueDto(
+                role,
+                message.getText(),
+                mode
+            ));
+        }
+
+        return historique;
     }
 }
