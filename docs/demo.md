@@ -178,8 +178,11 @@ docker compose logs -f backend     # attendre « Préchauffage d'Ollama terminé
 ```
 - `$env:OLLAMA_URL` ne vaut que pour **cette fenêtre PowerShell** : relancer `up` depuis une autre fenêtre
   repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
-- Le back lancé **dans IntelliJ** (pour développer) appelle `localhost:11435` : dans ce cas, arrêter l'Ollama du PC
-  (`docker compose stop ollama`) et ouvrir le tunnel sur 11435 (`ssh -N -L 11435:127.0.0.1:11434 …`).
+- **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (qui tourne toujours sur 11435) :
+  mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et lancer `ollama ps`
+  **sur la VM** : `docker exec -e OLLAMA_HOST=127.0.0.1:11434 smartshop-ollama ollama ps`.
+- Le back lancé **dans IntelliJ** (pour développer) appelle `localhost:11435` par défaut : garder le tunnel 11436 et ajouter
+  `SPRING_AI_OLLAMA_BASE_URL=http://localhost:11436` dans les variables d'environnement de la configuration de lancement.
 - `<utilisateur>` et `<ip-de-la-VM>` : voir la note de l'équipe (le dépôt est public, on n'y écrit pas les accès de l'école).
   L'adresse est attribuée automatiquement : la vérifier le matin (`ip -4 addr` sur la VM).
 - `--noproxy "*"` : le PC de l'école a une variable `http_proxy`, et sans cette option curl envoie même `localhost`
