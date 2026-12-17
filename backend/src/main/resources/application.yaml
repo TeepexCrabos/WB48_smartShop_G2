@@ -1,6 +1,12 @@
 spring:
   application:
     name: smartshop
+  datasource:
+    # Port 5434 : celui du PostgreSQL de docker-compose.yml (5432 et 5433 sont souvent déjà pris sur nos PC)
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/smartshop}
+    username: ${DB_USER:smartshop}
+    password: ${DB_PASSWORD:smartshop}
+    driver-class-name: org.postgresql.Driver
 
   jpa:
     hibernate:
