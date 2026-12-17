@@ -38,8 +38,13 @@ Modèle embeddings nomic-embed-text prêt en 2 s
 Préchauffage d'Ollama terminé : modèles gardés en mémoire pendant 2h
 ```
 
-Si on lit « Préchauffage d'Ollama impossible » : Ollama n'est pas démarré, ou les modèles ne sont pas encore téléchargés.
-Le site marche quand même, mais la première réponse du bot sera lente. Redémarrer le back une fois les modèles là.
+Avec `--profile app`, le back attend la fin d'ollama-init : au premier lancement (téléchargement d'environ 3 Go),
+le site reste injoignable pendant plusieurs minutes. Les lancements suivants ne téléchargent rien et marchent sans Internet.
+Si `smartshop-backend` n'apparaît pas dans `docker compose ps`, lire `docker compose logs ollama-init`.
+
+En mode développement (back dans IntelliJ), le back n'attend pas ollama-init. Si on lit « Préchauffage d'Ollama impossible » :
+Ollama n'est pas démarré, ou les modèles ne sont pas encore téléchargés. Le site marche quand même, mais la première
+réponse du bot sera lente. Redémarrer le back une fois les modèles là.
 
 Vérifier que les modèles sont bien en mémoire :
 
