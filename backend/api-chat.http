@@ -8,3 +8,10 @@ POST {{base}}/chat/proposer/
 Content-Type: application/json
 
 {"conversationId": "demo-1"}
+
+### Analyse d'une configuration décrite par le client, en mode libre (200, ou 400 si la conversation est inconnue)
+# Message à envoyer avant : « J'ai un Ryzen 7 7800X3D, une carte mère B760 et 16 Go de DDR5 »
+POST {{base}}/chat/analyser/
+Content-Type: application/json
+
+{"conversationId": "demo-1"}
