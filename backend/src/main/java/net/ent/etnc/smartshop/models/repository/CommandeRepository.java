@@ -24,4 +24,19 @@ public interface CommandeRepository extends BaseRepository<Commande> {
      */
     @EntityGraph(attributePaths = {"utilisateur", "lignes", "lignes.configuration"})
     List<Commande> findByStatutOrderByDateValidationDescIdDesc(StatutCommande statut);
+
+
+    /**
+     * Commandes validées d'un utilisateur, les plus récentes d'abord.
+     *
+     * @param idUtilisateur identifiant du client connecté
+     * @param statut statut recherché (VALIDEE)
+     * @return historique des commandes du client
+     */
+    @EntityGraph(attributePaths = {"lignes", "lignes.configuration"})
+    List<Commande> findByUtilisateur_IdAndStatutOrderByDateValidationDescIdDesc(
+        Long idUtilisateur,
+        StatutCommande statut
+    );
+
 }

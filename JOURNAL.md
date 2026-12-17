@@ -93,6 +93,14 @@
 ### À faire
 - ~~Brancher le service de compatibilité R1 à R8 de MICUCCI~~ : fait (voir plus bas).
 
+## Lot 2 : liste de souhaits et historique des commandes (17 décembre 2026)
+
+### Fait
+- `GET /api/liste-souhaits/`, `POST` et `DELETE /api/liste-souhaits/{idConfiguration}/` : sans doublon, 409 si la configuration est incomplète, triée par nom. Une configuration supprimée par l'admin n'apparaît plus.
+- `GET /api/commandes/` : commandes validées du client, avec les prix payés.
+- `retirerConfigurations` : à appeler par la validation du panier (RG22).
+- `ListeSouhaitTests` : routes et sécurité (401 sans jeton, un client ne voit pas la liste d'un autre, l'admin passe).
+
 ## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
 
 ### Fait
