@@ -175,14 +175,18 @@ ssh -N -L 11436:127.0.0.1:11434 <utilisateur>@<ip-de-la-VM>
 # Fenêtre 2, dans le dossier du projet : vérifier le tunnel (doit lister gemma3:4b et nomic-embed-text)
 curl.exe --noproxy "*" http://localhost:11436/api/tags
 
-# Fenêtre 2 : le back appellera la VM, puis tout démarre comme d'habitude
+# Fenêtre 2 : le back appellera la VM ; on démarre la base, puis le back et le front SANS l'Ollama du PC
 $env:OLLAMA_URL = "http://host.docker.internal:11436"
-docker compose --profile app up -d
-docker compose logs -f backend     # attendre « Préchauffage d'Ollama terminé »
+docker compose up -d postgres
+docker compose --profile app up -d --no-deps backend frontend
+docker compose logs -f backend     # attendre « RAG : 25 morceaux chargés » et « Préchauffage d'Ollama terminé »
 ```
+- `--no-deps` : ne démarre pas `ollama` ni `ollama-init` sur le PC. Sans lui, `ollama-init` télécharge les modèles
+  sur le PC (3,6 Go) alors qu'ils ne servent pas : le 17/12, ce téléchargement a rempli le disque C: et bloqué Docker.
+  Testé le 17/12 (back dans Docker, Ollama sur la VM) : préchauffage de gemma3:4b en 8 s, nomic en 1 s, RAG chargé en 16 s.
 - `$env:OLLAMA_URL` ne vaut que pour **cette fenêtre PowerShell** : relancer `up` depuis une autre fenêtre
   repasserait le back sur l'Ollama du PC. Vérifier avec `docker exec smartshop-backend printenv SPRING_AI_OLLAMA_BASE_URL`.
-- **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (qui tourne toujours sur 11435) :
+- **Avec la VM, les vérifications des sections 2 et 3 doivent viser la VM**, pas l'Ollama du PC (port 11435, s'il tourne) :
   mesurer avec `http://localhost:11436/api/generate` (même commande que la section 3, port 11436), et
   regarder les modèles chargés **sur la VM**, par le tunnel, depuis la fenêtre 2 du PC (sans `docker`, pour ne pas viser
   le conteneur du PC qui porte le même nom) : `curl.exe --noproxy "*" http://localhost:11436/api/ps`
