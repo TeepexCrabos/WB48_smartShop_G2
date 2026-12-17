@@ -53,6 +53,7 @@ Ajouts hors kit :
 
 | Ajout | Fichier | Raison |
 |---|---|---|
+| Désactiver un compte, jamais le supprimer | `ControllerAdmin` (`PATCH /utilisateurs/{id}/actif`) | RG3. La suppression logique du socle garderait l'e-mail pris (contrainte UNIQUE) : la personne ne pourrait plus se réinscrire. **Ne pas ajouter de DELETE sur les utilisateurs.** Un admin ne peut pas désactiver son propre compte. |
 | Inscription `POST /api/auth/register` | `ControllerInscription`, `InscriptionDto` | Le kit ne la fournit pas. Fichiers à part, pour ne pas toucher à `ControllerAuth`. Le rôle n'est pas dans le DTO : toujours CLIENT. |
 | Réponse 409 pour un e-mail déjà pris | `EmailDejaUtiliseException`, `InscriptionExceptionHandler` | Le handler du kit répond 400 pour toute `ServiceException`. |
 | Mot de passe limité à 72 octets | `InscriptionDto` | Limite de BCrypt : au-delà, le hachage lève une erreur (500). |

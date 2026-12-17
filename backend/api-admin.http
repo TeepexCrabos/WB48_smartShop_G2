@@ -74,3 +74,10 @@ Authorization: Bearer {{jeton}}
 ### Utilisateurs (sans mot de passe)
 GET {{base}}/admin/utilisateurs
 Authorization: Bearer {{jeton}}
+
+### Désactiver un compte (remplacer 3 par l'id voulu ; true pour le réactiver)
+PATCH {{base}}/admin/utilisateurs/3/actif
+Authorization: Bearer {{jeton}}
+Content-Type: application/json
+
+{"actif": false}

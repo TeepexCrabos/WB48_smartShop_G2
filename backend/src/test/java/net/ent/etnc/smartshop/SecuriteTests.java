@@ -111,7 +111,42 @@ class SecuriteTests {
         assertEquals(Role.CLIENT, serviceUtilisateur.findByLogin(EMAIL).orElseThrow().getRole());
     }
 
+    @Test
+    void espacesAutourDeLEmailIgnores() throws Exception {
+        inscrire("Durand", "Léa", "  " + EMAIL + " ", MOT_DE_PASSE).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.login").value(EMAIL));
+    }
+
     // --- Compte désactivé (RG3) ---
+
+    @Test
+    void adminDesactivePuisReactiveUnCompte() throws Exception {
+        inscrire("Durand", "Léa", EMAIL, MOT_DE_PASSE).andExpect(status().isCreated());
+        String route = "/api/admin/utilisateurs/" + serviceUtilisateur.findByLogin(EMAIL).orElseThrow().getId() + "/actif";
+        String admin = jeton("admin");
+
+        changerActif(route, admin, "{\"actif\": false}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.actif").value(false));
+        connecter(EMAIL, MOT_DE_PASSE).andExpect(status().isUnauthorized());
+
+        changerActif(route, admin, "{\"actif\": true}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.actif").value(true));
+        connecter(EMAIL, MOT_DE_PASSE).andExpect(status().isOk());
+    }
+
+    @Test
+    void changerActifRefuseLesDemandesInvalides() throws Exception {
+        String admin = jeton("admin");
+        Long idAdmin = serviceUtilisateur.findByLogin("admin@smartshop.fr").orElseThrow().getId();
+        String route = "/api/admin/utilisateurs/" + idAdmin + "/actif";
+
+        // son propre compte, champ oublié, id inconnu, puis un client qui essaie
+        changerActif(route, admin, "{\"actif\": false}").andExpect(status().isBadRequest())
+                .andExpect(content().string("Vous ne pouvez pas désactiver votre propre compte"));
+        changerActif(route, admin, "{}").andExpect(status().isBadRequest());
+        changerActif("/api/admin/utilisateurs/999999999/actif", admin, "{\"actif\": false}").andExpect(status().isNotFound());
+        changerActif(route, jeton("client"), "{\"actif\": false}").andExpect(status().isForbidden());
+    }
 
     @Test
     void compteDesactiveNePeutPlusSeConnecterNiUtiliserSonJeton() throws Exception {
@@ -196,6 +231,11 @@ class SecuriteTests {
         return mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("""
                 {"nom": "%s", "prenom": "%s", "email": "%s", "motDePasse": "%s"}
                 """.formatted(nom, prenom, email, motDePasse)));
+    }
+
+    private ResultActions changerActif(String route, String jeton, String corps) throws Exception {
+        return mvc.perform(patch(route).header("Authorization", jeton)
+                .contentType(MediaType.APPLICATION_JSON).content(corps));
     }
 
     private ResultActions connecter(String login, String motDePasse) throws Exception {

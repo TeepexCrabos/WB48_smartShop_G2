@@ -10,12 +10,11 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Corps de POST /api/auth/register. Pas de rôle ici : un visiteur ne doit pas pouvoir se créer un compte ADMIN.
+ * Pas de @AllArgsConstructor ni de @Builder : Jackson utiliserait ce constructeur et non les setters (voir setEmail).
  */
 @Getter
 @Setter
-@Builder
 @NoArgsConstructor
-@AllArgsConstructor
 public class InscriptionDto {
 
     @NotBlank(message = "Le nom est obligatoire")
@@ -35,6 +34,15 @@ public class InscriptionDto {
     @NotBlank(message = "Le mot de passe est obligatoire")
     @Size(min = 8, message = "Le mot de passe fait 8 caractères au moins")
     private String motDePasse;
+
+    /**
+     * Appelé par Jackson à la lecture du JSON : sans ce nettoyage, @Email refuserait un espace tapé par erreur.
+     *
+     * @param email e-mail saisi
+     */
+    public void setEmail(String email) {
+        this.email = email == null ? null : email.trim();
+    }
 
     /**
      * BCrypt refuse plus de 72 octets (un caractère accentué en prend 2) : sans ce contrôle, l'API répondrait 500.

@@ -73,7 +73,6 @@
 
 ### À faire
 - Brancher le service de compatibilité R1 à R8 de MICUCCI (TODO dans `ServiceAdministrationImpl`).
-- `PATCH /api/admin/utilisateurs/{id}/actif` quand `Utilisateur` aura le champ actif (inscription).
 
 ## Lot 2 : sécurité, rôles et inscription (17 décembre 2026)
 
@@ -81,11 +80,10 @@
 - Rôles CLIENT et ADMIN ; `Utilisateur` selon le MLD (nom, prénom, e-mail unique, actif).
 - `POST /api/auth/register` : 201, 400 si un champ est invalide, 409 si l'e-mail est déjà pris. Essais : `backend/api-auth.http`.
 - `POST /api/auth/refresh` et `/logout` : modèle « Refresh Token ETNC » du kit (cookie `httpOnly`).
-- Compte désactivé : 401 avec un message clair (RG3).
+- Compte désactivé : 401 avec un message clair (RG3). L'admin désactive ou réactive avec `PATCH /api/admin/utilisateurs/{id}/actif` (revue de la PR 11).
 - Routes `/api/liste-souhaits`, `/api/panier` et `/api/commandes` réservées aux comptes, `/api/chat` public. Leurs controllers restent à écrire.
 - **Les comptes de test changent** : `admin@smartshop.fr` / `admin` et `client@smartshop.fr` / `client`.
-- Vérifié sur PostgreSQL 17 : `SecuriteTests` (16 tests), et appels HTTP sur l'application lancée.
+- Vérifié sur PostgreSQL 17 : `SecuriteTests` (19 tests), et appels HTTP sur l'application lancée.
 
 ### À faire
-- `PATCH /api/admin/utilisateurs/{id}/actif` (carte de l'API d'administration) : le champ `actif` existe maintenant.
 - Front : envoyer l'e-mail dans le champ `login` de `/api/auth/login`.

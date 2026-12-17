@@ -65,4 +65,13 @@ public interface ServiceAdministration {
 
     /** @return tous les utilisateurs, sans mot de passe */
     List<UtilisateurAdminDto> utilisateurs();
+
+    /**
+     * Désactive ou réactive un compte (RG3). Un compte désactivé est refusé partout, même avec un jeton déjà donné.
+     *
+     * @param loginAdmin e-mail de l'administrateur qui fait la demande
+     * @return le compte modifié, ou vide s'il n'existe pas
+     * @throws ServiceException si l'administrateur veut désactiver son propre compte
+     */
+    Optional<UtilisateurAdminDto> changerActif(Long id, boolean actif, String loginAdmin);
 }
