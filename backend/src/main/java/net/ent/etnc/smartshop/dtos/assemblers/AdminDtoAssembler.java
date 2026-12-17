@@ -240,7 +240,7 @@ public class AdminDtoAssembler {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         return CommandeAdminDto.builder()
                 .id(commande.getId())
-                .client(commande.getUtilisateur().getLogin())
+                .client(commande.getUtilisateur().getEmail())
                 .dateValidation(commande.getDateValidation())
                 .lignes(lignes)
                 .total(total)
@@ -248,7 +248,7 @@ public class AdminDtoAssembler {
     }
 
     public UtilisateurAdminDto toDto(Utilisateur u) {
-        return new UtilisateurAdminDto(u.getId(), u.getLogin(), u.getRole());
+        return new UtilisateurAdminDto(u.getId(), u.getNom(), u.getPrenom(), u.getEmail(), u.getRole(), u.isActif());
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -5,10 +5,10 @@ package net.ent.etnc.smartshop.models.entities.references;
  * (hierarchie construite par SecurityConfig.roleHierarchy).
  */
 public enum Role {
-    /** VISITEUR. */
-    VISITEUR(null),
+    /** Client connecté (VISITEUR dans le kit, renommé : voir CHOIX.md). */
+    CLIENT(null),
     /** ADMIN. */
-    ADMIN(VISITEUR),
+    ADMIN(CLIENT),
     ;
 
     /** Role juste en dessous, ou null pour le plus faible. */

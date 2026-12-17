@@ -21,7 +21,7 @@ public class CommandeAdminDto {
 
     private Long id;
 
-    /** Login du client (son e-mail une fois l'inscription en place). */
+    /** E-mail du client. */
     private String client;
 
     private LocalDate dateValidation;

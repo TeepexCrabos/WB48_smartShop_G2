@@ -1,0 +1,36 @@
+# Comptes : ouvrir ce fichier dans IntelliJ et cliquer sur la flèche verte devant chaque requête.
+@base = http://localhost:8080/api
+
+### Inscription : 201 (puis 409 si on la relance, l'e-mail est déjà pris)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"nom": "Durand", "prenom": "Léa", "email": "lea@example.com", "motDePasse": "motdepasse"}
+
+### Inscription refusée : 400, e-mail invalide et mot de passe trop court
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{"nom": "Durand", "prenom": "Léa", "email": "lea", "motDePasse": "court"}
+
+### Connexion client : le login est l'e-mail (le jeton est gardé dans {{jetonClient}})
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{"login": "client@smartshop.fr", "motDePasse": "client"}
+
+> {% client.global.set("jetonClient", response.body.token); %}
+
+### Qui suis-je ? (login, prénom, rôle)
+GET {{base}}/auth/me
+Authorization: Bearer {{jetonClient}}
+
+### Administration avec le jeton du client : 403
+GET {{base}}/admin/utilisateurs
+Authorization: Bearer {{jetonClient}}
+
+### Nouveau jeton grâce au cookie refresh_token (IntelliJ garde les cookies tout seul)
+POST {{base}}/auth/refresh
+
+### Déconnexion : 204, le cookie est effacé
+POST {{base}}/auth/logout

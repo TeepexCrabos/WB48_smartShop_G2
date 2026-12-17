@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * API d'administration (/api/admin), appelée avec le vrai filtre de sécurité sur la vraie base PostgreSQL.
- * Les comptes admin/admin et visiteur/visiteur sont créés au démarrage par InitUtilisateurs.
+ * Les comptes admin@smartshop.fr et client@smartshop.fr sont créés au démarrage par InitUtilisateurs.
  * Transactional : chaque test crée ses données, puis tout est annulé.
  */
 @SpringBootTest
@@ -105,8 +105,8 @@ class AdminTests {
     }
 
     @Test
-    void jetonVisiteurRefuse403() throws Exception {
-        mvc.perform(get("/api/admin/pieces").header("Authorization", "Bearer " + jeton("visiteur")))
+    void jetonClientRefuse403() throws Exception {
+        mvc.perform(get("/api/admin/pieces").header("Authorization", "Bearer " + jeton("client")))
                 .andExpect(status().isForbidden());
     }
 
@@ -162,10 +162,10 @@ class AdminTests {
 
     // ---------------------------------------------------------------------------------------------
 
-    /** Se connecte avec le compte login/login et renvoie le jeton. */
-    private String jeton(String login) throws Exception {
+    /** Se connecte avec le compte de test du rôle (admin ou client) et renvoie le jeton. */
+    private String jeton(String role) throws Exception {
         String reponse = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"login\": \"%s\", \"motDePasse\": \"%s\"}".formatted(login, login)))
+                        .content("{\"login\": \"%s@smartshop.fr\", \"motDePasse\": \"%s\"}".formatted(role, role)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         // Réponse de la forme {"token":"...", ...} : on découpe le texte, sans lecteur JSON

@@ -24,15 +24,17 @@ Guide : `GUIDE.md` dans `kit-etnc.zip` (sections 0, 3.8, 3.11 et 3.12).
 - `ServiceException` seulement pour les règles métier (réponse 400). Les erreurs techniques remontent telles quelles.
 - Constructeur public pour une entité simple ; une fabrique seulement pour une construction complexe.
 - Suppression logique : un DELETE remplit `date_archive`, `PATCH /{id}/restore` restaure.
-- Droits : `@RoleRequis(Role.X)` (abréviation `rr`). Rôles : VISITEUR < ADMIN.
+- Droits : `@RoleRequis(Role.X)` (abréviation `rr`). Rôles : CLIENT < ADMIN (le VISITEUR du kit a été renommé CLIENT).
 - Données de départ : `init/InitData`.
 
 ## Sécurité
-- Public : POST `/api/auth/login` (ainsi que `refresh` et `logout`, prévus par le kit) et GET `/api/configs/**`. Le reste demande un jeton (401 sinon).
+- Public : POST `/api/auth/login`, `refresh`, `logout` et `register` (inscription), GET `/api/configs/**`, et `/api/chat/**`. Le reste demande un jeton (401 sinon).
+- CLIENT et ADMIN : `/api/liste-souhaits/**`, `/api/panier/**`, `/api/commandes/**`. ADMIN seulement : `/api/admin/**` (403 sinon).
+- Le login est l'e-mail. Un compte `actif = false` ne peut plus se connecter (401).
 - Attention : ne pas mettre `@RoleRequis` sur les GET des configs, cela redemanderait un jeton. Dans le modèle, laisser la lecture sans rôle et retirer `@RoleRequis` des GET si besoin.
 
 ## Comptes de test
-`admin` / `admin` (ADMIN) et `visiteur` / `visiteur` (VISITEUR), créés au démarrage par `InitUtilisateurs`.
+`admin@smartshop.fr` / `admin` (ADMIN) et `client@smartshop.fr` / `client` (CLIENT), créés au démarrage par `InitUtilisateurs`.
 
 ## Règles de travail
 - Commentaires en français, pour des débutants.

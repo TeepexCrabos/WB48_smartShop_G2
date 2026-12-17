@@ -253,11 +253,8 @@ public class InitData implements CommandLineRunner {
     // ---------------------------------------------------------------------------------------------
 
     /**
-     * Crée le compte client de démo, 5 autres clients et 8 commandes validées.
+     * Crée 5 clients et 8 commandes validées.
      * Ventes obtenues : Gamer 1440p 5, Gamer 1080p 4, Bureau Essentiel 3, Salon Compact 2, Gamer 4K Ultime 1.
-     * <p>
-     * En attendant l'inscription (nom, prénom, e-mail, rôle CLIENT, carte de CRABOS), un client est un
-     * utilisateur du socle : login = e-mail, rôle VISITEUR (le rôle du client connecté dans le socle).
      *
      * @param configurations configurations du catalogue, dans l'ordre de initCatalogue
      */
@@ -265,15 +262,14 @@ public class InitData implements CommandLineRunner {
         // Index dans la liste des configurations (ordre de création ci-dessus)
         final int bureau = 0, gamer1080 = 2, gamer1440 = 3, gamer4k = 4, salon = 7;
 
-        // Compte client de démo, connu de toute l'équipe (carte Trello « Données de test ») : client@smartshop.fr / client.
-        // Il n'a aucune commande : on peut tester la liste de souhaits et le panier « à vide ».
-        // create (et non saveAll) : le service hache le mot de passe, comme dans InitUtilisateurs.
-        serviceUtilisateur.create(new Utilisateur("client@smartshop.fr", "client", Role.VISITEUR));
+        // Le compte de démo client@smartshop.fr est créé par InitUtilisateurs. Il n'a aucune commande :
+        // on peut tester la liste de souhaits et le panier « à vide ».
 
         // Clients qui ont déjà commandé (mot de passe : client)
+        // create (et non saveAll) : le service hache le mot de passe, comme dans InitUtilisateurs.
         List<Utilisateur> clients = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
-            clients.add(serviceUtilisateur.create(new Utilisateur("client" + i + "@smartshop.fr", "client", Role.VISITEUR)));
+            clients.add(serviceUtilisateur.create(new Utilisateur("Test", "Client" + i, "client" + i + "@smartshop.fr", "client", Role.CLIENT)));
         }
 
         // Une ligne = une commande ; une configuration au plus une fois par commande (RG19)
