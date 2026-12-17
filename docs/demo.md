@@ -68,8 +68,24 @@ Réglages dans `application.yaml`, rubrique `app.ia` : noms des modèles, durée
    Si le préchauffage a marché, le temps de chargement est proche de 0.
    **Objectif de la carte : première réponse du bot en moins de 30 secondes.**
    Noter ici le résultat : machine ........ , mémoire ........ , temps ........ s.
+
+   **Premières mesures (17/12, PC de JOUAN : i3-9100 4 cœurs, 7,6 Go pour Docker, sans GPU utilisé)** :
+   - chargement de qwen3:4b en mémoire : environ 15 s (3,9 Go avec `num_ctx` 8192) ;
+   - lecture de la question : 30 jetons en 0,2 s ;
+   - écriture de la réponse : **2,6 jetons/s**, soit 117 s pour 300 jetons avec `think: false` ;
+   - avec la réflexion de qwen3 activée (par défaut), la réponse dépasse 5 minutes.
+   Machine trop lente pour la démo avec qwen3:4b. Piste : la VM disponible (mesure à faire), ou qwen3:1.7b.
 3. Si c'est trop lent : fermer les autres applications (navigateurs, IntelliJ si tout tourne dans Docker),
    brancher le PC sur secteur, et compter sur le streaming et l'indicateur « SmartShop réfléchit… » côté front.
+
+### Réglages du chatbot qui comptent pour la vitesse (pour MICUCCI)
+Sans carte graphique, c'est la **longueur de la réponse** qui coûte cher, pas la lecture de la question.
+- **Désactiver la réflexion de qwen3** (`think: false` dans les options Ollama de Spring AI, ou `/no_think` dans le prompt système) :
+  sinon le modèle écrit un long raisonnement caché avant la réponse.
+- **Limiter la réponse** (`num-predict` autour de 250 jetons) et demander dans le prompt système une réponse courte.
+- **Streaming obligatoire** côté back et front : le premier mot s'affiche en quelques secondes, même si la réponse complète est lente.
+- Garder `num-ctx` à 8192, comme `app.ia.num-ctx` (sinon Ollama recharge le modèle).
+- Peu d'extraits du RAG par question (3 ou 4) : chaque extrait rallonge le prompt.
 
 ## 4. Comptes de démo
 
@@ -107,5 +123,6 @@ Conseil : poser au chatbot, pendant la démo, une question déjà essayée en r�
 - **Captures d'écran** des réponses du chatbot dans les deux modes, à mettre dans le support PowerPoint.
 - **Deuxième machine** prête (projet cloné, `docker compose --profile app up -d --build` déjà fait une fois,
   modèles téléchargés) si la première tombe.
+- Avant la démo, arrêter les conteneurs des autres projets (`docker ps` pour les voir) : un deuxième Ollama prend de la mémoire et du processeur.
 - Si le bot ne répond pas pendant la démo : ne pas attendre en silence, passer à l'étape suivante
   et montrer la vidéo du chatbot à la fin.
