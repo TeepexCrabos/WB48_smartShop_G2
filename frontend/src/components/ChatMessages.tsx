@@ -25,8 +25,8 @@ export default function ChatMessages({ messages, waiting, renderActions }: ChatM
             {message.analysis && <AnalysisBox analysis={message.analysis} />}
             {message.configs && message.configs.length > 0 && (
               <div className="chat-products">
-                {message.configs.map((config) => (
-                  <ProductCard key={config.id} config={config}>
+                {message.configs.map((config, rank) => (
+                  <ProductCard key={config.id} config={config} index={rank}>
                     {renderActions(config)}
                   </ProductCard>
                 ))}
