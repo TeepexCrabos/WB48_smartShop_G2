@@ -33,7 +33,7 @@ export default function ChatbotPage({
 
   // Clic sur l'onglet « ChatBot » du menu : retour au choix du mode, comme « Changer de mode ».
   // L'adresse reste la même, mais react-router donne une nouvelle clé (key) à chaque clic.
-  // Pendant que l'assistant répond, le clic ne fait rien (le lien est grisé lui aussi).
+  // Pendant que l'assistant répond, le clic ne fait rien (« Changer de mode » est grisé).
   const { key } = useLocation();
   const [lastKey, setLastKey] = useState(key);
   if (key !== lastKey) {
