@@ -2,6 +2,8 @@
 
 /* ----- Hero ----- */
 .hero {
+  position: relative; /* la traînée de pixels (canvas) se place dessus */
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12,6 +14,22 @@
   background:
     radial-gradient(ellipse 45% 60% at 50% 100%, rgba(6, 182, 212, 0.25), transparent),
     var(--color-night);
+}
+
+/* Traînée de pixels cyan qui suit la souris (components/CursorTrail.tsx).
+   pointer-events: none : les clics passent à travers, vers les boutons. */
+.cursor-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--color-cyan); /* couleur des pixels, lue par le composant */
+  pointer-events: none;
+}
+
+/* Le texte et les boutons passent devant la traînée */
+.hero > :not(.cursor-trail) {
+  position: relative;
 }
 
 .hero-title {
@@ -45,6 +63,7 @@
 /* ----- Promotions saisonnières ----- */
 /* Le bandeau sombre, puis 3 cartes de même largeur */
 .promo-grid {
+  position: relative; /* les guirlandes (Garlands) se placent par-dessus */
   display: grid;
   grid-template-columns: 320px repeat(3, 1fr);
   gap: 24px;
@@ -76,6 +95,11 @@
 /* margin-top: auto pousse le bouton tout en bas du bandeau */
 .promo-banner-button {
   margin-top: auto;
+}
+
+/* Cartes des promotions : même fond gris que la section « Les meilleurs produits » */
+.promo-grid .product-card {
+  background-color: var(--color-bg);
 }
 
 /* ----- Carrousel « Les meilleurs produits » ----- */
@@ -170,13 +194,25 @@
 }
 
 /* ----- Petits écrans (voir App.css) ----- */
+/* Écran moyen (ex. écran de PC à la verticale) : le bandeau passe au-dessus,
+   les 3 cartes gardent toute la largeur pour que les prix tiennent */
+@media (max-width: 1200px) {
+  .promo-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .festive-banner {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1000px) {
   /* Bandeau sur toute la largeur, puis les cartes par 2 */
   .promo-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .promo-banner {
+  .festive-banner {
     grid-column: 1 / -1;
   }
 

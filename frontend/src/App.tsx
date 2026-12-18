@@ -123,7 +123,18 @@ export default function App() {
 
         {/* Toutes les routes se terminent par « / » (règle du projet) */}
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route
+            path="/"
+            element={
+              <HomePage
+                user={user}
+                cartIds={cartIds}
+                wishlistIds={wishlistIds}
+                onAddToCart={addToCart}
+                onAddToWishlist={addToWishlist}
+              />
+            }
+          />
           <Route
             path="/articles/"
             element={

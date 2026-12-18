@@ -1,11 +1,51 @@
 /* ===== Carte d'un PC (accueil, puis page Articles) ===== */
 .product-card {
+  position: relative; /* le lien « Voir la fiche » s'étend à toute la carte (voir plus bas) */
   display: flex;
   flex-direction: column;
   overflow: hidden; /* l'image suit l'arrondi de la carte */
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background-color: var(--color-white);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Survol : la carte se soulève, pour montrer qu'elle est cliquable */
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-cyan);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+}
+
+/* ----- Toute la carte mène à la fiche ----- */
+/* Le lien « Voir la fiche » reste un vrai lien (clavier, clic molette, nouvel onglet).
+   Son pseudo-élément ::after recouvre toute la carte : un clic n'importe où l'ouvre. */
+.product-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Les boutons passent au-dessus de ce calque : un clic sur eux n'ouvre pas la fiche */
+.product-card button,
+.product-actions {
+  position: relative;
+  z-index: 2;
+}
+
+/* La flèche avance quand on survole n'importe quel endroit de la carte
+   (inline-block : un texte « en ligne » ne peut pas être déplacé par transform) */
+.product-card-link .arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.product-card:hover .product-card-link .arrow {
+  transform: translateX(4px);
 }
 
 /* Partie haute sombre avec l'image du PC */
@@ -31,6 +71,68 @@
   font-weight: 700;
 }
 
+/* ----- Boutons ronds panier et liste de souhaits (accueil) ----- */
+/* En haut à droite de l'image, au même style que la pastille de promotion.
+   Cachés, puis visibles quand le curseur est sur la carte (ou au clavier, avec Tab). */
+.quick-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2; /* au-dessus du calque qui ouvre la fiche */
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none; /* invisibles : on ne peut pas cliquer dessus par erreur */
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.product-card:hover .quick-actions,
+.product-card:focus-within .quick-actions {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Écran tactile (pas de survol possible) : boutons toujours visibles */
+@media (hover: none) {
+  .quick-actions {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+.quick-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-cyan);
+  color: var(--color-night);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.quick-action:hover:not(:disabled) {
+  transform: scale(1.12);
+  background-color: var(--color-white);
+}
+
+/* Déjà au panier ou dans la liste : icône pleine (coche, cœur plein), bouton inactif */
+.quick-action:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
 .product-card-body {
   display: flex;
   flex-direction: column;
@@ -49,17 +151,32 @@
   line-height: 1.6;
 }
 
+/* Note à gauche, prix à droite, alignés en bas. Si la carte est trop étroite,
+   le prix passe à la ligne au lieu de dépasser de la carte. */
 .product-card-footer {
   display: flex;
-  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: flex-end;
   justify-content: space-between;
   margin-top: 12px;
   margin-bottom: 12px;
 }
 
+/* nowrap : l'étoile et la note restent sur la même ligne */
 .product-card-rating {
   font-size: 0.9rem;
   font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Prix barré au-dessus du prix actuel, alignés à droite */
+.product-card-prices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 .star {
@@ -67,7 +184,6 @@
 }
 
 .product-card-old-price {
-  margin-right: 8px;
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }

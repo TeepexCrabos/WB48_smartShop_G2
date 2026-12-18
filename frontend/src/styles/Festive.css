@@ -1,0 +1,172 @@
+/* ===== Décor de Noël des « Promotions saisonnières » (components/FestiveDecor.tsx) ===== */
+
+/* Enveloppe : l'élément décoré (bandeau ou carte) la remplit en hauteur */
+.festive {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.festive > .promo-banner,
+.festive > .product-card {
+  flex: 1;
+}
+
+/* La place de la neige : le contenu remonte un peu pour ne pas être recouvert */
+.festive > .promo-banner {
+  padding-top: 44px; /* sous les ampoules de la guirlande */
+  padding-bottom: 52px;
+}
+
+.festive .product-card-body {
+  padding-bottom: 40px;
+}
+
+/* La guirlande pend sur le haut de l'image : la pastille promo et les boutons ronds descendent */
+.festive .product-card-badge,
+.festive .quick-actions {
+  top: 34px;
+}
+
+/* Carte décorée : c'est l'enveloppe entière (carte + neige) qui apparaît en fondu.
+   La carte ne se soulève plus au survol : elle se détacherait de la guirlande commune.
+   La bordure cyan et l'ombre du survol restent. */
+.festive .product-card.card-appear {
+  animation: none;
+}
+
+.festive-card .product-card:hover {
+  transform: none;
+}
+
+/* ----- Intérieur : neige au fond et flocons ----- */
+/* Même taille et mêmes coins arrondis que l'élément : tout ce qui dépasse est coupé.
+   Le bord de l'élément est redessiné par-dessus la neige (box-shadow « inset ») :
+   la neige a l'air posée DANS l'élément, derrière son bord. */
+.festive-inside {
+  position: absolute;
+  inset: 0;
+  z-index: 3; /* au-dessus du contenu, mais sans capter les clics */
+  overflow: hidden;
+  border-radius: var(--radius);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.festive-banner .festive-inside {
+  box-shadow: none; /* le bandeau sombre n'a pas de bordure */
+}
+
+/* Tas de neige au fond, avec une ombre douce sur l'élément juste au-dessus */
+.snow-pile {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  filter: drop-shadow(0 -3px 4px rgba(15, 23, 42, 0.25));
+}
+
+/* Flocons : de petits points blancs (un léger contour pour rester visibles sur fond clair).
+   Ils tombent seulement quand la souris est sur l'élément ; sinon ils sont cachés et figés. */
+.flake {
+  position: absolute;
+  top: -6px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  box-shadow: 0 0 2px rgba(15, 23, 42, 0.35);
+  opacity: 0;
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-play-state: paused;
+  transition: opacity 0.4s ease;
+}
+
+.festive:hover .flake {
+  opacity: 0.9;
+  animation-play-state: running;
+}
+
+/* Du haut jusqu'au tas de neige, en se balançant un peu de gauche à droite */
+@keyframes snow-fall {
+  0% {
+    top: -6px;
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  100% {
+    top: calc(100% - 22px); /* jusqu'au tas de neige */
+    transform: translateX(-2px);
+  }
+}
+
+/* ----- Guirlandes posées sur le haut (components/Garlands.tsx) ----- */
+/* Un seul dessin par-dessus toute la grille ; son ombre tombe sur les éléments.
+   overflow: visible : les points d'accroche dépassent un peu au-dessus de la grille. */
+.garlands {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 2px rgba(15, 23, 42, 0.4));
+  /* Elles arrivent juste après les cartes (apparition en fondu) */
+  animation: garlands-appear 0.4s ease-out 0.5s backwards;
+}
+
+@keyframes garlands-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fil vert sapin */
+.garland-wire {
+  fill: none;
+  stroke: #14532d;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.bulb-socket {
+  fill: #0f172a;
+}
+
+/* Le verre de l'ampoule, avec son halo de lumière */
+.bulb-glass {
+  fill: var(--bulb);
+  filter: drop-shadow(0 0 5px var(--bulb));
+}
+
+/* Deux images qui alternent lentement : les ampoules « second » sont décalées d'une image */
+.bulb {
+  animation: bulb-blink 3s steps(1) infinite;
+}
+
+.bulb-second {
+  animation-delay: -1.5s;
+}
+
+@keyframes bulb-blink {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Réglage « réduire les animations » : ampoules fixes, pas de flocons */
+@media (prefers-reduced-motion: reduce) {
+  .bulb {
+    animation: none;
+  }
+
+  .flake {
+    display: none;
+  }
+}

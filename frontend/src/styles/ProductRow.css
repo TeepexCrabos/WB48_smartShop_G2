@@ -1,6 +1,7 @@
 /* ===== Carte en ligne (pages Panier et Liste de souhaits) ===== */
 /* Image | nom et infos | prix | boutons */
 .product-row {
+  position: relative; /* le lien du nom s'étend à toute la carte (voir plus bas) */
   display: grid;
   grid-template-columns: 120px 1fr auto auto;
   align-items: center;
@@ -9,6 +10,29 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background-color: var(--color-white);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Survol : bordure cyan et ombre, pour montrer que la carte est cliquable */
+.product-row:hover {
+  border-color: var(--color-cyan);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+/* Toute la carte mène à la fiche : le ::after du lien du nom la recouvre */
+.product-row-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* Les boutons passent au-dessus : un clic sur eux n'ouvre pas la fiche */
+.product-row-actions {
+  position: relative;
+  z-index: 2;
 }
 
 /* Petite image sombre, comme le haut des cartes */
@@ -34,7 +58,7 @@
   text-decoration: none;
 }
 
-.product-row-name:hover {
+.product-row:hover .product-row-name {
   text-decoration: underline;
 }
 

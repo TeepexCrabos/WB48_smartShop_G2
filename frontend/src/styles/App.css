@@ -419,6 +419,36 @@ button.button {
 /* ===== Petits écrans =====
    Deux paliers : jusqu'à 1000 px (tablette, fenêtre réduite) et jusqu'à 700 px (téléphone).
    Chaque fichier CSS a les siens, à la fin, pour ses propres éléments. */
+/* ===== Apparition des cartes de PC, l'une après l'autre ===== */
+/* Chaque carte reçoit son rang (--card-index : 0, 1, 2...) et attend 70 ms de plus que
+   la précédente. Pour 6 cartes : 5 × 70 ms + 350 ms d'animation, moins d'une seconde.
+   Au-delà de la 8e, plus d'attente supplémentaire (longue liste de souhaits). */
+.card-appear {
+  animation: card-fade-in 350ms ease-out;
+  animation-delay: calc(min(var(--card-index, 0), 8) * 70ms);
+  /* « backwards » : la carte reste invisible pendant son attente. Pas « both » : à la fin,
+     l'animation ne doit plus bloquer le déplacement au survol (transform). */
+  animation-fill-mode: backwards;
+}
+
+@keyframes card-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Réglage « réduire les animations » du système : les cartes s'affichent directement */
+@media (prefers-reduced-motion: reduce) {
+  .card-appear {
+    animation: none;
+  }
+}
+
 @media (max-width: 1000px) {
   /* Le menu passe à la ligne au lieu de sortir de l'écran */
   .header-inner {
