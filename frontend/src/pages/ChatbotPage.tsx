@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router";
 import FreeModeChat from "../components/FreeModeChat.tsx";
 import GuidedModeChat from "../components/GuidedModeChat.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
@@ -16,6 +17,15 @@ const CATALOGUE_PATH = "/configs/?page=0&size=100";
 export default function ChatbotPage() {
   // Mode choisi : null tant que le client n'a pas choisi
   const [mode, setMode] = useState<"guided" | "free" | null>(null);
+
+  // Clic sur l'onglet « ChatBot » du menu : retour au choix du mode, comme « Changer de mode ».
+  // L'adresse reste la même, mais react-router donne une nouvelle clé (key) à chaque clic.
+  const { key } = useLocation();
+  const [lastKey, setLastKey] = useState(key);
+  if (key !== lastKey) {
+    setLastKey(key);
+    setMode(null);
+  }
 
   // Les tours du catalogue, lues dans le back : les seules que l'assistant peut proposer
   const { data, error, loading } = useApi<Page<ConfigResume>>(CATALOGUE_PATH);
