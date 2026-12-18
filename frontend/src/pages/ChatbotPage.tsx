@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { useLocation } from "react-router";
 import ApiMessage from "../components/ApiMessage.tsx";
 import ChatPanel from "../components/ChatPanel.tsx";
 import ChatTips from "../components/ChatTips.tsx";
@@ -28,6 +30,16 @@ export default function ChatbotPage({
 }: ChatbotPageProps) {
   const chat = useChat();
   const { mode, chooseMode, restoring, pending } = chat;
+
+  // Clic sur l'onglet « ChatBot » du menu : retour au choix du mode, comme « Changer de mode ».
+  // L'adresse reste la même, mais react-router donne une nouvelle clé (key) à chaque clic.
+  // Pendant que l'assistant répond, le clic ne fait rien (« Changer de mode » est grisé).
+  const { key } = useLocation();
+  const [lastKey, setLastKey] = useState(key);
+  if (key !== lastKey) {
+    setLastKey(key);
+    if (pending === null) chooseMode(null);
+  }
 
   // Sans connexion, ces boutons mènent à /connexion/. Au retour, le client retrouve
   // sa conversation et la proposition.

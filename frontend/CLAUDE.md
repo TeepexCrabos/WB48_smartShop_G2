@@ -15,7 +15,7 @@ Ce fichier ne contient que ce qui concerne le front (`frontend/`). Pour tout le 
 - Styles : CSS simple avec variables pour la charte. Petits écrans : deux paliers, 1000 px et 700 px, en fin de chaque fichier CSS.
 - Prix : sans centimes s'ils sont entiers, sinon avec deux décimales (« 1 349 € », « 1 349,50 € »).
 - Données : toujours celles du back, par `api()` (`src/data/api.ts`), jamais de données inventées. Adresses en `/api/...` : proxy Vite en dev (`vite.config.ts`), nginx dans Docker. Types des réponses dans `src/data/types.ts` (noms des champs du back, en français).
-- Client connecté (avec son jeton JWT) dans `sessionStorage`. Panier et liste de souhaits gardés en base par le back (`/api/panier/`, `/api/liste-souhaits/`, `src/data/useCustomerLists.ts`) ; copie de la dernière liste reçue dans `localStorage` (`smartshop.panier.<email>`, `smartshop.souhaits.<email>`) pour l'affichage hors ligne (règle 5).
+- Client connecté (avec son jeton JWT) dans `localStorage` : il reste connecté dans un nouvel onglet, et la déconnexion vaut pour tous les onglets. Panier et liste de souhaits gardés en base par le back (`/api/panier/`, `/api/liste-souhaits/`, `src/data/useCustomerLists.ts`) ; copie de la dernière liste reçue dans `localStorage` (`smartshop.panier.<email>`, `smartshop.souhaits.<email>`) pour l'affichage hors ligne (règle 5).
 - Jeton expiré : `api()` le renouvelle tout seul. Si le back refuse, `App.tsx` déconnecte le client et affiche « Votre session a expiré ». Si le serveur ne répond pas, le client reste connecté (hors ligne, règle 5).
 - Adresses de l'API toujours avec le `/` final (`/configs/3/`).
 

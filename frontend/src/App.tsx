@@ -1,8 +1,7 @@
 import { startTransition, useEffect, useState, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import Header from "./components/Header.tsx";
-import { useLocalStorage } from "./data/useLocalStorage.ts";
-import { SESSION_EXPIRED, SESSION_EXPIRED_EVENT, USER_STORAGE_KEY } from "./data/api.ts";
+import { readUser, saveUser, SESSION_EXPIRED, SESSION_EXPIRED_EVENT, USER_STORAGE_KEY } from "./data/api.ts";
 import { logout as logoutOnServer } from "./data/auth.ts";
 import { useCustomerLists } from "./data/useCustomerLists.ts";
 import type { User } from "./data/User.ts";
@@ -26,9 +25,12 @@ import AdminUsersPage from "./pages/AdminUsersPage.tsx";
 export default function App() {
   // Client connecté (avec son jeton), ou null si personne n'est connecté.
   // Rempli par les pages Connexion et Créer un compte, avec la réponse du back.
-  // Gardé dans sessionStorage : il reste au rechargement de la page,
-  // et disparaît à la fermeture de l'onglet (le jeton du back expire de toute façon).
-  const [savedUser, setUser] = useLocalStorage<User | null>(USER_STORAGE_KEY, null, sessionStorage);
+  // Gardé dans localStorage : il reste au rechargement de la page et dans un nouvel onglet,
+  // jusqu'à la déconnexion ou la fin de la session du back (7 jours sans visite).
+  // Pas de useLocalStorage ici : il réécrit la valeur au chargement, et un onglet pourrait
+  // remettre un vieux jeton à la place de celui qu'un autre onglet vient de renouveler.
+  // On n'écrit donc (saveUser) qu'à la connexion et à la déconnexion.
+  const [savedUser, setUser] = useState<User | null>(readUser);
   // Un client sauvegardé par une ancienne version du site n'a pas de jeton :
   // on le considère comme déconnecté (il lui suffit de se reconnecter).
   const user = savedUser?.token ? savedUser : null;
@@ -49,16 +51,32 @@ export default function App() {
   const [sessionExpired, setSessionExpired] = useState(false);
   useEffect(() => {
     function handleSessionExpired() {
+      saveUser(null);
       setUser(null);
       setSessionExpired(true);
     }
     window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
-  }, [setUser]);
+  }, []);
+
+  // Connexion ou déconnexion dans un autre onglet : on fait pareil dans celui-ci.
+  // Le navigateur envoie l'évènement « storage » aux autres onglets quand localStorage change
+  // (key vaut null quand tout le stockage est vidé).
+  useEffect(() => {
+    function handleStorage(event: StorageEvent) {
+      if (event.key !== USER_STORAGE_KEY && event.key !== null) return;
+      const otherTabUser = readUser();
+      setUser(otherTabUser);
+      if (otherTabUser) setSessionExpired(false);
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
 
   // Connexion ou création de compte réussie
   function connect(connectedUser: User) {
     setSessionExpired(false);
+    saveUser(connectedUser);
     setUser(connectedUser);
   }
 
@@ -78,6 +96,7 @@ export default function App() {
   function logout() {
     // Prévient le back (annule le cookie de session), sans attendre sa réponse
     void logoutOnServer();
+    saveUser(null);
     navigate("/");
     // react-router applique le changement de page dans une « transition » React
     // (un peu plus tard). Si on effaçait le client tout de suite, la page en cours
