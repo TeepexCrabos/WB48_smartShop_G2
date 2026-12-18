@@ -1,35 +1,58 @@
 import { useState } from "react";
 import { useLocation } from "react-router";
-import FreeModeChat from "../components/FreeModeChat.tsx";
-import GuidedModeChat from "../components/GuidedModeChat.tsx";
 import ApiMessage from "../components/ApiMessage.tsx";
-import type { ConfigResume, Page } from "../data/types.ts";
-import { useApi } from "../data/useApi.ts";
+import ChatPanel from "../components/ChatPanel.tsx";
+import ChatTips from "../components/ChatTips.tsx";
+import ProductActions from "../components/ProductActions.tsx";
+import type { ConfigResume } from "../data/types.ts";
+import { useChat } from "../data/useChat.ts";
+import type { User } from "../data/User.ts";
 // Les PC proposés s'affichent en cartes : on charge leurs styles
 import "../styles/ProductCard.css";
 import "../styles/Chatbot.css";
 
-// Tout le catalogue en une seule page (une dizaine de tours) : l'assistant choisit dedans
-const CATALOGUE_PATH = "/configs/?page=0&size=100";
+interface ChatbotPageProps {
+  user: User | null;
+  cartIds: number[];     // identifiants des PC au panier
+  wishlistIds: number[]; // identifiants des PC dans la liste de souhaits
+  onAddToCart: (id: number) => void;
+  onAddToWishlist: (id: number) => void;
+}
 
-// Assistant de conseil (route « /chatbot/ »), avec deux modes.
-// Réponses simulées en attendant l'IA du back : voir src/rules/recommend.ts.
-export default function ChatbotPage() {
-  // Mode choisi : null tant que le client n'a pas choisi
-  const [mode, setMode] = useState<"guided" | "free" | null>(null);
+// Assistant de conseil (route « /chatbot/ »), avec deux modes et une seule conversation.
+// Les réponses viennent de l'IA du back (data/chat.ts). Pas besoin d'être connecté pour discuter.
+export default function ChatbotPage({
+  user,
+  cartIds,
+  wishlistIds,
+  onAddToCart,
+  onAddToWishlist,
+}: ChatbotPageProps) {
+  const chat = useChat();
+  const { mode, chooseMode, restoring, pending } = chat;
 
   // Clic sur l'onglet « ChatBot » du menu : retour au choix du mode, comme « Changer de mode ».
   // L'adresse reste la même, mais react-router donne une nouvelle clé (key) à chaque clic.
+  // Pendant que l'assistant répond, le clic ne fait rien (le lien est grisé lui aussi).
   const { key } = useLocation();
   const [lastKey, setLastKey] = useState(key);
   if (key !== lastKey) {
     setLastKey(key);
-    setMode(null);
+    if (pending === null) chooseMode(null);
   }
 
-  // Les tours du catalogue, lues dans le back : les seules que l'assistant peut proposer
-  const { data, error, loading } = useApi<Page<ConfigResume>>(CATALOGUE_PATH);
-  const catalogue = data?.content ?? [];
+  // Sans connexion, ces boutons mènent à /connexion/. Au retour, le client retrouve
+  // sa conversation et la proposition.
+  const renderActions = (config: ConfigResume) => (
+    <ProductActions
+      isLoggedIn={user !== null}
+      inCart={cartIds.includes(config.id)}
+      inWishlist={wishlistIds.includes(config.id)}
+      incomplete={config.incomplete}
+      onAddToCart={() => onAddToCart(config.id)}
+      onAddToWishlist={() => onAddToWishlist(config.id)}
+    />
+  );
 
   return (
     <section className="chatbot">
@@ -39,25 +62,18 @@ export default function ChatbotPage() {
           Trouvez la tour PC qui vous correspond parmi celles de notre catalogue.
         </p>
 
-        {/* À retirer quand l'IA sera branchée */}
-        <p className="chatbot-demo">
-          Version de démonstration : les réponses sont choisies automatiquement dans le catalogue,
-          sans intelligence artificielle pour l’instant.
-        </p>
-
-        {!data ? (
-          // Catalogue pas encore reçu, ou serveur injoignable : l'assistant ne peut rien proposer
-          <ApiMessage loading={loading} error={error} />
+        {restoring ? (
+          <ApiMessage loading error={null} />
         ) : mode === null ? (
           // Choix du mode : deux grandes cartes cliquables
           <div className="chatbot-modes">
-            <button className="chatbot-mode" onClick={() => setMode("guided")}>
+            <button className="chatbot-mode" onClick={() => chooseMode("GUIDE")}>
               <span className="chatbot-mode-title">Je cherche une config adaptée…</span>
               <span className="chatbot-mode-text">
                 Répondez à quelques questions simples, l’assistant vous propose des tours.
               </span>
             </button>
-            <button className="chatbot-mode" onClick={() => setMode("free")}>
+            <button className="chatbot-mode" onClick={() => chooseMode("LIBRE")}>
               <span className="chatbot-mode-title">Je sais ce dont j’ai besoin</span>
               <span className="chatbot-mode-text">
                 Décrivez librement votre besoin ou votre PC actuel, avec vos propres mots.
@@ -68,16 +84,20 @@ export default function ChatbotPage() {
           <>
             <div className="chatbot-mode-bar">
               <span className="pill">
-                {mode === "guided" ? "Je cherche une config adaptée…" : "Je sais ce dont j’ai besoin"}
+                {mode === "GUIDE" ? "Je cherche une config adaptée…" : "Je sais ce dont j’ai besoin"}
               </span>
-              <button className="chatbot-change-mode" onClick={() => setMode(null)}>
+              {/* La conversation continue dans l'autre mode : l'assistant garde sa mémoire */}
+              <button className="chatbot-change-mode" onClick={() => chooseMode(null)} disabled={pending !== null}>
                 Changer de mode
               </button>
             </div>
-            {mode === "guided" ? (
-              <GuidedModeChat catalogue={catalogue} />
+            {mode === "GUIDE" ? (
+              <ChatPanel mode={mode} chat={chat} renderActions={renderActions} />
             ) : (
-              <FreeModeChat catalogue={catalogue} />
+              <div className="chat-layout">
+                <ChatPanel mode={mode} chat={chat} renderActions={renderActions} />
+                <ChatTips />
+              </div>
             )}
           </>
         )}

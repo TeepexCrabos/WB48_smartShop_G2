@@ -178,7 +178,18 @@ export default function App() {
               />
             }
           />
-          <Route path="/chatbot/" element={<ChatbotPage />} />
+          <Route
+            path="/chatbot/"
+            element={
+              <ChatbotPage
+                user={user}
+                cartIds={cartIds}
+                wishlistIds={wishlistIds}
+                onAddToCart={addToCart}
+                onAddToWishlist={addToWishlist}
+              />
+            }
+          />
 
           {/* Réservées aux clients connectés (règle métier 1) */}
           <Route

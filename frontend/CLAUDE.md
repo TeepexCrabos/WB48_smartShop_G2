@@ -11,7 +11,7 @@ Ce fichier ne contient que ce qui concerne le front (`frontend/`). Pour tout le 
 
 ## Technique
 - React + TypeScript (Vite), `useState` / `useEffect`, pas de bibliothèque d'état globale. Routage : `react-router` 7.18.5.
-- Dossiers de `src/` (LISEZMOI) : `components`, `data` (données, types, sauvegarde navigateur et, plus tard, appels à l'API), `rules` (règles : validation, affichage des prix, choix du ChatBot), `pages`, `styles`.
+- Dossiers de `src/` (LISEZMOI) : `components`, `data` (données, types, sauvegarde navigateur, appels à l'API), `rules` (règles : validation, affichage des prix, réponses rapides du ChatBot), `pages`, `styles`.
 - Styles : CSS simple avec variables pour la charte. Petits écrans : deux paliers, 1000 px et 700 px, en fin de chaque fichier CSS.
 - Prix : sans centimes s'ils sont entiers, sinon avec deux décimales (« 1 349 € », « 1 349,50 € »).
 - Données : toujours celles du back, par `api()` (`src/data/api.ts`), jamais de données inventées. Adresses en `/api/...` : proxy Vite en dev (`vite.config.ts`), nginx dans Docker. Types des réponses dans `src/data/types.ts` (noms des champs du back, en français).
@@ -65,7 +65,7 @@ Routes `/admin/...` : réservées au rôle ADMIN. Un client est renvoyé à l'ac
 
 **Fiche détaillée** : toutes les informations de la machine ; mêmes deux options (liste de souhaits et panier). Rendu 3D du PC : optionnel.
 
-**ChatBot** : deux modes.
+**ChatBot** : deux modes, une seule conversation. Les réponses viennent de l'IA du back (`src/data/chat.ts`, `src/data/useChat.ts`). L'assistant finit sa réponse par `[RECHERCHE]` ou `[ANALYSE]` : le site enlève ce repère et appelle `/api/chat/proposer/` ou `/api/chat/analyser/`. L'identifiant, le mode et la dernière proposition sont dans `sessionStorage` (`smartshop.chat`) ; les messages sont relus dans le back.
 - « Je sais ce dont j'ai besoin » : le client saisit un prompt détaillé et reçoit une série de configs adaptées. S'il fournit déjà sa config : pistes d'amélioration et problèmes de compatibilité. Une partie « pensez à préciser » aide à bien rédiger le prompt.
 - « Je cherche une config adaptée… » : série de questions pour construire un prompt assez détaillé.
 

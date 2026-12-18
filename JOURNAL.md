@@ -163,7 +163,7 @@
 ### À faire
 - Relancer `PropositionOllamaTest` (JOUAN) : l'appel au modèle est passé dans `AppelModele`.
 - Essayer avec le vrai modèle sur la VM : « J'ai un Ryzen 7 7800X3D, une carte mère B760 et 16 Go de DDR5 ».
-- MOHR : encadré « Ce que j'ai vérifié » dans le chat.
+- ~~MOHR : encadré « Ce que j'ai vérifié » dans le chat~~ : fait (voir plus bas).
 
 ## Lot 3 : conversation du chatbot (17 décembre 2026)
 
@@ -175,9 +175,7 @@
 - Corrections de la revue de la PR 26 : repères de fin, message mémorisé avec sa réponse seulement, tailles limitées (100 et 2 000 caractères), tests `ChatTests` sans Ollama.
 
 ### À faire
-- KAMAL ou MOHR : brancher la page ChatBot. Enlever `[RECHERCHE]` ou `[ANALYSE]` du texte, puis appeler `/proposer/` ou `/analyser/`.
-  Lecture du flux : enlever un seul espace après `data:` (pas de `trim()`), joindre par un retour à la ligne les lignes `data:` d'un même évènement. Si la route répond 500, afficher « Le conseiller est indisponible, réessayez dans un instant ».
-- KAMAL ou MOHR : créer le `conversationId` avec `crypto.randomUUID()`. La route est publique : avec un identifiant facile à deviner, n'importe qui pourrait lire la conversation.
+- ~~Brancher la page ChatBot~~ : fait (voir plus bas).
 - Essayer avec le vrai modèle (repères, une question à la fois) et noter le temps de réponse moyen dans `CHOIX.md`.
 
 ## Front : administration, panier, achat et commandes (17 décembre 2026)
@@ -189,4 +187,18 @@
 - Corrections de la revue de la PR 27 : client déconnecté quand sa session expire, une seule requête pour le catalogue dans « Mes commandes », documentation.
 
 ### À faire
-- Brancher la page ChatBot : elle est encore simulée (`frontend/src/rules/recommend.ts`).
+- ~~Brancher la page ChatBot~~ : fait (voir plus bas).
+
+## Front : page ChatBot branchée sur l'IA du back (17 décembre 2026)
+
+### Fait
+- Deux modes, une seule conversation : réponse au fil de l'eau, réponses rapides en mode guidé, texte d'attente.
+- Repère `[RECHERCHE]` ou `[ANALYSE]` : le site appelle `/proposer/` ou `/analyser/`. Deux boutons font la même chose si le modèle oublie le repère.
+- PC proposés en cartes, avec « Ajouter au panier » et la liste de souhaits. Encadré « Ce que j'ai vérifié » pour une configuration décrite.
+- Après un rechargement ou une connexion, la conversation et la dernière proposition reviennent.
+- IA arrêtée : « Le conseiller est indisponible », et le message du client revient dans la zone de saisie.
+- Réponses simulées supprimées (`recommend.ts`).
+- Corrections de la revue de la PR 30 : une réponse vide (IA arrêtée) est traitée comme une panne, clés de l'encadré « Ce que j'ai vérifié ». L'espace après `data:` reste enlevé : Spring 7.1.0 l'ajoute bien (`ChatTests`).
+
+### À faire
+- Essayer les deux modes avec le vrai modèle (gemma3:4b).

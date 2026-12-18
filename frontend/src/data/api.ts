@@ -25,7 +25,7 @@ export class ApiError extends Error {
 }
 
 // Message affiché quand le back ne répond pas (arrêté, redémarrage, réseau coupé)
-const SERVER_DOWN = "Le serveur ne répond pas pour le moment. Réessayez dans un instant.";
+export const SERVER_DOWN = "Le serveur ne répond pas pour le moment. Réessayez dans un instant.";
 
 // Client connecté, lu dans le navigateur (null si personne n'est connecté)
 export function readUser(): User | null {
