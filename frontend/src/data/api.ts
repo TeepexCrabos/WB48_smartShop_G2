@@ -10,7 +10,7 @@ import type { User } from "./User.ts";
 // Le navigateur ne parle donc qu'à une seule adresse : pas de problème de CORS.
 // ============================================================================
 
-// Clé du client connecté dans sessionStorage (voir App.tsx)
+// Clé du client connecté dans localStorage, partagé entre les onglets (voir App.tsx)
 export const USER_STORAGE_KEY = "smartshop.user";
 
 // Erreur renvoyée par api() : un message lisible par le client, et le code HTTP
@@ -27,14 +27,22 @@ export class ApiError extends Error {
 // Message affiché quand le back ne répond pas (arrêté, redémarrage, réseau coupé)
 const SERVER_DOWN = "Le serveur ne répond pas pour le moment. Réessayez dans un instant.";
 
-// Jeton du client connecté, lu dans le navigateur (null si personne n'est connecté)
-function readToken(): string | null {
+// Client connecté, lu dans le navigateur (null si personne n'est connecté)
+export function readUser(): User | null {
   try {
-    const saved = sessionStorage.getItem(USER_STORAGE_KEY);
-    const user = saved ? (JSON.parse(saved) as User | null) : null;
-    return user?.token ?? null;
+    const saved = localStorage.getItem(USER_STORAGE_KEY);
+    return saved ? (JSON.parse(saved) as User | null) : null;
   } catch {
     return null;
+  }
+}
+
+// Enregistre le client connecté dans le navigateur (null : déconnexion)
+export function saveUser(user: User | null) {
+  try {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  } catch {
+    // stockage plein ou bloqué : rien à faire
   }
 }
 
@@ -66,31 +74,38 @@ async function send(path: string, method: string, body: unknown, token: string |
 // Renouvellement du jeton. Le jeton JWT ne vit que 15 minutes ; à la connexion, le back
 // a aussi posé un cookie de session (7 jours) que le navigateur renvoie tout seul.
 // POST /api/auth/refresh échange ce cookie contre un nouveau jeton (et un nouveau cookie).
-// Le nouveau jeton remplace l'ancien dans sessionStorage. Renvoie null si le back
+// Le nouveau jeton remplace l'ancien dans localStorage. Renvoie null si le back
 // refuse (session finie). Si le serveur ne répond pas, lance une ApiError : la session est
 // peut-être encore bonne, le client reste connecté et voit ses listes hors ligne (règle 5).
 //
 // Un cookie ne sert qu'une fois : si deux pages demandaient un renouvellement en même
 // temps, le back croirait à un vol et fermerait la session. On garde donc la demande
-// en cours (refreshing) et on la partage.
+// en cours (refreshing) et on la partage. Entre deux onglets, c'est un verrou du navigateur
+// (navigator.locks) qui fait attendre : le deuxième onglet reprend le jeton obtenu par le premier.
 let refreshing: Promise<string | null> | null = null;
 
-function refreshToken(): Promise<string | null> {
+// oldUser : le client et son jeton expiré, au moment de la demande refusée
+function refreshToken(oldUser: User): Promise<string | null> {
   if (refreshing === null) {
-    refreshing = (async () => {
+    const renew = async () => {
+      const current = readUser();
+      // Déconnecté, ou autre client connecté dans un autre onglet : rien à renouveler
+      if (current?.login !== oldUser.login) return null;
+      // Un autre onglet vient de renouveler le jeton : on prend le sien
+      if (current.token !== oldUser.token) return current.token;
+
       const response = await send("/auth/refresh/", "POST", undefined, null);
       if (response === null || response.status >= 500) throw new ApiError(response?.status ?? 0, SERVER_DOWN);
       if (!response.ok) return null;
       const { token } = (await response.json()) as { token: string };
-      try {
-        const saved = sessionStorage.getItem(USER_STORAGE_KEY);
-        const user = saved ? (JSON.parse(saved) as User) : null;
-        if (user) sessionStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ ...user, token }));
-      } catch {
-        // stockage bloqué : le nouveau jeton sert quand même pour la requête en cours
-      }
+      // On relit le client : il a pu se déconnecter pendant la demande
+      const user = readUser();
+      if (user?.login === oldUser.login) saveUser({ ...user, token });
       return token;
-    })().finally(() => {
+    };
+    // navigator.locks n'existe qu'en HTTPS ou sur localhost : sinon, on renouvelle sans verrou
+    const request = navigator.locks ? navigator.locks.request("smartshop.refresh", renew) : renew();
+    refreshing = request.finally(() => {
       refreshing = null;
     });
   }
@@ -106,17 +121,18 @@ export async function api<T>(
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const method = options.method ?? "GET";
-  const token = readToken();
+  const user = readUser();
+  const token = user?.token ?? null;
   let response = await send(path, method, options.body, token);
 
   // 401 alors qu'on avait un jeton : il a sans doute expiré. On le renouvelle une fois,
   // puis on refait la même demande. (Pas pour /auth/... : un 401 au login veut dire
   // « mauvais mot de passe », pas « jeton expiré ».)
-  if (response?.status === 401 && token && !path.startsWith("/auth/")) {
-    const newToken = await refreshToken();
+  if (response?.status === 401 && user && token && !path.startsWith("/auth/")) {
+    const newToken = await refreshToken(user);
     if (newToken === null) {
       // Jeton différent dans le navigateur : le client s'est reconnecté entre-temps, on n'y touche pas
-      if (readToken() === token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+      if (readUser()?.token === token) window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       throw new ApiError(401, SESSION_EXPIRED);
     }
     response = await send(path, method, options.body, newToken);
