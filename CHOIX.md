@@ -136,3 +136,13 @@ Toutes les routes acceptent l'adresse avec et sans `/` final, comme celles du ki
 | Session finie annoncée par un évènement du navigateur, écouté par `App.tsx` | `api.ts`, `App.tsx` | La session concerne tout le site : le client est déconnecté à un seul endroit, quelle que soit la page (revue de la PR 27). |
 | `window.confirm` avant une suppression | `AdminPiecesPage`, `AdminConfigsPage` | Fenêtre fournie par le navigateur : rien à coder, et la suppression est logique (on peut restaurer). |
 | « Mes commandes » lit le catalogue en une requête | `OrdersPage.tsx` | Au lieu d'une requête par PC acheté (revue de la PR 27). Suffisant jusqu'à 100 configurations. |
+
+## Front : page ChatBot
+
+| Choix | Fichier | Raison |
+|---|---|---|
+| Flux lu avec `fetch` et `getReader()`, sans bibliothèque | `frontend/src/data/chat.ts` | `EventSource`, prévu pour ces flux, ne sait pas envoyer de POST. |
+| Réponses rapides choisies par mot-clé (« budget », « écran »...) | `frontend/src/rules/quickReplies.ts` | L'assistant écrit ses questions avec ses propres mots. Si aucun mot-clé n'est reconnu, le client écrit sa réponse. |
+| Boutons « Voir les configurations » et « Vérifier ma configuration » | `ChatPanel.tsx` | Un petit modèle peut oublier son repère : le client n'est jamais bloqué. |
+| Identifiant de conversation avec `crypto.getRandomValues` | `chat.ts` | Aussi difficile à deviner que `crypto.randomUUID()`, mais marche aussi en http hors de localhost. |
+| Dernière proposition dans `sessionStorage` | `useChat.ts` | Le back ne garde que les messages. Le client la retrouve après s'être connecté. |
