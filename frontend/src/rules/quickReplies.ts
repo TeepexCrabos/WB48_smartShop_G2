@@ -2,7 +2,7 @@
 // Réponses rapides du mode guidé : des boutons sous la question de l'assistant.
 // L'assistant écrit ses questions avec ses propres mots : on reconnaît la question grâce à
 // un mot-clé. Si on ne la reconnaît pas, aucun bouton : le client écrit sa réponse.
-// Les 8 questions sont dans le prompt du back (prompts/guide.st).
+// Les questions sont dans le prompt du back (prompts/guide.st) : 4 depuis le 18/12. Les mots-clés des anciennes restent, sans gêner.
 // ============================================================================
 
 export interface QuickReply {
