@@ -214,3 +214,4 @@
 
 ### À faire
 - Essayer le mode guidé sur la VM avec gemma3:4b : 4 questions au plus, puis des cartes. Répondre « banane » au budget : la question doit revenir.
+- 18/12 10h20, essai sur la VM : le modèle recopiait « (mot « servir » ou « usage ») » et reposait la question sur l'usage. `guide.st` : la question sur l'usage n'est plus dans la liste (posée par l'accueil du site), plus aucune indication entre parenthèses.
