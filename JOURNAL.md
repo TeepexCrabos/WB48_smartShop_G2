@@ -202,3 +202,14 @@
 
 ### À faire
 - Essayer les deux modes avec le vrai modèle (gemma3:4b).
+
+## Lot 3 : chatbot plus rapide et RAG plus juste (18 décembre 2026)
+
+### Fait
+- Le RAG cherche avec les 3 derniers messages du client, et pas seulement le dernier (`ServiceChat.questionPourRag`, test `ragChercheAvecLesDerniersMessagesDuClient`).
+- Mode guidé : 4 questions au lieu de 8 (usage, écran, budget, taille de tour).
+- Prompts : vouvoiement imposé ; le modèle n'écrit plus la liste des réponses (le site les affiche en boutons) ; la question 1, posée par l'accueil du site, n'est plus reposée (défauts vus sur la VM le 18/12).
+- Vérifié sans Ollama : `ChatTests` passe.
+
+### À faire
+- Essayer le mode guidé sur la VM avec gemma3:4b : 4 questions au plus, puis des cartes.

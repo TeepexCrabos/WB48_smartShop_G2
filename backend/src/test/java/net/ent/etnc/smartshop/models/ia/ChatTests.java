@@ -112,6 +112,24 @@ class ChatTests {
         assertThat(prompts.getAllValues().get(1).getSystemMessage().getText()).contains("décrit librement");
     }
 
+    /** En mode guidé, une réponse courte ne suffit pas au RAG : il reçoit aussi les 2 messages précédents du client. */
+    @Test
+    void ragChercheAvecLesDerniersMessagesDuClient() {
+        modeleRepond("Question suivante ?");
+        discuter(ModeChat.GUIDE, "Un PC pour jouer");
+        discuter(ModeChat.GUIDE, "1440p, 144 Hz");
+        discuter(ModeChat.GUIDE, "1 500 euros");
+        discuter(ModeChat.GUIDE, "Peu importe");
+
+        ArgumentCaptor<String> questions = ArgumentCaptor.forClass(String.class);
+        verify(rechercheRag, times(4)).chercher(questions.capture());
+        assertThat(questions.getAllValues()).containsExactly(
+                "Un PC pour jouer",
+                "Un PC pour jouer\n1440p, 144 Hz",
+                "Un PC pour jouer\n1440p, 144 Hz\n1 500 euros",
+                "1440p, 144 Hz\n1 500 euros\nPeu importe");
+    }
+
     /** Le front reçoit le repère, mais la mémoire ne le garde pas. */
     @Test
     void repereEnvoyeAuFrontMaisPasMemorise() {

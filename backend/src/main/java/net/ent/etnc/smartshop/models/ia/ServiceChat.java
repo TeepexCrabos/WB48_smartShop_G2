@@ -32,6 +32,13 @@ public class ServiceChat {
     private static final int LONGUEUR_MAX = 300;
 
     /**
+     * Nombre de messages du client utilisés pour la recherche dans le RAG : le message courant et les 2 précédents.
+     * En mode guidé, une réponse seule (« 1440p », « 1 500 € ») ne dit pas de quoi on parle :
+     * avec les messages d'avant, la recherche retrouve les configurations et les règles utiles.
+     */
+    private static final int MESSAGES_POUR_RAG = 3;
+
+    /**
      * Repères écrits par le modèle à la fin de sa réponse (prompts guide.st et libre.st). Le front les enlève du texte affiché,
      * puis appelle /api/chat/proposer/ ([RECHERCHE]) ou /api/chat/analyser/ ([ANALYSE]).
      */
@@ -73,8 +80,11 @@ public class ServiceChat {
 
         String conversationId = demande.getConversationId();
 
-        // 1. Récupération du contexte documentaire commun aux deux modes.
-        String contexteRecherche = rechercheRag.chercher(demande.getMessage())
+        // Historique de la mémoire commune aux deux modes (lu une seule fois : il sert au RAG et au prompt).
+        List<Message> memoire = chatMemory.get(conversationId);
+
+        // 1. Récupération du contexte documentaire commun aux deux modes, à partir des derniers messages du client.
+        String contexteRecherche = rechercheRag.chercher(questionPourRag(memoire, demande.getMessage()))
             .stream()
             .map(Document::getText)
             .collect(Collectors.joining("\n\n"));
@@ -91,7 +101,7 @@ public class ServiceChat {
         // 3. Historique de la mémoire commune, suivi du message courant.
         // Ce message n'est pas encore mémorisé : si Ollama tombe en panne, il resterait sans réponse dans la conversation.
         UserMessage messageClient = new UserMessage(demande.getMessage());
-        List<Message> historique = new ArrayList<>(chatMemory.get(conversationId));
+        List<Message> historique = new ArrayList<>(memoire);
         historique.add(messageClient);
 
         // 4. Préparation de la réponse progressive.
@@ -136,6 +146,28 @@ public class ServiceChat {
                     demande.getMode(),
                     reponseComplete.length());
             });
+    }
+
+    /**
+     * Texte envoyé au RAG : les derniers messages du client, du plus ancien au plus récent, un par ligne.
+     * Les réponses du modèle ne sont pas prises : elles répètent les questions du questionnaire,
+     * et la recherche ramènerait toujours les mêmes morceaux.
+     *
+     * @param memoire messages déjà mémorisés pour la conversation
+     * @param message message que le client vient d'envoyer
+     * @return question à donner à {@link RechercheRag#chercher(String)}
+     */
+    static String questionPourRag(List<Message> memoire, String message) {
+        List<String> messagesClient = new ArrayList<>();
+        for (Message m : memoire) {
+            if (m instanceof UserMessage) {
+                messagesClient.add(m.getText());
+            }
+        }
+        messagesClient.add(message);
+
+        int debut = Math.max(0, messagesClient.size() - MESSAGES_POUR_RAG);
+        return String.join("\n", messagesClient.subList(debut, messagesClient.size()));
     }
 
     /**
