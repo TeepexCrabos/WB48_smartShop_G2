@@ -198,6 +198,7 @@
 - Après un rechargement ou une connexion, la conversation et la dernière proposition reviennent.
 - IA arrêtée : « Le conseiller est indisponible », et le message du client revient dans la zone de saisie.
 - Réponses simulées supprimées (`recommend.ts`).
+- Corrections de la revue de la PR 30 : une réponse vide (IA arrêtée) est traitée comme une panne, clés de l'encadré « Ce que j'ai vérifié ». L'espace après `data:` reste enlevé : Spring 7.1.0 l'ajoute bien (`ChatTests`).
 
 ### À faire
 - Essayer les deux modes avec le vrai modèle (gemma3:4b).

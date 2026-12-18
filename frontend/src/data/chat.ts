@@ -50,8 +50,8 @@ export function cleanAnswer(answer: string): string {
   return answer.replace(/\s*\[(RECHERCHE|ANALYSE)]/gi, "").replace(/\s*\[[A-Z]*$/i, "");
 }
 
-// Texte d'un évènement du flux. Chaque ligne commence par « data: » : on enlève un seul
-// espace, car le suivant vient du modèle (sans lui, les mots seraient collés). Plusieurs
+// Texte d'un évènement du flux. Spring écrit « data: » avec un espace (vérifié par ChatTests
+// dans le back) : on enlève cet espace, et lui seul, car le suivant vient du modèle. Plusieurs
 // lignes « data: » dans un même évènement sont un texte avec des retours à la ligne.
 function readEvent(event: string): string {
   return event
@@ -97,11 +97,13 @@ export async function sendMessage(
       const events = waiting.split("\n\n");
       waiting = done ? "" : (events.pop() ?? "");
       for (const event of events) answer += readEvent(event);
+      // IA arrêtée : le back peut finir le flux normalement, sans aucun texte. C'est un échec.
+      if (done && answer.trim() === "") throw new ApiError(0, SERVER_DOWN);
       if (done) return answer;
       onText(answer);
     }
   } catch {
-    // Connexion coupée pendant la réponse
+    // Connexion coupée pendant la réponse, ou réponse vide
     throw new ApiError(0, SERVER_DOWN);
   }
 }

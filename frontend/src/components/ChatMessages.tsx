@@ -73,8 +73,9 @@ function AnalysisBox({ analysis }: { analysis: Analysis }) {
         <div key={part.title} className={part.className}>
           <h3 className="chat-analysis-subtitle">{part.title}</h3>
           <ul>
-            {part.items.map((item) => (
-              <li key={item}>{item}</li>
+            {part.items.map((item, index) => (
+              // L'index sert de clé : deux phrases peuvent être identiques
+              <li key={index}>{item}</li>
             ))}
           </ul>
         </div>
