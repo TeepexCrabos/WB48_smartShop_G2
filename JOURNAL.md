@@ -209,7 +209,8 @@
 - Le RAG cherche avec les 3 derniers messages du client, et pas seulement le dernier (`ServiceChat.questionPourRag`, test `ragChercheAvecLesDerniersMessagesDuClient`).
 - Mode guidé : 4 questions au lieu de 8 (usage, écran, budget, taille de tour).
 - Prompts : vouvoiement imposé ; le modèle n'écrit plus la liste des réponses (le site les affiche en boutons) ; la question 1, posée par l'accueil du site, n'est plus reposée (défauts vus sur la VM le 18/12).
+- Mode guidé : une réponse sans rapport avec la question (« banane » au budget) fait reposer la question, sans inventer de valeur.
 - Vérifié sans Ollama : `ChatTests` passe.
 
 ### À faire
-- Essayer le mode guidé sur la VM avec gemma3:4b : 4 questions au plus, puis des cartes.
+- Essayer le mode guidé sur la VM avec gemma3:4b : 4 questions au plus, puis des cartes. Répondre « banane » au budget : la question doit revenir.
