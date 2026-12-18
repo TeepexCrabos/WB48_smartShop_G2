@@ -210,8 +210,9 @@
 - Mode guidé : 4 questions au lieu de 8 (usage, écran, budget, taille de tour).
 - Prompts : vouvoiement imposé ; le modèle n'écrit plus la liste des réponses (le site les affiche en boutons) ; la question 1, posée par l'accueil du site, n'est plus reposée (défauts vus sur la VM le 18/12).
 - Mode guidé : une réponse sans rapport avec la question (« banane » au budget) fait reposer la question, sans inventer de valeur.
+- 18/12 10h20, essai sur la VM : le modèle recopiait « (mot « servir » ou « usage ») » et reposait la question sur l'usage. `guide.st` : la question sur l'usage n'est plus dans la liste (posée par l'accueil du site), plus aucune indication entre parenthèses ; si le premier message ne donne pas d'usage, le modèle le demande une fois (revue de la PR 33).
 - Vérifié sans Ollama : `ChatTests` passe.
 
 ### À faire
 - Essayer le mode guidé sur la VM avec gemma3:4b : 4 questions au plus, puis des cartes. Répondre « banane » au budget : la question doit revenir.
-- 18/12 10h20, essai sur la VM : le modèle recopiait « (mot « servir » ou « usage ») » et reposait la question sur l'usage. `guide.st` : la question sur l'usage n'est plus dans la liste (posée par l'accueil du site), plus aucune indication entre parenthèses.
+- Essai VM de la PR 33 : bouton « Montage ou 3D » → question sur l'écran directement ; « Bonjour » en premier message → question sur l'usage.
